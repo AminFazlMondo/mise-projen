@@ -2452,7 +2452,7 @@ const miseTomlSchemaBootstrap: MiseTomlSchemaBootstrap = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.repos">repos</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRepos">MiseTomlSchemaBootstrapRepos</a>}</code> | git repositories to clone or update with `mise bootstrap repos apply`, keyed by target path. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.secrets">secrets</a></code> | <code>{[ key: string ]: any}</code> | sensitive bootstrap inputs read from environment variables, keyed by secret name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.services">services</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapServices">MiseTomlSchemaBootstrapServices</a>}</code> | System services and portable user services managed by mise bootstrap, keyed by service name. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.settings">settings</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings">MiseTomlSchemaBootstrapSettings</a></code> | [experimental] settings that bootstrap settings plugins apply, keyed by plugin name; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.settings">settings</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings">MiseTomlSchemaBootstrapSettings</a></code> | settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.user">user</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUser">MiseTomlSchemaBootstrapUser</a></code> | current-user bootstrap settings. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.users">users</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapUsers">MiseTomlSchemaBootstrapUsers</a>}</code> | Linux users that bootstrap creates or removes, keyed by user name. |
 
@@ -2694,7 +2694,7 @@ public readonly settings: MiseTomlSchemaBootstrapSettings;
 
 - *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettings">MiseTomlSchemaBootstrapSettings</a>
 
-[experimental] settings that bootstrap settings plugins apply, keyed by plugin name;
+settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name;
 
 which keys a plugin accepts is up to the plugin
 
@@ -4687,6 +4687,7 @@ const miseTomlSchemaBootstrapMacosLaunchd: MiseTomlSchemaBootstrapMacosLaunchd =
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchd.property.agents">agents</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents">MiseTomlSchemaBootstrapMacosLaunchdAgents</a>}</code> | macOS user LaunchAgents to write and load with `mise bootstrap macos launchd-agents apply`. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchd.property.daemons">daemons</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons">MiseTomlSchemaBootstrapMacosLaunchdDaemons</a>}</code> | macOS system LaunchDaemons to write and load with `mise bootstrap macos launchd-daemons apply`. |
 
 ---
 
@@ -4699,6 +4700,18 @@ public readonly agents: {[ key: string ]: MiseTomlSchemaBootstrapMacosLaunchdAge
 - *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents">MiseTomlSchemaBootstrapMacosLaunchdAgents</a>}
 
 macOS user LaunchAgents to write and load with `mise bootstrap macos launchd-agents apply`.
+
+---
+
+##### `daemons`<sup>Optional</sup> <a name="daemons" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchd.property.daemons"></a>
+
+```typescript
+public readonly daemons: {[ key: string ]: MiseTomlSchemaBootstrapMacosLaunchdDaemons};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons">MiseTomlSchemaBootstrapMacosLaunchdDaemons</a>}
+
+macOS system LaunchDaemons to write and load with `mise bootstrap macos launchd-daemons apply`.
 
 ---
 
@@ -4724,7 +4737,7 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.hardResourceLimits">hardResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write HardResourceLimits, the ceilings the program cannot raise its soft limits above. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAlive">keepAlive</a></code> | <code>boolean</code> | write KeepAlive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the agent. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.launchEvents">launchEvents</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.nice">nice</a></code> | <code>number</code> | write Nice, the niceness of the process, from -20 to 20. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType">MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
@@ -4822,7 +4835,7 @@ public readonly kickstart: boolean;
 
 - *Type:* boolean
 
-run `launchctl kickstart` after loading the agent.
+run `launchctl kickstart` after loading the job.
 
 ---
 
@@ -4972,6 +4985,321 @@ write WorkingDirectory.
 
 ---
 
+### MiseTomlSchemaBootstrapMacosLaunchdDaemons <a name="MiseTomlSchemaBootstrapMacosLaunchdDaemons" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons"></a>
+
+macOS LaunchDaemon written to /Library/LaunchDaemons/dev.mise.<name>.plist (root:wheel, 0644) and loaded into the system domain; it runs at boot without a login.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapMacosLaunchdDaemons } from 'mise-projen'
+
+const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLaunchdDaemons = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.program">program</a></code> | <code>string</code> | program path for ProgramArguments[0]. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.args">args</a></code> | <code>string[]</code> | additional ProgramArguments entries. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | environment variables for EnvironmentVariables. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.group">group</a></code> | <code>string</code> | write GroupName, the group the daemon runs as; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.hardResourceLimits">hardResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write HardResourceLimits, the ceilings the program cannot raise its soft limits above. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAlive">keepAlive</a></code> | <code>boolean</code> | write KeepAlive. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.launchEvents">launchEvents</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.nice">nice</a></code> | <code>number</code> | write Nice, the niceness of the process, from -20 to 20. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType">MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.queueDirectories">queueDirectories</a></code> | <code>string[]</code> | write QueueDirectories (absolute paths; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.requiresPaths">requiresPaths</a></code> | <code>string[]</code> | absolute paths that must all exist before mise installs and loads the daemon; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.runAtLoad">runAtLoad</a></code> | <code>boolean</code> | write RunAtLoad. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.softResourceLimits">softResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startCalendarInterval">startCalendarInterval</a></code> | <code><a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]</code> | write one or more StartCalendarInterval schedules. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startInterval">startInterval</a></code> | <code>number</code> | write StartInterval in seconds. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.stderrPath">stderrPath</a></code> | <code>string</code> | write StandardErrorPath. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.stdoutPath">stdoutPath</a></code> | <code>string</code> | write StandardOutPath. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.throttleInterval">throttleInterval</a></code> | <code>number</code> | write ThrottleInterval in seconds. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.user">user</a></code> | <code>string</code> | write UserName, the account the daemon runs as; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.workingDirectory">workingDirectory</a></code> | <code>string</code> | write WorkingDirectory. |
+
+---
+
+##### `program`<sup>Required</sup> <a name="program" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.program"></a>
+
+```typescript
+public readonly program: string;
+```
+
+- *Type:* string
+
+program path for ProgramArguments[0].
+
+---
+
+##### `args`<sup>Optional</sup> <a name="args" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.args"></a>
+
+```typescript
+public readonly args: string[];
+```
+
+- *Type:* string[]
+
+additional ProgramArguments entries.
+
+---
+
+##### `environment`<sup>Optional</sup> <a name="environment" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.environment"></a>
+
+```typescript
+public readonly environment: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+
+environment variables for EnvironmentVariables.
+
+---
+
+##### `group`<sup>Optional</sup> <a name="group" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.group"></a>
+
+```typescript
+public readonly group: string;
+```
+
+- *Type:* string
+
+write GroupName, the group the daemon runs as;
+
+the user's primary group when unset
+
+---
+
+##### `hardResourceLimits`<sup>Optional</sup> <a name="hardResourceLimits" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.hardResourceLimits"></a>
+
+```typescript
+public readonly hardResourceLimits: LaunchdResourceLimits;
+```
+
+- *Type:* <a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a>
+
+write HardResourceLimits, the ceilings the program cannot raise its soft limits above.
+
+---
+
+##### `keepAlive`<sup>Optional</sup> <a name="keepAlive" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAlive"></a>
+
+```typescript
+public readonly keepAlive: boolean;
+```
+
+- *Type:* boolean
+
+write KeepAlive.
+
+---
+
+##### `keepAliveOnFailure`<sup>Optional</sup> <a name="keepAliveOnFailure" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAliveOnFailure"></a>
+
+```typescript
+public readonly keepAliveOnFailure: boolean;
+```
+
+- *Type:* boolean
+
+write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure;
+
+cannot be combined with keep_alive
+
+---
+
+##### `kickstart`<sup>Optional</sup> <a name="kickstart" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.kickstart"></a>
+
+```typescript
+public readonly kickstart: boolean;
+```
+
+- *Type:* boolean
+
+run `launchctl kickstart` after loading the job.
+
+---
+
+##### `launchEvents`<sup>Optional</sup> <a name="launchEvents" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.launchEvents"></a>
+
+```typescript
+public readonly launchEvents: {[ key: string ]: {[ key: string ]: {[ key: string ]: any}}};
+```
+
+- *Type:* {[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}
+
+write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names.
+
+---
+
+##### `nice`<sup>Optional</sup> <a name="nice" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.nice"></a>
+
+```typescript
+public readonly nice: number;
+```
+
+- *Type:* number
+
+write Nice, the niceness of the process, from -20 to 20.
+
+---
+
+##### `processType`<sup>Optional</sup> <a name="processType" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.processType"></a>
+
+```typescript
+public readonly processType: MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType">MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType</a>
+
+write ProcessType, the scheduling band launchd runs the job in.
+
+---
+
+##### `queueDirectories`<sup>Optional</sup> <a name="queueDirectories" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.queueDirectories"></a>
+
+```typescript
+public readonly queueDirectories: string[];
+```
+
+- *Type:* string[]
+
+write QueueDirectories (absolute paths;
+
+`~` and `~/` are expanded)
+
+---
+
+##### `requiresPaths`<sup>Optional</sup> <a name="requiresPaths" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.requiresPaths"></a>
+
+```typescript
+public readonly requiresPaths: string[];
+```
+
+- *Type:* string[]
+
+absolute paths that must all exist before mise installs and loads the daemon;
+
+until then it is reported as waiting and left alone, so a daemon whose program is not installed yet does not crash-loop
+
+---
+
+##### `runAtLoad`<sup>Optional</sup> <a name="runAtLoad" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.runAtLoad"></a>
+
+```typescript
+public readonly runAtLoad: boolean;
+```
+
+- *Type:* boolean
+
+write RunAtLoad.
+
+---
+
+##### `softResourceLimits`<sup>Optional</sup> <a name="softResourceLimits" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.softResourceLimits"></a>
+
+```typescript
+public readonly softResourceLimits: LaunchdResourceLimits;
+```
+
+- *Type:* <a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a>
+
+write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits.
+
+---
+
+##### `startCalendarInterval`<sup>Optional</sup> <a name="startCalendarInterval" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startCalendarInterval"></a>
+
+```typescript
+public readonly startCalendarInterval: LaunchdCalendarInterval[];
+```
+
+- *Type:* <a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]
+
+write one or more StartCalendarInterval schedules.
+
+---
+
+##### `startInterval`<sup>Optional</sup> <a name="startInterval" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startInterval"></a>
+
+```typescript
+public readonly startInterval: number;
+```
+
+- *Type:* number
+
+write StartInterval in seconds.
+
+---
+
+##### `stderrPath`<sup>Optional</sup> <a name="stderrPath" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.stderrPath"></a>
+
+```typescript
+public readonly stderrPath: string;
+```
+
+- *Type:* string
+
+write StandardErrorPath.
+
+---
+
+##### `stdoutPath`<sup>Optional</sup> <a name="stdoutPath" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.stdoutPath"></a>
+
+```typescript
+public readonly stdoutPath: string;
+```
+
+- *Type:* string
+
+write StandardOutPath.
+
+---
+
+##### `throttleInterval`<sup>Optional</sup> <a name="throttleInterval" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.throttleInterval"></a>
+
+```typescript
+public readonly throttleInterval: number;
+```
+
+- *Type:* number
+
+write ThrottleInterval in seconds.
+
+---
+
+##### `user`<sup>Optional</sup> <a name="user" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.user"></a>
+
+```typescript
+public readonly user: string;
+```
+
+- *Type:* string
+
+write UserName, the account the daemon runs as;
+
+root when unset
+
+---
+
+##### `workingDirectory`<sup>Optional</sup> <a name="workingDirectory" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.workingDirectory"></a>
+
+```typescript
+public readonly workingDirectory: string;
+```
+
+- *Type:* string
+
+write WorkingDirectory.
+
+---
+
 ### MiseTomlSchemaBootstrapMacosLoginItems <a name="MiseTomlSchemaBootstrapMacosLoginItems" id="mise-projen.MiseTomlSchemaBootstrapMacosLoginItems"></a>
 
 deprecated: use [bootstrap.settings.macos.login_items].
@@ -5040,6 +5368,7 @@ const miseTomlSchemaBootstrapRemote: MiseTomlSchemaBootstrapRemote = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.installMise">installMise</a></code> | <code><a href="#mise-projen.BootstrapRemoteInstallMise">BootstrapRemoteInstallMise</a></code> | install the provisioned mise on inventory hosts instead of only staging it. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.miseEnv">miseEnv</a></code> | <code>string[]</code> | default ordered config environments loaded by remote bootstrap. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.source">source</a></code> | <code>string</code> | local project directory sent to inventory hosts. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.vars">vars</a></code> | <code>any</code> | default values for `{{ bootstrap.host.vars }}` on the hosts declared in this file; a host's own `vars` replace them key by key. |
 
 ---
 
@@ -5127,6 +5456,18 @@ local project directory sent to inventory hosts.
 
 ---
 
+##### `vars`<sup>Optional</sup> <a name="vars" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.vars"></a>
+
+```typescript
+public readonly vars: any;
+```
+
+- *Type:* any
+
+default values for `{{ bootstrap.host.vars }}` on the hosts declared in this file; a host's own `vars` replace them key by key.
+
+---
+
 ### MiseTomlSchemaBootstrapRemoteHosts <a name="MiseTomlSchemaBootstrapRemoteHosts" id="mise-projen.MiseTomlSchemaBootstrapRemoteHosts"></a>
 
 SSH target that `mise bootstrap remote` can bootstrap, selected by name or tag.
@@ -5158,6 +5499,7 @@ const miseTomlSchemaBootstrapRemoteHosts: MiseTomlSchemaBootstrapRemoteHosts = {
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.sshOptions">sshOptions</a></code> | <code>string[]</code> | OpenSSH options passed with `-o`. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.tags">tags</a></code> | <code>string[]</code> | inventory selection tags. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.user">user</a></code> | <code>string</code> | SSH user. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.vars">vars</a></code> | <code>any</code> | values the host's bootstrap templates read as `{{ bootstrap.host.vars.<name> }}`; they are sent to the host, so do not put secrets here. |
 
 ---
 
@@ -5338,6 +5680,18 @@ public readonly user: string;
 - *Type:* string
 
 SSH user.
+
+---
+
+##### `vars`<sup>Optional</sup> <a name="vars" id="mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.vars"></a>
+
+```typescript
+public readonly vars: any;
+```
+
+- *Type:* any
+
+values the host's bootstrap templates read as `{{ bootstrap.host.vars.<name> }}`; they are sent to the host, so do not put secrets here.
 
 ---
 
@@ -5625,7 +5979,7 @@ user scope only
 
 ### MiseTomlSchemaBootstrapSettings <a name="MiseTomlSchemaBootstrapSettings" id="mise-projen.MiseTomlSchemaBootstrapSettings"></a>
 
-[experimental] settings that bootstrap settings plugins apply, keyed by plugin name;
+settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name;
 
 which keys a plugin accepts is up to the plugin
 
@@ -5641,7 +5995,20 @@ const miseTomlSchemaBootstrapSettings: MiseTomlSchemaBootstrapSettings = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.git">git</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | global Git configuration that `git config --global` writes, by section, such as user.email or url."git@github.com:".insteadOf; `git` is built in, not a plugin. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.macos">macos</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos">MiseTomlSchemaBootstrapSettingsMacos</a></code> | macOS preferences, written the way `defaults write` writes them; |
+
+---
+
+##### `git`<sup>Optional</sup> <a name="git" id="mise-projen.MiseTomlSchemaBootstrapSettings.property.git"></a>
+
+```typescript
+public readonly git: {[ key: string ]: {[ key: string ]: {[ key: string ]: any}}};
+```
+
+- *Type:* {[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}
+
+global Git configuration that `git config --global` writes, by section, such as user.email or url."git@github.com:".insteadOf; `git` is built in, not a plugin.
 
 ---
 
@@ -6633,6 +7000,7 @@ const miseTomlSchemaHistory: MiseTomlSchemaHistory = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaHistory.property.encryption">encryption</a></code> | <code><a href="#mise-projen.MiseTomlSchemaHistoryEncryption">MiseTomlSchemaHistoryEncryption</a></code> | encryption for dotfiles tracked with encrypt = true. |
 | <code><a href="#mise-projen.MiseTomlSchemaHistory.property.exclude">exclude</a></code> | <code>string[]</code> | globs never captured by dotfiles history; |
 | <code><a href="#mise-projen.MiseTomlSchemaHistory.property.gitEmail">gitEmail</a></code> | <code>string</code> | email used for history commit authors and committers; |
+| <code><a href="#mise-projen.MiseTomlSchemaHistory.property.gitName">gitName</a></code> | <code>string</code> | name used for history commit authors and committers; |
 | <code><a href="#mise-projen.MiseTomlSchemaHistory.property.machine">machine</a></code> | <code>string</code> | this machine's name in per-machine streams (variants = [{ machine = true }]) instead of the name generated with the history store. |
 | <code><a href="#mise-projen.MiseTomlSchemaHistory.property.origin">origin</a></code> | <code><a href="#mise-projen.MiseTomlSchemaHistoryOrigin">MiseTomlSchemaHistoryOrigin</a></code> | the setup repository this machine publishes to and fetches from; |
 | <code><a href="#mise-projen.MiseTomlSchemaHistory.property.reload">reload</a></code> | <code>{[ key: string ]: string}</code> | commands run once after a rollback, undo, pull, or dotfiles apply writes a path matching the glob (trusted global or system config only). |
@@ -6674,6 +7042,20 @@ public readonly gitEmail: string;
 - *Type:* string
 
 email used for history commit authors and committers;
+
+{hostname} expands to this machine's hostname
+
+---
+
+##### `gitName`<sup>Optional</sup> <a name="gitName" id="mise-projen.MiseTomlSchemaHistory.property.gitName"></a>
+
+```typescript
+public readonly gitName: string;
+```
+
+- *Type:* string
+
+name used for history commit authors and committers;
 
 {hostname} expands to this machine's hostname
 
@@ -7448,6 +7830,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.taskTimings">taskTimings</a></code> | <code>boolean</code> | Deprecated alias for `task.timings`. |
 | <code><a href="#mise-projen.Settings.property.teraV1">teraV1</a></code> | <code>boolean</code> | [deprecated] Render templates with Tera v1 instead of Tera v2. |
 | <code><a href="#mise-projen.Settings.property.terminalProgress">terminalProgress</a></code> | <code>boolean</code> | Show install progress in the terminal window's own progress indicator, with OSC 9;4 escape sequences. |
+| <code><a href="#mise-projen.Settings.property.toolRequestLimit">toolRequestLimit</a></code> | <code>number</code> | How many tool versions a config file, and the config files together, may request. |
 | <code><a href="#mise-projen.Settings.property.toolUpdate">toolUpdate</a></code> | <code><a href="#mise-projen.SettingsToolUpdate">SettingsToolUpdate</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.trace">trace</a></code> | <code>boolean</code> | Set the log level to trace. |
 | <code><a href="#mise-projen.Settings.property.truncate">truncate</a></code> | <code>boolean</code> | Truncate long terminal output to fit the available width. |
@@ -7458,7 +7841,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.urlReplacements">urlReplacements</a></code> | <code>{[ key: string ]: string}</code> | URL patterns and replacements that mise's HTTP client applies before sending a request, for mirrors and proxies. |
 | <code><a href="#mise-projen.Settings.property.useFileShellForExecutableTasks">useFileShellForExecutableTasks</a></code> | <code>boolean</code> | Run executable file tasks through a shell instead of executing them directly. |
 | <code><a href="#mise-projen.Settings.property.useVersionsHost">useVersionsHost</a></code> | <code>boolean</code> | Get version lists, public GitHub release metadata and attestations from mise-versions before upstream APIs. |
-| <code><a href="#mise-projen.Settings.property.useVersionsHostTrack">useVersionsHostTrack</a></code> | <code>boolean</code> | Send download statistics to mise-versions after installing a tool. |
+| <code><a href="#mise-projen.Settings.property.useVersionsHostTrack">useVersionsHostTrack</a></code> | <code>boolean</code> | [no effect] mise no longer reports installs to mise-versions. |
 | <code><a href="#mise-projen.Settings.property.verbose">verbose</a></code> | <code>boolean</code> | Show extra output, such as installation logs, and set the log level to debug; |
 | <code><a href="#mise-projen.Settings.property.versionsHostExclude">versionsHostExclude</a></code> | <code>string[]</code> | GitHub repositories that never use mise-versions, such as `my-org/*`. |
 | <code><a href="#mise-projen.Settings.property.windowsDefaultFileShellArgs">windowsDefaultFileShellArgs</a></code> | <code>string</code> | Shell that runs a file task on Windows when the task sets no `shell` and the file has no shebang or known extension. |
@@ -9374,6 +9757,18 @@ Show install progress in the terminal window's own progress indicator, with OSC 
 
 ---
 
+##### `toolRequestLimit`<sup>Optional</sup> <a name="toolRequestLimit" id="mise-projen.Settings.property.toolRequestLimit"></a>
+
+```typescript
+public readonly toolRequestLimit: number;
+```
+
+- *Type:* number
+
+How many tool versions a config file, and the config files together, may request.
+
+---
+
 ##### `toolUpdate`<sup>Optional</sup> <a name="toolUpdate" id="mise-projen.Settings.property.toolUpdate"></a>
 
 ```typescript
@@ -9498,7 +9893,7 @@ public readonly useVersionsHostTrack: boolean;
 
 - *Type:* boolean
 
-Send download statistics to mise-versions after installing a tool.
+[no effect] mise no longer reports installs to mise-versions.
 
 ---
 
@@ -13262,7 +13657,7 @@ const settingsWriteTargets: SettingsWriteTargets = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.SettingsWriteTargets.property.dotfiles">dotfiles</a></code> | <code>string</code> | Global config file where `mise dot add` creates new `[dotfiles]` entries. |
+| <code><a href="#mise-projen.SettingsWriteTargets.property.dotfiles">dotfiles</a></code> | <code>string</code> | Global config file where `mise dot add` and `mise dot track` create new `[dotfiles]` entries. |
 | <code><a href="#mise-projen.SettingsWriteTargets.property.packages">packages</a></code> | <code>string</code> | Global config file where `--global` package commands create new `[bootstrap.packages]` entries. |
 | <code><a href="#mise-projen.SettingsWriteTargets.property.tools">tools</a></code> | <code>string</code> | Global config file where `mise use --global` creates new `[tools]` entries. |
 
@@ -13276,7 +13671,7 @@ public readonly dotfiles: string;
 
 - *Type:* string
 
-Global config file where `mise dot add` creates new `[dotfiles]` entries.
+Global config file where `mise dot add` and `mise dot track` create new `[dotfiles]` entries.
 
 ---
 
@@ -14900,6 +15295,49 @@ Adaptive.
 
 
 ##### `INTERACTIVE` <a name="INTERACTIVE" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType.INTERACTIVE"></a>
+
+Interactive.
+
+---
+
+
+### MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType <a name="MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType"></a>
+
+write ProcessType, the scheduling band launchd runs the job in.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.BACKGROUND">BACKGROUND</a></code> | Background. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.STANDARD">STANDARD</a></code> | Standard. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.ADAPTIVE">ADAPTIVE</a></code> | Adaptive. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.INTERACTIVE">INTERACTIVE</a></code> | Interactive. |
+
+---
+
+##### `BACKGROUND` <a name="BACKGROUND" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.BACKGROUND"></a>
+
+Background.
+
+---
+
+
+##### `STANDARD` <a name="STANDARD" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.STANDARD"></a>
+
+Standard.
+
+---
+
+
+##### `ADAPTIVE` <a name="ADAPTIVE" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.ADAPTIVE"></a>
+
+Adaptive.
+
+---
+
+
+##### `INTERACTIVE` <a name="INTERACTIVE" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.INTERACTIVE"></a>
 
 Interactive.
 
