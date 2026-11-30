@@ -1722,6 +1722,13 @@ export interface Settings {
   readonly terminalProgress?: boolean;
 
   /**
+   * How many tool versions a config file, and the config files together, may request.
+   *
+   * @schema settings#tool_request_limit
+   */
+  readonly toolRequestLimit?: number;
+
+  /**
    * @schema settings#tool_update
    */
   readonly toolUpdate?: SettingsToolUpdate;
@@ -1788,7 +1795,7 @@ export interface Settings {
   readonly useVersionsHost?: boolean;
 
   /**
-   * Send download statistics to mise-versions after installing a tool.
+   * [no effect] mise no longer reports installs to mise-versions.
    *
    * @schema settings#use_versions_host_track
    */
@@ -2031,6 +2038,7 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'task_timings': obj.taskTimings,
     'tera_v1': obj.teraV1,
     'terminal_progress': obj.terminalProgress,
+    'tool_request_limit': obj.toolRequestLimit,
     'tool_update': toJson_SettingsToolUpdate(obj.toolUpdate),
     'trace': obj.trace,
     'truncate': obj.truncate,
@@ -2301,7 +2309,7 @@ export interface MiseTomlSchemaBootstrap {
   readonly users?: { [key: string]: MiseTomlSchemaBootstrapUsers };
 
   /**
-   * [experimental] settings that bootstrap settings plugins apply, keyed by plugin name; which keys a plugin accepts is up to the plugin
+   * settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; which keys a plugin accepts is up to the plugin
    *
    * @schema MiseTomlSchemaBootstrap#settings
    */
@@ -2372,6 +2380,13 @@ export interface MiseTomlSchemaHistory {
   readonly gitEmail?: string;
 
   /**
+   * name used for history commit authors and committers; {hostname} expands to this machine's hostname
+   *
+   * @schema MiseTomlSchemaHistory#git_name
+   */
+  readonly gitName?: string;
+
+  /**
    * this machine's name in per-machine streams (variants = [{ machine = true }]) instead of the name generated with the history store
    *
    * @schema MiseTomlSchemaHistory#machine
@@ -2404,6 +2419,7 @@ export function toJson_MiseTomlSchemaHistory(obj: MiseTomlSchemaHistory | undefi
     'encryption': toJson_MiseTomlSchemaHistoryEncryption(obj.encryption),
     'exclude': obj.exclude?.map(y => y),
     'git_email': obj.gitEmail,
+    'git_name': obj.gitName,
     'machine': obj.machine,
     'reload': ((obj.reload) === undefined) ? undefined : (Object.entries(obj.reload).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'origin': toJson_MiseTomlSchemaHistoryOrigin(obj.origin),
@@ -5565,7 +5581,7 @@ export enum SettingsWindowsShimMode {
  */
 export interface SettingsWriteTargets {
   /**
-   * Global config file where `mise dot add` creates new `[dotfiles]` entries.
+   * Global config file where `mise dot add` and `mise dot track` create new `[dotfiles]` entries.
    *
    * @schema SettingsWriteTargets#dotfiles
    */
@@ -5941,6 +5957,14 @@ export interface MiseTomlSchemaBootstrapRemote {
   readonly exclude?: string[];
 
   /**
+   * default values for `{{ bootstrap.host.vars }}` on the hosts declared in this file; a host's
+   * own `vars` replace them key by key
+   *
+   * @schema MiseTomlSchemaBootstrapRemote#vars
+   */
+  readonly vars?: any;
+
+  /**
    * remote bootstrap inventory keyed by target name
    *
    * @schema MiseTomlSchemaBootstrapRemote#hosts
@@ -5962,6 +5986,7 @@ export function toJson_MiseTomlSchemaBootstrapRemote(obj: MiseTomlSchemaBootstra
     'copy_links': obj.copyLinks,
     'copy_link': obj.copyLink?.map(y => y),
     'exclude': obj.exclude?.map(y => y),
+    'vars': obj.vars,
     'hosts': ((obj.hosts) === undefined) ? undefined : (Object.entries(obj.hosts).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapRemoteHosts(i[1]) }), {})),
   };
   // filter undefined values
@@ -6944,7 +6969,7 @@ export function toJson_MiseTomlSchemaBootstrapUsers(obj: MiseTomlSchemaBootstrap
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * [experimental] settings that bootstrap settings plugins apply, keyed by plugin name; which keys a plugin accepts is up to the plugin
+ * settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; which keys a plugin accepts is up to the plugin
  *
  * @schema MiseTomlSchemaBootstrapSettings
  */
@@ -6955,6 +6980,13 @@ export interface MiseTomlSchemaBootstrapSettings {
    * @schema MiseTomlSchemaBootstrapSettings#macos
    */
   readonly macos?: MiseTomlSchemaBootstrapSettingsMacos;
+
+  /**
+   * global Git configuration that `git config --global` writes, by section, such as user.email or url."git@github.com:".insteadOf; `git` is built in, not a plugin
+   *
+   * @schema MiseTomlSchemaBootstrapSettings#git
+   */
+  readonly git?: { [key: string]: { [key: string]: { [key: string]: any } } };
 }
 
 /**
@@ -6966,6 +6998,7 @@ export function toJson_MiseTomlSchemaBootstrapSettings(obj: MiseTomlSchemaBootst
   if (obj === undefined) { return undefined; }
   const result = {
     'macos': toJson_MiseTomlSchemaBootstrapSettingsMacos(obj.macos),
+    'git': ((obj.git) === undefined) ? undefined : (Object.entries(obj.git).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})) }), {})),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7673,6 +7706,14 @@ export interface MiseTomlSchemaBootstrapRemoteHosts {
   readonly tags?: string[];
 
   /**
+   * values the host's bootstrap templates read as `{{ bootstrap.host.vars.<name> }}`; they are
+   * sent to the host, so do not put secrets here
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHosts#vars
+   */
+  readonly vars?: any;
+
+  /**
    * install the provisioned mise on this host instead of only staging it
    *
    * @schema MiseTomlSchemaBootstrapRemoteHosts#install_mise
@@ -7720,6 +7761,7 @@ export function toJson_MiseTomlSchemaBootstrapRemoteHosts(obj: MiseTomlSchemaBoo
     'exclude': obj.exclude?.map(y => y),
     'ssh_options': obj.sshOptions?.map(y => y),
     'tags': obj.tags?.map(y => y),
+    'vars': obj.vars,
     'install_mise': obj.installMise?.value,
     'mise_bin': obj.miseBin,
     'remote_mise': obj.remoteMise,
@@ -8224,6 +8266,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchd {
    * @schema MiseTomlSchemaBootstrapMacosLaunchd#agents
    */
   readonly agents?: { [key: string]: MiseTomlSchemaBootstrapMacosLaunchdAgents };
+
+  /**
+   * macOS system LaunchDaemons to write and load with `mise bootstrap macos launchd-daemons apply`
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchd#daemons
+   */
+  readonly daemons?: { [key: string]: MiseTomlSchemaBootstrapMacosLaunchdDaemons };
 }
 
 /**
@@ -8235,6 +8284,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchd(obj: MiseTomlSchemaBo
   if (obj === undefined) { return undefined; }
   const result = {
     'agents': ((obj.agents) === undefined) ? undefined : (Object.entries(obj.agents).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(i[1]) }), {})),
+    'daemons': ((obj.daemons) === undefined) ? undefined : (Object.entries(obj.daemons).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(i[1]) }), {})),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -8766,7 +8816,7 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
   readonly hardResourceLimits?: LaunchdResourceLimits;
 
   /**
-   * run `launchctl kickstart` after loading the agent
+   * run `launchctl kickstart` after loading the job
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#kickstart
    */
@@ -8781,6 +8831,203 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
 export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(obj: MiseTomlSchemaBootstrapMacosLaunchdAgents | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'program': obj.program,
+    'args': obj.args?.map(y => y),
+    'run_at_load': obj.runAtLoad,
+    'keep_alive': obj.keepAlive,
+    'keep_alive_on_failure': obj.keepAliveOnFailure,
+    'start_interval': obj.startInterval,
+    'throttle_interval': obj.throttleInterval,
+    'nice': obj.nice,
+    'process_type': obj.processType,
+    'start_calendar_interval': obj.startCalendarInterval?.map(y => toJson_LaunchdCalendarInterval(y)),
+    'queue_directories': obj.queueDirectories?.map(y => y),
+    'launch_events': ((obj.launchEvents) === undefined) ? undefined : (Object.entries(obj.launchEvents).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})) }), {})),
+    'environment': ((obj.environment) === undefined) ? undefined : (Object.entries(obj.environment).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'working_directory': obj.workingDirectory,
+    'stdout_path': obj.stdoutPath,
+    'stderr_path': obj.stderrPath,
+    'soft_resource_limits': toJson_LaunchdResourceLimits(obj.softResourceLimits),
+    'hard_resource_limits': toJson_LaunchdResourceLimits(obj.hardResourceLimits),
+    'kickstart': obj.kickstart,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * macOS LaunchDaemon written to /Library/LaunchDaemons/dev.mise.<name>.plist (root:wheel, 0644) and loaded into the system domain; it runs at boot without a login
+ *
+ * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons
+ */
+export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
+  /**
+   * write UserName, the account the daemon runs as; root when unset
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#user
+   */
+  readonly user?: string;
+
+  /**
+   * write GroupName, the group the daemon runs as; the user's primary group when unset
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#group
+   */
+  readonly group?: string;
+
+  /**
+   * absolute paths that must all exist before mise installs and loads the daemon; until then it is reported as waiting and left alone, so a daemon whose program is not installed yet does not crash-loop
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#requires_paths
+   */
+  readonly requiresPaths?: string[];
+
+  /**
+   * program path for ProgramArguments[0]
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#program
+   */
+  readonly program: string;
+
+  /**
+   * additional ProgramArguments entries
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#args
+   */
+  readonly args?: string[];
+
+  /**
+   * write RunAtLoad
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#run_at_load
+   */
+  readonly runAtLoad?: boolean;
+
+  /**
+   * write KeepAlive
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#keep_alive
+   */
+  readonly keepAlive?: boolean;
+
+  /**
+   * write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; cannot be combined with keep_alive
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#keep_alive_on_failure
+   */
+  readonly keepAliveOnFailure?: boolean;
+
+  /**
+   * write StartInterval in seconds
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#start_interval
+   */
+  readonly startInterval?: number;
+
+  /**
+   * write ThrottleInterval in seconds
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#throttle_interval
+   */
+  readonly throttleInterval?: number;
+
+  /**
+   * write Nice, the niceness of the process, from -20 to 20
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#nice
+   */
+  readonly nice?: number;
+
+  /**
+   * write ProcessType, the scheduling band launchd runs the job in
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#process_type
+   */
+  readonly processType?: MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType;
+
+  /**
+   * write one or more StartCalendarInterval schedules
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#start_calendar_interval
+   */
+  readonly startCalendarInterval?: LaunchdCalendarInterval[];
+
+  /**
+   * write QueueDirectories (absolute paths; `~` and `~/` are expanded)
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#queue_directories
+   */
+  readonly queueDirectories?: string[];
+
+  /**
+   * write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#launch_events
+   */
+  readonly launchEvents?: { [key: string]: { [key: string]: { [key: string]: any } } };
+
+  /**
+   * environment variables for EnvironmentVariables
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#environment
+   */
+  readonly environment?: { [key: string]: string };
+
+  /**
+   * write WorkingDirectory
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#working_directory
+   */
+  readonly workingDirectory?: string;
+
+  /**
+   * write StandardOutPath
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#stdout_path
+   */
+  readonly stdoutPath?: string;
+
+  /**
+   * write StandardErrorPath
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#stderr_path
+   */
+  readonly stderrPath?: string;
+
+  /**
+   * write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#soft_resource_limits
+   */
+  readonly softResourceLimits?: LaunchdResourceLimits;
+
+  /**
+   * write HardResourceLimits, the ceilings the program cannot raise its soft limits above
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#hard_resource_limits
+   */
+  readonly hardResourceLimits?: LaunchdResourceLimits;
+
+  /**
+   * run `launchctl kickstart` after loading the job
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#kickstart
+   */
+  readonly kickstart?: boolean;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapMacosLaunchdDaemons' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(obj: MiseTomlSchemaBootstrapMacosLaunchdDaemons | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'user': obj.user,
+    'group': obj.group,
+    'requires_paths': obj.requiresPaths?.map(y => y),
     'program': obj.program,
     'args': obj.args?.map(y => y),
     'run_at_load': obj.runAtLoad,
@@ -9553,6 +9800,22 @@ export function toJson_LaunchdResourceLimits(obj: LaunchdResourceLimits | undefi
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
 }
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * write ProcessType, the scheduling band launchd runs the job in
+ *
+ * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType
+ */
+export enum MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType {
+  /** Background */
+  BACKGROUND = "Background",
+  /** Standard */
+  STANDARD = "Standard",
+  /** Adaptive */
+  ADAPTIVE = "Adaptive",
+  /** Interactive */
+  INTERACTIVE = "Interactive",
+}
 
 /**
  * present adds the rule; absent removes a rule mise added earlier
