@@ -2449,10 +2449,13 @@ const miseTomlSchemaBootstrap: MiseTomlSchemaBootstrap = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.packages">packages</a></code> | <code>{[ key: string ]: any}</code> | system packages to install with `mise bootstrap packages apply`, keyed by "manager:package", or by a bare package name that mise installs with one manager chosen from system_packages.prefer (e.g. "apt:libssl-dev", "brew:postgresql@17", "dnf:openssl-devel", "pacman:base-devel"). |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.plugins">plugins</a></code> | <code>{[ key: string ]: string}</code> | package manager plugins to install with `mise bootstrap plugins apply`, keyed by manager name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.remote">remote</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote">MiseTomlSchemaBootstrapRemote</a></code> | OpenSSH targets used by `mise bootstrap remote`. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.repeat">repeat</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRepeat">MiseTomlSchemaBootstrapRepeat</a>}</code> | entries declared once and applied once per item, such as one LaunchDaemon, directory and user per CI runner, keyed by a name for the block; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.repos">repos</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRepos">MiseTomlSchemaBootstrapRepos</a>}</code> | git repositories to clone or update with `mise bootstrap repos apply`, keyed by target path. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.secrets">secrets</a></code> | <code>{[ key: string ]: any}</code> | sensitive bootstrap inputs read from environment variables, keyed by secret name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.services">services</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapServices">MiseTomlSchemaBootstrapServices</a>}</code> | System services and portable user services managed by mise bootstrap, keyed by service name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.settings">settings</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings">MiseTomlSchemaBootstrapSettings</a></code> | settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.ssh">ssh</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh">MiseTomlSchemaBootstrapSsh</a></code> | SSH trust: the keys that may log in as each user, and the current user's client Host entries. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.tools">tools</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapTools">MiseTomlSchemaBootstrapTools</a>}</code> | tools that mise bootstrap installs as another account, keyed by account name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.user">user</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUser">MiseTomlSchemaBootstrapUser</a></code> | current-user bootstrap settings. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.users">users</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapUsers">MiseTomlSchemaBootstrapUsers</a>}</code> | Linux users that bootstrap creates or removes, keyed by user name. |
 
@@ -2650,6 +2653,20 @@ OpenSSH targets used by `mise bootstrap remote`.
 
 ---
 
+##### `repeat`<sup>Optional</sup> <a name="repeat" id="mise-projen.MiseTomlSchemaBootstrap.property.repeat"></a>
+
+```typescript
+public readonly repeat: {[ key: string ]: MiseTomlSchemaBootstrapRepeat};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRepeat">MiseTomlSchemaBootstrapRepeat</a>}
+
+entries declared once and applied once per item, such as one LaunchDaemon, directory and user per CI runner, keyed by a name for the block;
+
+the count can come from the host's inventory vars
+
+---
+
 ##### `repos`<sup>Optional</sup> <a name="repos" id="mise-projen.MiseTomlSchemaBootstrap.property.repos"></a>
 
 ```typescript
@@ -2697,6 +2714,30 @@ public readonly settings: MiseTomlSchemaBootstrapSettings;
 settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name;
 
 which keys a plugin accepts is up to the plugin
+
+---
+
+##### `ssh`<sup>Optional</sup> <a name="ssh" id="mise-projen.MiseTomlSchemaBootstrap.property.ssh"></a>
+
+```typescript
+public readonly ssh: MiseTomlSchemaBootstrapSsh;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSsh">MiseTomlSchemaBootstrapSsh</a>
+
+SSH trust: the keys that may log in as each user, and the current user's client Host entries.
+
+---
+
+##### `tools`<sup>Optional</sup> <a name="tools" id="mise-projen.MiseTomlSchemaBootstrap.property.tools"></a>
+
+```typescript
+public readonly tools: {[ key: string ]: MiseTomlSchemaBootstrapTools};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapTools">MiseTomlSchemaBootstrapTools</a>}
+
+tools that mise bootstrap installs as another account, keyed by account name.
 
 ---
 
@@ -3550,7 +3591,7 @@ without it, template syntax is written unchanged
 
 ### MiseTomlSchemaBootstrapGroups <a name="MiseTomlSchemaBootstrapGroups" id="mise-projen.MiseTomlSchemaBootstrapGroups"></a>
 
-local Linux group that bootstrap creates, updates, or removes.
+local Linux or macOS group that bootstrap creates, updates, or removes.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapGroups.Initializer"></a>
 
@@ -3564,7 +3605,7 @@ const miseTomlSchemaBootstrapGroups: MiseTomlSchemaBootstrapGroups = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.gid">gid</a></code> | <code>number</code> | numeric group ID. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.gid">gid</a></code> | <code>number</code> | numeric group ID; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroupsState">MiseTomlSchemaBootstrapGroupsState</a></code> | whether the group should exist. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.system">system</a></code> | <code>boolean</code> | create a system group. |
 
@@ -3578,7 +3619,9 @@ public readonly gid: number;
 
 - *Type:* number
 
-numeric group ID.
+numeric group ID;
+
+required to create a group on macOS
 
 ---
 
@@ -3980,6 +4023,7 @@ const miseTomlSchemaBootstrapLinuxSystemdUnits: MiseTomlSchemaBootstrapLinuxSyst
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.requires">requires</a></code> | <code>string[]</code> | write Requires dependencies in the [Unit] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.restart">restart</a></code> | <code>string</code> | write Restart in the [Service] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.restartSec">restartSec</a></code> | <code>string</code> | write RestartSec in the [Service] section. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen">MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen</a></code> | hold a restart or stop of the active unit until a check passes; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.standardError">standardError</a></code> | <code>string</code> | write StandardError in the [Service] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.standardOutput">standardOutput</a></code> | <code>string</code> | write StandardOutput in the [Service] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.start">start</a></code> | <code>boolean</code> | restart the unit after writing it; |
@@ -4319,6 +4363,20 @@ write RestartSec in the [Service] section.
 
 ---
 
+##### `restartWhen`<sup>Optional</sup> <a name="restartWhen" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.restartWhen"></a>
+
+```typescript
+public readonly restartWhen: MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen">MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen</a>
+
+hold a restart or stop of the active unit until a check passes;
+
+services only
+
+---
+
 ##### `standardError`<sup>Optional</sup> <a name="standardError" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.standardError"></a>
 
 ```typescript
@@ -4469,6 +4527,81 @@ write WorkingDirectory in the [Service] section.
 
 ---
 
+### MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen <a name="MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen"></a>
+
+hold a restart or stop of the active unit until a check passes;
+
+services only
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen } from 'mise-projen'
+
+const miseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen: MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.run">run</a></code> | <code>string</code> | shell command that exits 0 when the service may be restarted; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.interval">interval</a></code> | <code>string</code> | how long to wait between checks, such as "10s". |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.onTimeout">onTimeout</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout">MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout</a></code> | what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.timeout">timeout</a></code> | <code>string</code> | how long to keep running the check before giving up, such as "15m". |
+
+---
+
+##### `run`<sup>Required</sup> <a name="run" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.run"></a>
+
+```typescript
+public readonly run: string;
+```
+
+- *Type:* string
+
+shell command that exits 0 when the service may be restarted;
+
+run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+
+---
+
+##### `interval`<sup>Optional</sup> <a name="interval" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.interval"></a>
+
+```typescript
+public readonly interval: string;
+```
+
+- *Type:* string
+
+how long to wait between checks, such as "10s".
+
+---
+
+##### `onTimeout`<sup>Optional</sup> <a name="onTimeout" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.onTimeout"></a>
+
+```typescript
+public readonly onTimeout: MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout">MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout</a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+---
+
+##### `timeout`<sup>Optional</sup> <a name="timeout" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen.property.timeout"></a>
+
+```typescript
+public readonly timeout: string;
+```
+
+- *Type:* string
+
+how long to keep running the check before giving up, such as "15m".
+
+---
+
 ### MiseTomlSchemaBootstrapMacos <a name="MiseTomlSchemaBootstrapMacos" id="mise-projen.MiseTomlSchemaBootstrapMacos"></a>
 
 macOS-specific bootstrap config.
@@ -4485,14 +4618,30 @@ const miseTomlSchemaBootstrapMacos: MiseTomlSchemaBootstrapMacos = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.commandLineTools">commandLineTools</a></code> | <code>boolean</code> | install the Xcode Command Line Tools (git, clang) with softwareupdate when they are missing, before system packages; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.defaults">defaults</a></code> | <code>{[ key: string ]: {[ key: string ]: any}}</code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.defaultsEntries">defaultsEntries</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntries">MiseTomlSchemaBootstrapMacosDefaultsEntries</a>[]</code> | deprecated: use [[bootstrap.settings.macos.defaults_entries]]. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.dock">dock</a></code> | <code><a href="#mise-projen.BootstrapMacosDock">BootstrapMacosDock</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.finder">finder</a></code> | <code><a href="#mise-projen.BootstrapMacosFinder">BootstrapMacosFinder</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.firewall">firewall</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall">MiseTomlSchemaBootstrapMacosFirewall</a></code> | macOS Application Firewall settings and per-application rules managed with `mise bootstrap firewall`. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.keyboard">keyboard</a></code> | <code><a href="#mise-projen.BootstrapMacosKeyboard">BootstrapMacosKeyboard</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.launchd">launchd</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchd">MiseTomlSchemaBootstrapMacosLaunchd</a></code> | macOS launchd bootstrap config. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.loginItems">loginItems</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLoginItems">MiseTomlSchemaBootstrapMacosLoginItems</a></code> | deprecated: use [bootstrap.settings.macos.login_items]. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos.property.trackpad">trackpad</a></code> | <code><a href="#mise-projen.BootstrapMacosTrackpad">BootstrapMacosTrackpad</a></code> | *No description.* |
+
+---
+
+##### `commandLineTools`<sup>Optional</sup> <a name="commandLineTools" id="mise-projen.MiseTomlSchemaBootstrapMacos.property.commandLineTools"></a>
+
+```typescript
+public readonly commandLineTools: boolean;
+```
+
+- *Type:* boolean
+
+install the Xcode Command Line Tools (git, clang) with softwareupdate when they are missing, before system packages;
+
+works without a GUI, unlike `xcode-select --install`
 
 ---
 
@@ -4535,6 +4684,18 @@ public readonly finder: BootstrapMacosFinder;
 ```
 
 - *Type:* <a href="#mise-projen.BootstrapMacosFinder">BootstrapMacosFinder</a>
+
+---
+
+##### `firewall`<sup>Optional</sup> <a name="firewall" id="mise-projen.MiseTomlSchemaBootstrapMacos.property.firewall"></a>
+
+```typescript
+public readonly firewall: MiseTomlSchemaBootstrapMacosFirewall;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall">MiseTomlSchemaBootstrapMacosFirewall</a>
+
+macOS Application Firewall settings and per-application rules managed with `mise bootstrap firewall`.
 
 ---
 
@@ -4601,6 +4762,7 @@ const miseTomlSchemaBootstrapMacosDefaultsEntries: MiseTomlSchemaBootstrapMacosD
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntries.property.value">value</a></code> | <code>any</code> | desired value, written with the matching property list type; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntries.property.host">host</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesHost">MiseTomlSchemaBootstrapMacosDefaultsEntriesHost</a></code> | any writes the preference for every host; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntries.property.path">path</a></code> | <code>string[]</code> | Dictionary keys below the preference key; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntries.property.scope">scope</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesScope">MiseTomlSchemaBootstrapMacosDefaultsEntriesScope</a></code> | user writes the preference of the user running bootstrap; |
 
 ---
 
@@ -4667,6 +4829,140 @@ public readonly path: string[];
 Dictionary keys below the preference key;
 
 omitted to replace the whole value
+
+---
+
+##### `scope`<sup>Optional</sup> <a name="scope" id="mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntries.property.scope"></a>
+
+```typescript
+public readonly scope: MiseTomlSchemaBootstrapMacosDefaultsEntriesScope;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesScope">MiseTomlSchemaBootstrapMacosDefaultsEntriesScope</a>
+
+user writes the preference of the user running bootstrap;
+
+system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+
+---
+
+### MiseTomlSchemaBootstrapMacosFirewall <a name="MiseTomlSchemaBootstrapMacosFirewall" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall"></a>
+
+macOS Application Firewall settings and per-application rules managed with `mise bootstrap firewall`.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapMacosFirewall } from 'mise-projen'
+
+const miseTomlSchemaBootstrapMacosFirewall: MiseTomlSchemaBootstrapMacosFirewall = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.allowLockout">allowLockout</a></code> | <code>boolean</code> | apply settings that block incoming SSH over an SSH session. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.allowSigned">allowSigned</a></code> | <code>boolean</code> | automatically allow built-in signed software to receive incoming connections; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.allowSignedDownloaded">allowSignedDownloaded</a></code> | <code>boolean</code> | automatically allow downloaded signed software to receive incoming connections; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.apps">apps</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps">MiseTomlSchemaBootstrapMacosFirewallApps</a>}</code> | applications keyed by absolute path (~/ is the user's home): allow, block, or absent to remove from the firewall's list; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.blockAll">blockAll</a></code> | <code>boolean</code> | block all incoming connections except basic internet services such as DHCP and Bonjour; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallState">MiseTomlSchemaBootstrapMacosFirewallState</a></code> | turn the Application Firewall on or off. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.stealthMode">stealthMode</a></code> | <code>boolean</code> | stealth mode: do not answer ping or connection attempts to closed ports; |
+
+---
+
+##### `allowLockout`<sup>Optional</sup> <a name="allowLockout" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.allowLockout"></a>
+
+```typescript
+public readonly allowLockout: boolean;
+```
+
+- *Type:* boolean
+
+apply settings that block incoming SSH over an SSH session.
+
+---
+
+##### `allowSigned`<sup>Optional</sup> <a name="allowSigned" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.allowSigned"></a>
+
+```typescript
+public readonly allowSigned: boolean;
+```
+
+- *Type:* boolean
+
+automatically allow built-in signed software to receive incoming connections;
+
+unset leaves it as it is
+
+---
+
+##### `allowSignedDownloaded`<sup>Optional</sup> <a name="allowSignedDownloaded" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.allowSignedDownloaded"></a>
+
+```typescript
+public readonly allowSignedDownloaded: boolean;
+```
+
+- *Type:* boolean
+
+automatically allow downloaded signed software to receive incoming connections;
+
+unset leaves it as it is
+
+---
+
+##### `apps`<sup>Optional</sup> <a name="apps" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.apps"></a>
+
+```typescript
+public readonly apps: {[ key: string ]: MiseTomlSchemaBootstrapMacosFirewallApps};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps">MiseTomlSchemaBootstrapMacosFirewallApps</a>}
+
+applications keyed by absolute path (~/ is the user's home): allow, block, or absent to remove from the firewall's list;
+
+applications not listed are left alone
+
+---
+
+##### `blockAll`<sup>Optional</sup> <a name="blockAll" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.blockAll"></a>
+
+```typescript
+public readonly blockAll: boolean;
+```
+
+- *Type:* boolean
+
+block all incoming connections except basic internet services such as DHCP and Bonjour;
+
+this also blocks sharing services such as Remote Login (SSH); unset leaves it as it is
+
+---
+
+##### `state`<sup>Optional</sup> <a name="state" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.state"></a>
+
+```typescript
+public readonly state: MiseTomlSchemaBootstrapMacosFirewallState;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallState">MiseTomlSchemaBootstrapMacosFirewallState</a>
+
+turn the Application Firewall on or off.
+
+---
+
+##### `stealthMode`<sup>Optional</sup> <a name="stealthMode" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewall.property.stealthMode"></a>
+
+```typescript
+public readonly stealthMode: boolean;
+```
+
+- *Type:* boolean
+
+stealth mode: do not answer ping or connection attempts to closed ports;
+
+unset leaves it as it is
 
 ---
 
@@ -4742,6 +5038,7 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.nice">nice</a></code> | <code>number</code> | write Nice, the niceness of the process, from -20 to 20. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType">MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.queueDirectories">queueDirectories</a></code> | <code>string[]</code> | write QueueDirectories (absolute paths; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen">MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen</a></code> | hold a reload of the loaded job until a check passes. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.runAtLoad">runAtLoad</a></code> | <code>boolean</code> | write RunAtLoad. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.softResourceLimits">softResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.startCalendarInterval">startCalendarInterval</a></code> | <code><a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]</code> | write one or more StartCalendarInterval schedules. |
@@ -4889,6 +5186,18 @@ write QueueDirectories (absolute paths;
 
 ---
 
+##### `restartWhen`<sup>Optional</sup> <a name="restartWhen" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.restartWhen"></a>
+
+```typescript
+public readonly restartWhen: MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen">MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen</a>
+
+hold a reload of the loaded job until a check passes.
+
+---
+
 ##### `runAtLoad`<sup>Optional</sup> <a name="runAtLoad" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.runAtLoad"></a>
 
 ```typescript
@@ -4985,6 +5294,79 @@ write WorkingDirectory.
 
 ---
 
+### MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen <a name="MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen"></a>
+
+hold a reload of the loaded job until a check passes.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen } from 'mise-projen'
+
+const miseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen: MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.run">run</a></code> | <code>string</code> | shell command that exits 0 when the service may be restarted; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.interval">interval</a></code> | <code>string</code> | how long to wait between checks, such as "10s". |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.onTimeout">onTimeout</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout">MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout</a></code> | what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.timeout">timeout</a></code> | <code>string</code> | how long to keep running the check before giving up, such as "15m". |
+
+---
+
+##### `run`<sup>Required</sup> <a name="run" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.run"></a>
+
+```typescript
+public readonly run: string;
+```
+
+- *Type:* string
+
+shell command that exits 0 when the service may be restarted;
+
+run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+
+---
+
+##### `interval`<sup>Optional</sup> <a name="interval" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.interval"></a>
+
+```typescript
+public readonly interval: string;
+```
+
+- *Type:* string
+
+how long to wait between checks, such as "10s".
+
+---
+
+##### `onTimeout`<sup>Optional</sup> <a name="onTimeout" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.onTimeout"></a>
+
+```typescript
+public readonly onTimeout: MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout">MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout</a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+---
+
+##### `timeout`<sup>Optional</sup> <a name="timeout" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen.property.timeout"></a>
+
+```typescript
+public readonly timeout: string;
+```
+
+- *Type:* string
+
+how long to keep running the check before giving up, such as "15m".
+
+---
+
 ### MiseTomlSchemaBootstrapMacosLaunchdDaemons <a name="MiseTomlSchemaBootstrapMacosLaunchdDaemons" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons"></a>
 
 macOS LaunchDaemon written to /Library/LaunchDaemons/dev.mise.<name>.plist (root:wheel, 0644) and loaded into the system domain; it runs at boot without a login.
@@ -5014,6 +5396,7 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType">MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.queueDirectories">queueDirectories</a></code> | <code>string[]</code> | write QueueDirectories (absolute paths; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.requiresPaths">requiresPaths</a></code> | <code>string[]</code> | absolute paths that must all exist before mise installs and loads the daemon; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen">MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen</a></code> | hold a reload of the loaded job until a check passes. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.runAtLoad">runAtLoad</a></code> | <code>boolean</code> | write RunAtLoad. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.softResourceLimits">softResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startCalendarInterval">startCalendarInterval</a></code> | <code><a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]</code> | write one or more StartCalendarInterval schedules. |
@@ -5190,6 +5573,18 @@ until then it is reported as waiting and left alone, so a daemon whose program i
 
 ---
 
+##### `restartWhen`<sup>Optional</sup> <a name="restartWhen" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.restartWhen"></a>
+
+```typescript
+public readonly restartWhen: MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen">MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen</a>
+
+hold a reload of the loaded job until a check passes.
+
+---
+
 ##### `runAtLoad`<sup>Optional</sup> <a name="runAtLoad" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.runAtLoad"></a>
 
 ```typescript
@@ -5300,6 +5695,79 @@ write WorkingDirectory.
 
 ---
 
+### MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen <a name="MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen"></a>
+
+hold a reload of the loaded job until a check passes.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen } from 'mise-projen'
+
+const miseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen: MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.run">run</a></code> | <code>string</code> | shell command that exits 0 when the service may be restarted; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.interval">interval</a></code> | <code>string</code> | how long to wait between checks, such as "10s". |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.onTimeout">onTimeout</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout">MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout</a></code> | what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.timeout">timeout</a></code> | <code>string</code> | how long to keep running the check before giving up, such as "15m". |
+
+---
+
+##### `run`<sup>Required</sup> <a name="run" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.run"></a>
+
+```typescript
+public readonly run: string;
+```
+
+- *Type:* string
+
+shell command that exits 0 when the service may be restarted;
+
+run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+
+---
+
+##### `interval`<sup>Optional</sup> <a name="interval" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.interval"></a>
+
+```typescript
+public readonly interval: string;
+```
+
+- *Type:* string
+
+how long to wait between checks, such as "10s".
+
+---
+
+##### `onTimeout`<sup>Optional</sup> <a name="onTimeout" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.onTimeout"></a>
+
+```typescript
+public readonly onTimeout: MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout">MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout</a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+---
+
+##### `timeout`<sup>Optional</sup> <a name="timeout" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen.property.timeout"></a>
+
+```typescript
+public readonly timeout: string;
+```
+
+- *Type:* string
+
+how long to keep running the check before giving up, such as "15m".
+
+---
+
 ### MiseTomlSchemaBootstrapMacosLoginItems <a name="MiseTomlSchemaBootstrapMacosLoginItems" id="mise-projen.MiseTomlSchemaBootstrapMacosLoginItems"></a>
 
 deprecated: use [bootstrap.settings.macos.login_items].
@@ -5364,9 +5832,12 @@ const miseTomlSchemaBootstrapRemote: MiseTomlSchemaBootstrapRemote = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.copyLink">copyLink</a></code> | <code>string[]</code> | source-relative symbolic links to dereference. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.copyLinks">copyLinks</a></code> | <code>boolean</code> | dereference every symbolic link in the source archive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.exclude">exclude</a></code> | <code>string[]</code> | additional source archive exclusion patterns. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.forward">forward</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.secrets] inputs resolved on this machine and handed to each host's bootstrap, keyed by secret name. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.hooks">hooks</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHooks">MiseTomlSchemaBootstrapRemoteHooks</a></code> | commands `mise bootstrap remote` runs on this machine, not on the hosts: before and after the run, and before and after each host. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.hosts">hosts</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts">MiseTomlSchemaBootstrapRemoteHosts</a>}</code> | remote bootstrap inventory keyed by target name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.installMise">installMise</a></code> | <code><a href="#mise-projen.BootstrapRemoteInstallMise">BootstrapRemoteInstallMise</a></code> | install the provisioned mise on inventory hosts instead of only staging it. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.miseEnv">miseEnv</a></code> | <code>string[]</code> | default ordered config environments loaded by remote bootstrap. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.rollout">rollout</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRollout">MiseTomlSchemaBootstrapRemoteRollout</a></code> | apply to the selected hosts in batches, one host at a time by default, and stop the rollout when a host fails its apply or its health check. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.source">source</a></code> | <code>string</code> | local project directory sent to inventory hosts. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.vars">vars</a></code> | <code>any</code> | default values for `{{ bootstrap.host.vars }}` on the hosts declared in this file; a host's own `vars` replace them key by key. |
 
@@ -5408,6 +5879,30 @@ additional source archive exclusion patterns.
 
 ---
 
+##### `forward`<sup>Optional</sup> <a name="forward" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.forward"></a>
+
+```typescript
+public readonly forward: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.secrets] inputs resolved on this machine and handed to each host's bootstrap, keyed by secret name.
+
+---
+
+##### `hooks`<sup>Optional</sup> <a name="hooks" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.hooks"></a>
+
+```typescript
+public readonly hooks: MiseTomlSchemaBootstrapRemoteHooks;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHooks">MiseTomlSchemaBootstrapRemoteHooks</a>
+
+commands `mise bootstrap remote` runs on this machine, not on the hosts: before and after the run, and before and after each host.
+
+---
+
 ##### `hosts`<sup>Optional</sup> <a name="hosts" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.hosts"></a>
 
 ```typescript
@@ -5444,6 +5939,18 @@ default ordered config environments loaded by remote bootstrap.
 
 ---
 
+##### `rollout`<sup>Optional</sup> <a name="rollout" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.rollout"></a>
+
+```typescript
+public readonly rollout: MiseTomlSchemaBootstrapRemoteRollout;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRollout">MiseTomlSchemaBootstrapRemoteRollout</a>
+
+apply to the selected hosts in batches, one host at a time by default, and stop the rollout when a host fails its apply or its health check.
+
+---
+
 ##### `source`<sup>Optional</sup> <a name="source" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.source"></a>
 
 ```typescript
@@ -5468,6 +5975,86 @@ default values for `{{ bootstrap.host.vars }}` on the hosts declared in this fil
 
 ---
 
+### MiseTomlSchemaBootstrapRemoteHooks <a name="MiseTomlSchemaBootstrapRemoteHooks" id="mise-projen.MiseTomlSchemaBootstrapRemoteHooks"></a>
+
+commands `mise bootstrap remote` runs on this machine, not on the hosts: before and after the run, and before and after each host.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRemoteHooks.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRemoteHooks } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRemoteHooks: MiseTomlSchemaBootstrapRemoteHooks = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.postHost">postHost</a></code> | <code>any</code> | runs after each host's apply, also when the apply failed; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.postRun">postRun</a></code> | <code>any</code> | runs once, after every host has finished, also when the run failed or was interrupted; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.preHost">preHost</a></code> | <code>any</code> | runs before each host's apply; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.preRun">preRun</a></code> | <code>any</code> | runs once, before the first host starts; |
+
+---
+
+##### `postHost`<sup>Optional</sup> <a name="postHost" id="mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.postHost"></a>
+
+```typescript
+public readonly postHost: any;
+```
+
+- *Type:* any
+
+runs after each host's apply, also when the apply failed;
+
+`MISE_BOOTSTRAP_REMOTE_OUTCOME`
+is `success` or `failure`
+
+---
+
+##### `postRun`<sup>Optional</sup> <a name="postRun" id="mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.postRun"></a>
+
+```typescript
+public readonly postRun: any;
+```
+
+- *Type:* any
+
+runs once, after every host has finished, also when the run failed or was interrupted;
+
+`MISE_BOOTSTRAP_REMOTE_OUTCOME` is `success` or `failure`
+
+---
+
+##### `preHost`<sup>Optional</sup> <a name="preHost" id="mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.preHost"></a>
+
+```typescript
+public readonly preHost: any;
+```
+
+- *Type:* any
+
+runs before each host's apply;
+
+when it fails, that host fails and is not applied
+
+---
+
+##### `preRun`<sup>Optional</sup> <a name="preRun" id="mise-projen.MiseTomlSchemaBootstrapRemoteHooks.property.preRun"></a>
+
+```typescript
+public readonly preRun: any;
+```
+
+- *Type:* any
+
+runs once, before the first host starts;
+
+when it fails, no host starts
+
+---
+
 ### MiseTomlSchemaBootstrapRemoteHosts <a name="MiseTomlSchemaBootstrapRemoteHosts" id="mise-projen.MiseTomlSchemaBootstrapRemoteHosts"></a>
 
 SSH target that `mise bootstrap remote` can bootstrap, selected by name or tag.
@@ -5489,6 +6076,7 @@ const miseTomlSchemaBootstrapRemoteHosts: MiseTomlSchemaBootstrapRemoteHosts = {
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.copyLink">copyLink</a></code> | <code>string[]</code> | source-relative symbolic links to dereference for this host. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.copyLinks">copyLinks</a></code> | <code>boolean</code> | dereference every symbolic link in this host's source archive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.exclude">exclude</a></code> | <code>string[]</code> | additional source archive exclusion patterns for this host. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.healthCheck">healthCheck</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck">MiseTomlSchemaBootstrapRemoteHostsHealthCheck</a></code> | health check for this host in a rolling apply, replacing `[bootstrap.remote.rollout] health_check`. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.identityFile">identityFile</a></code> | <code>string</code> | SSH identity file. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.installMise">installMise</a></code> | <code><a href="#mise-projen.BootstrapRemoteInstallMise">BootstrapRemoteInstallMise</a></code> | install the provisioned mise on this host instead of only staging it. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.miseBin">miseBin</a></code> | <code>string</code> | local mise executable to upload. |
@@ -5560,6 +6148,18 @@ public readonly exclude: string[];
 - *Type:* string[]
 
 additional source archive exclusion patterns for this host.
+
+---
+
+##### `healthCheck`<sup>Optional</sup> <a name="healthCheck" id="mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.healthCheck"></a>
+
+```typescript
+public readonly healthCheck: MiseTomlSchemaBootstrapRemoteHostsHealthCheck;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck">MiseTomlSchemaBootstrapRemoteHostsHealthCheck</a>
+
+health check for this host in a rolling apply, replacing `[bootstrap.remote.rollout] health_check`.
 
 ---
 
@@ -5695,6 +6295,512 @@ values the host's bootstrap templates read as `{{ bootstrap.host.vars.<name> }}`
 
 ---
 
+### MiseTomlSchemaBootstrapRemoteHostsHealthCheck <a name="MiseTomlSchemaBootstrapRemoteHostsHealthCheck" id="mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck"></a>
+
+health check for this host in a rolling apply, replacing `[bootstrap.remote.rollout] health_check`.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRemoteHostsHealthCheck } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRemoteHostsHealthCheck: MiseTomlSchemaBootstrapRemoteHostsHealthCheck = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.host">host</a></code> | <code>string</code> | shell command run on the host over SSH, with `MISE_REMOTE_HOST` set to its inventory name; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.interval">interval</a></code> | <code>string</code> | how long to wait between attempts, such as `15s` (default: `10s`). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.local">local</a></code> | <code>string</code> | shell command run on this machine (`sh -c`, or `cmd /C` on Windows), with `MISE_REMOTE_HOST` set to the host's inventory name and `MISE_REMOTE_DESTINATION` to its `[user@]host`; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.timeout">timeout</a></code> | <code>string</code> | how long to keep retrying a failing check before the host counts as failed, such as `10m` (default: `5m`, at most 7 days). |
+
+---
+
+##### `host`<sup>Optional</sup> <a name="host" id="mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.host"></a>
+
+```typescript
+public readonly host: string;
+```
+
+- *Type:* string
+
+shell command run on the host over SSH, with `MISE_REMOTE_HOST` set to its inventory name;
+
+exit status 0 means healthy
+
+---
+
+##### `interval`<sup>Optional</sup> <a name="interval" id="mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.interval"></a>
+
+```typescript
+public readonly interval: string;
+```
+
+- *Type:* string
+
+how long to wait between attempts, such as `15s` (default: `10s`).
+
+---
+
+##### `local`<sup>Optional</sup> <a name="local" id="mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.local"></a>
+
+```typescript
+public readonly local: string;
+```
+
+- *Type:* string
+
+shell command run on this machine (`sh -c`, or `cmd /C` on Windows), with `MISE_REMOTE_HOST` set to the host's inventory name and `MISE_REMOTE_DESTINATION` to its `[user@]host`;
+
+exit status 0 means healthy
+
+---
+
+##### `timeout`<sup>Optional</sup> <a name="timeout" id="mise-projen.MiseTomlSchemaBootstrapRemoteHostsHealthCheck.property.timeout"></a>
+
+```typescript
+public readonly timeout: string;
+```
+
+- *Type:* string
+
+how long to keep retrying a failing check before the host counts as failed, such as `10m` (default: `5m`, at most 7 days).
+
+---
+
+### MiseTomlSchemaBootstrapRemoteRollout <a name="MiseTomlSchemaBootstrapRemoteRollout" id="mise-projen.MiseTomlSchemaBootstrapRemoteRollout"></a>
+
+apply to the selected hosts in batches, one host at a time by default, and stop the rollout when a host fails its apply or its health check.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRemoteRollout.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRemoteRollout } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRemoteRollout: MiseTomlSchemaBootstrapRemoteRollout = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRollout.property.batchSize">batchSize</a></code> | <code>number</code> | hosts applied at the same time in each batch (default: 1); |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRollout.property.healthCheck">healthCheck</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck">MiseTomlSchemaBootstrapRemoteRolloutHealthCheck</a></code> | command that must succeed after a host's apply before the rollout moves on; |
+
+---
+
+##### `batchSize`<sup>Optional</sup> <a name="batchSize" id="mise-projen.MiseTomlSchemaBootstrapRemoteRollout.property.batchSize"></a>
+
+```typescript
+public readonly batchSize: number;
+```
+
+- *Type:* number
+
+hosts applied at the same time in each batch (default: 1);
+
+the next batch starts only when every host of this one applied and passed its health check
+
+---
+
+##### `healthCheck`<sup>Optional</sup> <a name="healthCheck" id="mise-projen.MiseTomlSchemaBootstrapRemoteRollout.property.healthCheck"></a>
+
+```typescript
+public readonly healthCheck: MiseTomlSchemaBootstrapRemoteRolloutHealthCheck;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck">MiseTomlSchemaBootstrapRemoteRolloutHealthCheck</a>
+
+command that must succeed after a host's apply before the rollout moves on;
+
+a host's own `health_check` replaces it
+
+---
+
+### MiseTomlSchemaBootstrapRemoteRolloutHealthCheck <a name="MiseTomlSchemaBootstrapRemoteRolloutHealthCheck" id="mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck"></a>
+
+command that must succeed after a host's apply before the rollout moves on;
+
+a host's own `health_check` replaces it
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRemoteRolloutHealthCheck } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRemoteRolloutHealthCheck: MiseTomlSchemaBootstrapRemoteRolloutHealthCheck = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.host">host</a></code> | <code>string</code> | shell command run on the host over SSH, with `MISE_REMOTE_HOST` set to its inventory name; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.interval">interval</a></code> | <code>string</code> | how long to wait between attempts, such as `15s` (default: `10s`). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.local">local</a></code> | <code>string</code> | shell command run on this machine (`sh -c`, or `cmd /C` on Windows), with `MISE_REMOTE_HOST` set to the host's inventory name and `MISE_REMOTE_DESTINATION` to its `[user@]host`; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.timeout">timeout</a></code> | <code>string</code> | how long to keep retrying a failing check before the host counts as failed, such as `10m` (default: `5m`, at most 7 days). |
+
+---
+
+##### `host`<sup>Optional</sup> <a name="host" id="mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.host"></a>
+
+```typescript
+public readonly host: string;
+```
+
+- *Type:* string
+
+shell command run on the host over SSH, with `MISE_REMOTE_HOST` set to its inventory name;
+
+exit status 0 means healthy
+
+---
+
+##### `interval`<sup>Optional</sup> <a name="interval" id="mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.interval"></a>
+
+```typescript
+public readonly interval: string;
+```
+
+- *Type:* string
+
+how long to wait between attempts, such as `15s` (default: `10s`).
+
+---
+
+##### `local`<sup>Optional</sup> <a name="local" id="mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.local"></a>
+
+```typescript
+public readonly local: string;
+```
+
+- *Type:* string
+
+shell command run on this machine (`sh -c`, or `cmd /C` on Windows), with `MISE_REMOTE_HOST` set to the host's inventory name and `MISE_REMOTE_DESTINATION` to its `[user@]host`;
+
+exit status 0 means healthy
+
+---
+
+##### `timeout`<sup>Optional</sup> <a name="timeout" id="mise-projen.MiseTomlSchemaBootstrapRemoteRolloutHealthCheck.property.timeout"></a>
+
+```typescript
+public readonly timeout: string;
+```
+
+- *Type:* string
+
+how long to keep retrying a failing check before the host counts as failed, such as `10m` (default: `5m`, at most 7 days).
+
+---
+
+### MiseTomlSchemaBootstrapRepeat <a name="MiseTomlSchemaBootstrapRepeat" id="mise-projen.MiseTomlSchemaBootstrapRepeat"></a>
+
+entries declared once and applied once for each item of for_each;
+
+their keys and strings are templates that can use {{ repeat.item }} and {{ repeat.index }}
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRepeat.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRepeat } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRepeat: MiseTomlSchemaBootstrapRepeat = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.forEach">forEach</a></code> | <code>any</code> | the items to repeat for: a number N (the items 1 to N), an array, or a template that renders to a number or a JSON array, such as "{{ bootstrap.host.vars.runners \| default(value=1) }}". |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.compose">compose</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.compose] entries keyed by project name, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.directories">directories</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.directories] entries keyed by target path, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.files">files</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.files] entries keyed by target path, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.groups">groups</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.groups] entries keyed by group name, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.linux">linux</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatLinux">MiseTomlSchemaBootstrapRepeatLinux</a></code> | Linux systemd user units, one set per item. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.macos">macos</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatMacos">MiseTomlSchemaBootstrapRepeatMacos</a></code> | macOS launchd agents and daemons, one set per item. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.repos">repos</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.repos] entries keyed by target path, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.services">services</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.services] entries keyed by service name, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.tools">tools</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.tools] entries keyed by account name, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeat.property.users">users</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.users] entries keyed by user name, one set per item; keys and strings are templates. |
+
+---
+
+##### `forEach`<sup>Required</sup> <a name="forEach" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.forEach"></a>
+
+```typescript
+public readonly forEach: any;
+```
+
+- *Type:* any
+
+the items to repeat for: a number N (the items 1 to N), an array, or a template that renders to a number or a JSON array, such as "{{ bootstrap.host.vars.runners | default(value=1) }}".
+
+---
+
+##### `compose`<sup>Optional</sup> <a name="compose" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.compose"></a>
+
+```typescript
+public readonly compose: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.compose] entries keyed by project name, one set per item; keys and strings are templates.
+
+---
+
+##### `directories`<sup>Optional</sup> <a name="directories" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.directories"></a>
+
+```typescript
+public readonly directories: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.directories] entries keyed by target path, one set per item; keys and strings are templates.
+
+---
+
+##### `files`<sup>Optional</sup> <a name="files" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.files"></a>
+
+```typescript
+public readonly files: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.files] entries keyed by target path, one set per item; keys and strings are templates.
+
+---
+
+##### `groups`<sup>Optional</sup> <a name="groups" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.groups"></a>
+
+```typescript
+public readonly groups: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.groups] entries keyed by group name, one set per item; keys and strings are templates.
+
+---
+
+##### `linux`<sup>Optional</sup> <a name="linux" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.linux"></a>
+
+```typescript
+public readonly linux: MiseTomlSchemaBootstrapRepeatLinux;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRepeatLinux">MiseTomlSchemaBootstrapRepeatLinux</a>
+
+Linux systemd user units, one set per item.
+
+---
+
+##### `macos`<sup>Optional</sup> <a name="macos" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.macos"></a>
+
+```typescript
+public readonly macos: MiseTomlSchemaBootstrapRepeatMacos;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRepeatMacos">MiseTomlSchemaBootstrapRepeatMacos</a>
+
+macOS launchd agents and daemons, one set per item.
+
+---
+
+##### `repos`<sup>Optional</sup> <a name="repos" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.repos"></a>
+
+```typescript
+public readonly repos: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.repos] entries keyed by target path, one set per item; keys and strings are templates.
+
+---
+
+##### `services`<sup>Optional</sup> <a name="services" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.services"></a>
+
+```typescript
+public readonly services: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.services] entries keyed by service name, one set per item; keys and strings are templates.
+
+---
+
+##### `tools`<sup>Optional</sup> <a name="tools" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.tools"></a>
+
+```typescript
+public readonly tools: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.tools] entries keyed by account name, one set per item; keys and strings are templates.
+
+---
+
+##### `users`<sup>Optional</sup> <a name="users" id="mise-projen.MiseTomlSchemaBootstrapRepeat.property.users"></a>
+
+```typescript
+public readonly users: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.users] entries keyed by user name, one set per item; keys and strings are templates.
+
+---
+
+### MiseTomlSchemaBootstrapRepeatLinux <a name="MiseTomlSchemaBootstrapRepeatLinux" id="mise-projen.MiseTomlSchemaBootstrapRepeatLinux"></a>
+
+Linux systemd user units, one set per item.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRepeatLinux.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRepeatLinux } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRepeatLinux: MiseTomlSchemaBootstrapRepeatLinux = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatLinux.property.systemd">systemd</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatLinuxSystemd">MiseTomlSchemaBootstrapRepeatLinuxSystemd</a></code> | systemd user units, one set per item. |
+
+---
+
+##### `systemd`<sup>Optional</sup> <a name="systemd" id="mise-projen.MiseTomlSchemaBootstrapRepeatLinux.property.systemd"></a>
+
+```typescript
+public readonly systemd: MiseTomlSchemaBootstrapRepeatLinuxSystemd;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRepeatLinuxSystemd">MiseTomlSchemaBootstrapRepeatLinuxSystemd</a>
+
+systemd user units, one set per item.
+
+---
+
+### MiseTomlSchemaBootstrapRepeatLinuxSystemd <a name="MiseTomlSchemaBootstrapRepeatLinuxSystemd" id="mise-projen.MiseTomlSchemaBootstrapRepeatLinuxSystemd"></a>
+
+systemd user units, one set per item.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRepeatLinuxSystemd.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRepeatLinuxSystemd } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRepeatLinuxSystemd: MiseTomlSchemaBootstrapRepeatLinuxSystemd = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatLinuxSystemd.property.units">units</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.linux.systemd.units] entries keyed by name, one set per item; keys and strings are templates. |
+
+---
+
+##### `units`<sup>Optional</sup> <a name="units" id="mise-projen.MiseTomlSchemaBootstrapRepeatLinuxSystemd.property.units"></a>
+
+```typescript
+public readonly units: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.linux.systemd.units] entries keyed by name, one set per item; keys and strings are templates.
+
+---
+
+### MiseTomlSchemaBootstrapRepeatMacos <a name="MiseTomlSchemaBootstrapRepeatMacos" id="mise-projen.MiseTomlSchemaBootstrapRepeatMacos"></a>
+
+macOS launchd agents and daemons, one set per item.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRepeatMacos.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRepeatMacos } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRepeatMacos: MiseTomlSchemaBootstrapRepeatMacos = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatMacos.property.launchd">launchd</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd">MiseTomlSchemaBootstrapRepeatMacosLaunchd</a></code> | macOS launchd agents and daemons, one set per item. |
+
+---
+
+##### `launchd`<sup>Optional</sup> <a name="launchd" id="mise-projen.MiseTomlSchemaBootstrapRepeatMacos.property.launchd"></a>
+
+```typescript
+public readonly launchd: MiseTomlSchemaBootstrapRepeatMacosLaunchd;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd">MiseTomlSchemaBootstrapRepeatMacosLaunchd</a>
+
+macOS launchd agents and daemons, one set per item.
+
+---
+
+### MiseTomlSchemaBootstrapRepeatMacosLaunchd <a name="MiseTomlSchemaBootstrapRepeatMacosLaunchd" id="mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd"></a>
+
+macOS launchd agents and daemons, one set per item.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapRepeatMacosLaunchd } from 'mise-projen'
+
+const miseTomlSchemaBootstrapRepeatMacosLaunchd: MiseTomlSchemaBootstrapRepeatMacosLaunchd = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd.property.agents">agents</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.macos.launchd.agents] entries keyed by name, one set per item; keys and strings are templates. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd.property.daemons">daemons</a></code> | <code>{[ key: string ]: any}</code> | [bootstrap.macos.launchd.daemons] entries keyed by name, one set per item; the label is dev.mise.<name>, and keys and strings are templates. |
+
+---
+
+##### `agents`<sup>Optional</sup> <a name="agents" id="mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd.property.agents"></a>
+
+```typescript
+public readonly agents: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.macos.launchd.agents] entries keyed by name, one set per item; keys and strings are templates.
+
+---
+
+##### `daemons`<sup>Optional</sup> <a name="daemons" id="mise-projen.MiseTomlSchemaBootstrapRepeatMacosLaunchd.property.daemons"></a>
+
+```typescript
+public readonly daemons: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[bootstrap.macos.launchd.daemons] entries keyed by name, one set per item; the label is dev.mise.<name>, and keys and strings are templates.
+
+---
+
 ### MiseTomlSchemaBootstrapRepos <a name="MiseTomlSchemaBootstrapRepos" id="mise-projen.MiseTomlSchemaBootstrapRepos"></a>
 
 git repository to clone to this path, then keep on ref when one is set.
@@ -5810,6 +6916,7 @@ const miseTomlSchemaBootstrapServices: MiseTomlSchemaBootstrapServices = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.onChange">onChange</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesOnChange">MiseTomlSchemaBootstrapServicesOnChange</a></code> | System scope only. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.requiresTools">requiresTools</a></code> | <code>boolean</code> | start the service only after `mise bootstrap` installs [tools] and plugin packages; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.restart">restart</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestart">MiseTomlSchemaBootstrapServicesRestart</a></code> | when to restart the process after it exits: on-failure, always, or never; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen">MiseTomlSchemaBootstrapServicesRestartWhen</a></code> | hold a restart or stop of the running service until a check passes. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.scope">scope</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesScope">MiseTomlSchemaBootstrapServicesScope</a></code> | Defaults to system; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesState">MiseTomlSchemaBootstrapServicesState</a></code> | running or stopped; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.workingDirectory">workingDirectory</a></code> | <code>string</code> | directory to run the process in, with ~ expanded; |
@@ -5934,6 +7041,18 @@ on Windows, always and on-failure both retry failed runs only; user scope only
 
 ---
 
+##### `restartWhen`<sup>Optional</sup> <a name="restartWhen" id="mise-projen.MiseTomlSchemaBootstrapServices.property.restartWhen"></a>
+
+```typescript
+public readonly restartWhen: MiseTomlSchemaBootstrapServicesRestartWhen;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen">MiseTomlSchemaBootstrapServicesRestartWhen</a>
+
+hold a restart or stop of the running service until a check passes.
+
+---
+
 ##### `scope`<sup>Optional</sup> <a name="scope" id="mise-projen.MiseTomlSchemaBootstrapServices.property.scope"></a>
 
 ```typescript
@@ -5974,6 +7093,79 @@ public readonly workingDirectory: string;
 directory to run the process in, with ~ expanded;
 
 user scope only
+
+---
+
+### MiseTomlSchemaBootstrapServicesRestartWhen <a name="MiseTomlSchemaBootstrapServicesRestartWhen" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen"></a>
+
+hold a restart or stop of the running service until a check passes.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapServicesRestartWhen } from 'mise-projen'
+
+const miseTomlSchemaBootstrapServicesRestartWhen: MiseTomlSchemaBootstrapServicesRestartWhen = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.run">run</a></code> | <code>string</code> | shell command that exits 0 when the service may be restarted; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.interval">interval</a></code> | <code>string</code> | how long to wait between checks, such as "10s". |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.onTimeout">onTimeout</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout">MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout</a></code> | what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.timeout">timeout</a></code> | <code>string</code> | how long to keep running the check before giving up, such as "15m". |
+
+---
+
+##### `run`<sup>Required</sup> <a name="run" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.run"></a>
+
+```typescript
+public readonly run: string;
+```
+
+- *Type:* string
+
+shell command that exits 0 when the service may be restarted;
+
+run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+
+---
+
+##### `interval`<sup>Optional</sup> <a name="interval" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.interval"></a>
+
+```typescript
+public readonly interval: string;
+```
+
+- *Type:* string
+
+how long to wait between checks, such as "10s".
+
+---
+
+##### `onTimeout`<sup>Optional</sup> <a name="onTimeout" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.onTimeout"></a>
+
+```typescript
+public readonly onTimeout: MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout">MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout</a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+---
+
+##### `timeout`<sup>Optional</sup> <a name="timeout" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen.property.timeout"></a>
+
+```typescript
+public readonly timeout: string;
+```
+
+- *Type:* string
+
+how long to keep running the check before giving up, such as "15m".
 
 ---
 
@@ -6047,9 +7239,12 @@ const miseTomlSchemaBootstrapSettingsMacos: MiseTomlSchemaBootstrapSettingsMacos
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.defaults">defaults</a></code> | <code>{[ key: string ]: {[ key: string ]: any}}</code> | any preference, by domain and key. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.defaultsEntries">defaultsEntries</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries">MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries</a>[]</code> | Explicit macOS preferences with a selectable host scope. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.dock">dock</a></code> | <code><a href="#mise-projen.BootstrapMacosDock">BootstrapMacosDock</a></code> | Dock preferences (com.apple.dock). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.expect">expect</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect">MiseTomlSchemaBootstrapSettingsMacosExpect</a></code> | host state mise cannot set, because it needs a password or a person; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.finder">finder</a></code> | <code><a href="#mise-projen.BootstrapMacosFinder">BootstrapMacosFinder</a></code> | Finder preferences (com.apple.finder). |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.keyboard">keyboard</a></code> | <code><a href="#mise-projen.BootstrapMacosKeyboard">BootstrapMacosKeyboard</a></code> | keyboard preferences. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.loginItems">loginItems</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosLoginItems">MiseTomlSchemaBootstrapSettingsMacosLoginItems</a></code> | applications to open at login (System Settings > General > Login Items & Extensions). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.power">power</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower">MiseTomlSchemaBootstrapSettingsMacosPower</a>}</code> | machine-wide power settings that `pmset -a` writes, keyed by pmset setting name, such as sleep = 0 or autorestart = true; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.spotlight">spotlight</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosSpotlight">MiseTomlSchemaBootstrapSettingsMacosSpotlight</a></code> | Spotlight, the machine-wide search index; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.trackpad">trackpad</a></code> | <code><a href="#mise-projen.BootstrapMacosTrackpad">BootstrapMacosTrackpad</a></code> | trackpad preferences. |
 
 ---
@@ -6090,6 +7285,20 @@ Dock preferences (com.apple.dock).
 
 ---
 
+##### `expect`<sup>Optional</sup> <a name="expect" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.expect"></a>
+
+```typescript
+public readonly expect: MiseTomlSchemaBootstrapSettingsMacosExpect;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect">MiseTomlSchemaBootstrapSettingsMacosExpect</a>
+
+host state mise cannot set, because it needs a password or a person;
+
+status reports drift and apply fails with how to fix it by hand
+
+---
+
 ##### `finder`<sup>Optional</sup> <a name="finder" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.finder"></a>
 
 ```typescript
@@ -6126,6 +7335,34 @@ applications to open at login (System Settings > General > Login Items & Extensi
 
 ---
 
+##### `power`<sup>Optional</sup> <a name="power" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.power"></a>
+
+```typescript
+public readonly power: {[ key: string ]: MiseTomlSchemaBootstrapSettingsMacosPower};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower">MiseTomlSchemaBootstrapSettingsMacosPower</a>}
+
+machine-wide power settings that `pmset -a` writes, keyed by pmset setting name, such as sleep = 0 or autorestart = true;
+
+mise writes only the values that differ, with sudo
+
+---
+
+##### `spotlight`<sup>Optional</sup> <a name="spotlight" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.spotlight"></a>
+
+```typescript
+public readonly spotlight: MiseTomlSchemaBootstrapSettingsMacosSpotlight;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosSpotlight">MiseTomlSchemaBootstrapSettingsMacosSpotlight</a>
+
+Spotlight, the machine-wide search index;
+
+set with sudo
+
+---
+
 ##### `trackpad`<sup>Optional</sup> <a name="trackpad" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacos.property.trackpad"></a>
 
 ```typescript
@@ -6157,6 +7394,7 @@ const miseTomlSchemaBootstrapSettingsMacosDefaultsEntries: MiseTomlSchemaBootstr
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries.property.value">value</a></code> | <code>any</code> | desired value, written with the matching property list type; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries.property.host">host</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesHost">MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesHost</a></code> | any writes the preference for every host; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries.property.path">path</a></code> | <code>string[]</code> | Dictionary keys below the preference key; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries.property.scope">scope</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope">MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope</a></code> | user writes the preference of the user running bootstrap; |
 
 ---
 
@@ -6226,6 +7464,84 @@ omitted to replace the whole value
 
 ---
 
+##### `scope`<sup>Optional</sup> <a name="scope" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries.property.scope"></a>
+
+```typescript
+public readonly scope: MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope">MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope</a>
+
+user writes the preference of the user running bootstrap;
+
+system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+
+---
+
+### MiseTomlSchemaBootstrapSettingsMacosExpect <a name="MiseTomlSchemaBootstrapSettingsMacosExpect" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect"></a>
+
+host state mise cannot set, because it needs a password or a person;
+
+status reports drift and apply fails with how to fix it by hand
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSettingsMacosExpect } from 'mise-projen'
+
+const miseTomlSchemaBootstrapSettingsMacosExpect: MiseTomlSchemaBootstrapSettingsMacosExpect = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect.property.autoLogin">autoLogin</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin">MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin</a></code> | the user macOS logs in automatically at boot: a user name, true for the user running bootstrap, or false for none; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect.property.filevault">filevault</a></code> | <code>boolean</code> | whether FileVault disk encryption is on, as `fdesetup status` reports it; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect.property.screenLock">screenLock</a></code> | <code>boolean</code> | whether the screen locks when the display sleeps or the screen saver starts, as `sysadminctl -screenLock status` reports it for the user running bootstrap (pull mode's `--user` account under `mise bootstrap pull`). |
+
+---
+
+##### `autoLogin`<sup>Optional</sup> <a name="autoLogin" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect.property.autoLogin"></a>
+
+```typescript
+public readonly autoLogin: MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin">MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin</a>
+
+the user macOS logs in automatically at boot: a user name, true for the user running bootstrap, or false for none;
+
+a user also needs /etc/kcpassword, which macOS writes when the password is entered in System Settings
+
+---
+
+##### `filevault`<sup>Optional</sup> <a name="filevault" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect.property.filevault"></a>
+
+```typescript
+public readonly filevault: boolean;
+```
+
+- *Type:* boolean
+
+whether FileVault disk encryption is on, as `fdesetup status` reports it;
+
+false for a machine that must boot unattended
+
+---
+
+##### `screenLock`<sup>Optional</sup> <a name="screenLock" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpect.property.screenLock"></a>
+
+```typescript
+public readonly screenLock: boolean;
+```
+
+- *Type:* boolean
+
+whether the screen locks when the display sleeps or the screen saver starts, as `sysadminctl -screenLock status` reports it for the user running bootstrap (pull mode's `--user` account under `mise bootstrap pull`).
+
+---
+
 ### MiseTomlSchemaBootstrapSettingsMacosLoginItems <a name="MiseTomlSchemaBootstrapSettingsMacosLoginItems" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosLoginItems"></a>
 
 applications to open at login (System Settings > General > Login Items & Extensions).
@@ -6271,6 +7587,327 @@ also remove login items that are not declared (default: false, so apps that regi
 
 ---
 
+### MiseTomlSchemaBootstrapSettingsMacosSpotlight <a name="MiseTomlSchemaBootstrapSettingsMacosSpotlight" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosSpotlight"></a>
+
+Spotlight, the machine-wide search index;
+
+set with sudo
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosSpotlight.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSettingsMacosSpotlight } from 'mise-projen'
+
+const miseTomlSchemaBootstrapSettingsMacosSpotlight: MiseTomlSchemaBootstrapSettingsMacosSpotlight = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosSpotlight.property.indexing">indexing</a></code> | <code>boolean</code> | whether Spotlight indexes the mounted volumes, as `mdutil -a -i on\|off` sets it; |
+
+---
+
+##### `indexing`<sup>Optional</sup> <a name="indexing" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosSpotlight.property.indexing"></a>
+
+```typescript
+public readonly indexing: boolean;
+```
+
+- *Type:* boolean
+
+whether Spotlight indexes the mounted volumes, as `mdutil -a -i on|off` sets it;
+
+false stops `mds_stores` from indexing build output on a CI machine
+
+---
+
+### MiseTomlSchemaBootstrapSsh <a name="MiseTomlSchemaBootstrapSsh" id="mise-projen.MiseTomlSchemaBootstrapSsh"></a>
+
+SSH trust: the keys that may log in as each user, and the current user's client Host entries.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapSsh.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSsh } from 'mise-projen'
+
+const miseTomlSchemaBootstrapSsh: MiseTomlSchemaBootstrapSsh = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh.property.authorizedKeys">authorizedKeys</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys">MiseTomlSchemaBootstrapSshAuthorizedKeys</a>}</code> | the public keys that may log in as each user, keyed by user name; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh.property.config">config</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig">MiseTomlSchemaBootstrapSshConfig</a>}</code> | Host entries mise keeps in a marked region of the current user's ~/.ssh/config, keyed by the Host pattern, such as "*" or "ci-* !ci-old". |
+
+---
+
+##### `authorizedKeys`<sup>Optional</sup> <a name="authorizedKeys" id="mise-projen.MiseTomlSchemaBootstrapSsh.property.authorizedKeys"></a>
+
+```typescript
+public readonly authorizedKeys: {[ key: string ]: MiseTomlSchemaBootstrapSshAuthorizedKeys};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys">MiseTomlSchemaBootstrapSshAuthorizedKeys</a>}
+
+the public keys that may log in as each user, keyed by user name;
+
+written to that user's ~/.ssh/authorized_keys
+
+---
+
+##### `config`<sup>Optional</sup> <a name="config" id="mise-projen.MiseTomlSchemaBootstrapSsh.property.config"></a>
+
+```typescript
+public readonly config: {[ key: string ]: MiseTomlSchemaBootstrapSshConfig};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig">MiseTomlSchemaBootstrapSshConfig</a>}
+
+Host entries mise keeps in a marked region of the current user's ~/.ssh/config, keyed by the Host pattern, such as "*" or "ci-* !ci-old".
+
+---
+
+### MiseTomlSchemaBootstrapSshAuthorizedKeys <a name="MiseTomlSchemaBootstrapSshAuthorizedKeys" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys"></a>
+
+the public keys that may log in as one user.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSshAuthorizedKeys } from 'mise-projen'
+
+const miseTomlSchemaBootstrapSshAuthorizedKeys: MiseTomlSchemaBootstrapSshAuthorizedKeys = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.keyFiles">keyFiles</a></code> | <code>string[]</code> | files of authorized_keys lines, such as .pub files, relative to the declaring config file or starting with ~/; blank lines and # comments are skipped. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.keys">keys</a></code> | <code>string[]</code> | authorized_keys lines: optional options, the key type, the base64 key and an optional comment. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.mode">mode</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeysMode">MiseTomlSchemaBootstrapSshAuthorizedKeysMode</a></code> | "ensure" adds the declared keys and keeps the others; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
+
+---
+
+##### `keyFiles`<sup>Optional</sup> <a name="keyFiles" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.keyFiles"></a>
+
+```typescript
+public readonly keyFiles: string[];
+```
+
+- *Type:* string[]
+
+files of authorized_keys lines, such as .pub files, relative to the declaring config file or starting with ~/; blank lines and # comments are skipped.
+
+---
+
+##### `keys`<sup>Optional</sup> <a name="keys" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.keys"></a>
+
+```typescript
+public readonly keys: string[];
+```
+
+- *Type:* string[]
+
+authorized_keys lines: optional options, the key type, the base64 key and an optional comment.
+
+---
+
+##### `mode`<sup>Optional</sup> <a name="mode" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.mode"></a>
+
+```typescript
+public readonly mode: MiseTomlSchemaBootstrapSshAuthorizedKeysMode;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeysMode">MiseTomlSchemaBootstrapSshAuthorizedKeysMode</a>
+
+"ensure" adds the declared keys and keeps the others;
+
+"exact" writes only the declared keys and removes every other one, after a backup
+
+---
+
+##### `os`<sup>Optional</sup> <a name="os" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys.property.os"></a>
+
+```typescript
+public readonly os: string[];
+```
+
+- *Type:* string[]
+
+OS or OS/arch selectors;
+
+entries on other platforms are skipped
+
+---
+
+### MiseTomlSchemaBootstrapSshConfig <a name="MiseTomlSchemaBootstrapSshConfig" id="mise-projen.MiseTomlSchemaBootstrapSshConfig"></a>
+
+one Host entry in ~/.ssh/config.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSshConfig } from 'mise-projen'
+
+const miseTomlSchemaBootstrapSshConfig: MiseTomlSchemaBootstrapSshConfig = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.hostname">hostname</a></code> | <code>string</code> | HostName: the real host name or address to connect to. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.identitiesOnly">identitiesOnly</a></code> | <code>boolean</code> | IdentitiesOnly: offer only the configured identity, not every key the agent holds. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.identityAgent">identityAgent</a></code> | <code>string</code> | IdentityAgent: the agent socket to use, such as ~/.ssh/tpm-agent.sock; "secretive" and "1password" name those apps' macOS sockets, and "none" turns the agent off. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.identityFile">identityFile</a></code> | <code>string</code> | IdentityFile: the key to offer; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.port">port</a></code> | <code>number</code> | Port: the port to connect to. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.user">user</a></code> | <code>string</code> | User: the user to log in as. |
+
+---
+
+##### `hostname`<sup>Optional</sup> <a name="hostname" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.hostname"></a>
+
+```typescript
+public readonly hostname: string;
+```
+
+- *Type:* string
+
+HostName: the real host name or address to connect to.
+
+---
+
+##### `identitiesOnly`<sup>Optional</sup> <a name="identitiesOnly" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.identitiesOnly"></a>
+
+```typescript
+public readonly identitiesOnly: boolean;
+```
+
+- *Type:* boolean
+
+IdentitiesOnly: offer only the configured identity, not every key the agent holds.
+
+---
+
+##### `identityAgent`<sup>Optional</sup> <a name="identityAgent" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.identityAgent"></a>
+
+```typescript
+public readonly identityAgent: string;
+```
+
+- *Type:* string
+
+IdentityAgent: the agent socket to use, such as ~/.ssh/tpm-agent.sock; "secretive" and "1password" name those apps' macOS sockets, and "none" turns the agent off.
+
+---
+
+##### `identityFile`<sup>Optional</sup> <a name="identityFile" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.identityFile"></a>
+
+```typescript
+public readonly identityFile: string;
+```
+
+- *Type:* string
+
+IdentityFile: the key to offer;
+
+for a key held by an agent, the .pub file picks it
+
+---
+
+##### `os`<sup>Optional</sup> <a name="os" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.os"></a>
+
+```typescript
+public readonly os: string[];
+```
+
+- *Type:* string[]
+
+OS or OS/arch selectors;
+
+entries on other platforms are skipped
+
+---
+
+##### `port`<sup>Optional</sup> <a name="port" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.port"></a>
+
+```typescript
+public readonly port: number;
+```
+
+- *Type:* number
+
+Port: the port to connect to.
+
+---
+
+##### `user`<sup>Optional</sup> <a name="user" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.user"></a>
+
+```typescript
+public readonly user: string;
+```
+
+- *Type:* string
+
+User: the user to log in as.
+
+---
+
+### MiseTomlSchemaBootstrapTools <a name="MiseTomlSchemaBootstrapTools" id="mise-projen.MiseTomlSchemaBootstrapTools"></a>
+
+tools that mise bootstrap installs as another account, with that account's home and environment.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapTools.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapTools } from 'mise-projen'
+
+const miseTomlSchemaBootstrapTools: MiseTomlSchemaBootstrapTools = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapTools.property.env">env</a></code> | <code>{[ key: string ]: string}</code> | environment variables the install runs with, such as CARGO_HOME, RUSTUP_HOME or MISE_DATA_DIR; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapTools.property.tools">tools</a></code> | <code>{[ key: string ]: any}</code> | tools to install for the account, keyed by tool name (options in brackets, as in "rust[profile=minimal]"); |
+
+---
+
+##### `env`<sup>Optional</sup> <a name="env" id="mise-projen.MiseTomlSchemaBootstrapTools.property.env"></a>
+
+```typescript
+public readonly env: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+
+environment variables the install runs with, such as CARGO_HOME, RUSTUP_HOME or MISE_DATA_DIR;
+
+HOME, USER and LOGNAME come from the account and cannot be set, and SHELL (default /bin/sh) and PATH (default: a system path) can be
+
+---
+
+##### `tools`<sup>Optional</sup> <a name="tools" id="mise-projen.MiseTomlSchemaBootstrapTools.property.tools"></a>
+
+```typescript
+public readonly tools: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+tools to install for the account, keyed by tool name (options in brackets, as in "rust[profile=minimal]");
+
+each value is a version or a list of versions
+
+---
+
 ### MiseTomlSchemaBootstrapUser <a name="MiseTomlSchemaBootstrapUser" id="mise-projen.MiseTomlSchemaBootstrapUser"></a>
 
 current-user bootstrap settings.
@@ -6307,7 +7944,7 @@ an absolute path or a bare shell name resolved after packages are installed; may
 
 ### MiseTomlSchemaBootstrapUsers <a name="MiseTomlSchemaBootstrapUsers" id="mise-projen.MiseTomlSchemaBootstrapUsers"></a>
 
-local Linux user that bootstrap creates, updates, or removes.
+local Linux or macOS user that bootstrap creates, updates, or removes.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapUsers.Initializer"></a>
 
@@ -6321,18 +7958,19 @@ const miseTomlSchemaBootstrapUsers: MiseTomlSchemaBootstrapUsers = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.comment">comment</a></code> | <code>string</code> | comment (GECOS) field, without ':', CR or LF. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.comment">comment</a></code> | <code>string</code> | comment (GECOS) field, or RealName on macOS, without ':', CR or LF. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.createHome">createHome</a></code> | <code>boolean</code> | create the home directory. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.exclusiveGroups">exclusiveGroups</a></code> | <code>boolean</code> | remove the user from supplementary groups not listed in groups. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.group">group</a></code> | <code>string</code> | primary group; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.groups">groups</a></code> | <code>string[]</code> | supplementary groups. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.hidden">hidden</a></code> | <code>boolean</code> | hide the user from the macOS login window and user lists (IsHidden); |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.home">home</a></code> | <code>string</code> | home directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.moveHome">moveHome</a></code> | <code>boolean</code> | move the existing home directory to home. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.removeHome">removeHome</a></code> | <code>boolean</code> | remove the home directory when removing the user. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.shell">shell</a></code> | <code>string</code> | login shell; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersState">MiseTomlSchemaBootstrapUsersState</a></code> | whether the user should exist. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.system">system</a></code> | <code>boolean</code> | create a system user. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.uid">uid</a></code> | <code>number</code> | numeric user ID. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.uid">uid</a></code> | <code>number</code> | numeric user ID; |
 
 ---
 
@@ -6344,7 +7982,7 @@ public readonly comment: string;
 
 - *Type:* string
 
-comment (GECOS) field, without ':', CR or LF.
+comment (GECOS) field, or RealName on macOS, without ':', CR or LF.
 
 ---
 
@@ -6398,6 +8036,20 @@ supplementary groups.
 
 ---
 
+##### `hidden`<sup>Optional</sup> <a name="hidden" id="mise-projen.MiseTomlSchemaBootstrapUsers.property.hidden"></a>
+
+```typescript
+public readonly hidden: boolean;
+```
+
+- *Type:* boolean
+
+hide the user from the macOS login window and user lists (IsHidden);
+
+macOS only
+
+---
+
 ##### `home`<sup>Optional</sup> <a name="home" id="mise-projen.MiseTomlSchemaBootstrapUsers.property.home"></a>
 
 ```typescript
@@ -6408,7 +8060,7 @@ public readonly home: string;
 
 home directory;
 
-an absolute path without ':', CR or LF
+an absolute path without '..', ':', CR or LF
 
 ---
 
@@ -6446,7 +8098,7 @@ public readonly shell: string;
 
 login shell;
 
-an absolute path without ':', CR or LF
+an absolute path without '..', ':', CR or LF
 
 ---
 
@@ -6482,7 +8134,9 @@ public readonly uid: number;
 
 - *Type:* number
 
-numeric user ID.
+numeric user ID;
+
+required to create a user on macOS
 
 ---
 
@@ -7805,7 +9459,6 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.sharedInstallDirs">sharedInstallDirs</a></code> | <code>string[]</code> | Extra read-only directories that mise searches for installed tool versions. |
 | <code><a href="#mise-projen.Settings.property.shims">shims</a></code> | <code><a href="#mise-projen.SettingsShims">SettingsShims</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.shimsDir">shimsDir</a></code> | <code>string</code> | Directory where mise writes user shims. |
-| <code><a href="#mise-projen.Settings.property.shorthandsFile">shorthandsFile</a></code> | <code>string</code> | [deprecated] File of custom tool shorthands; |
 | <code><a href="#mise-projen.Settings.property.silent">silent</a></code> | <code>boolean</code> | Hide all output from `mise run` and `mise watch`, including what tasks print, except errors; |
 | <code><a href="#mise-projen.Settings.property.skills">skills</a></code> | <code><a href="#mise-projen.SettingsSkills">SettingsSkills</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.slsa">slsa</a></code> | <code>boolean</code> | Verify SLSA provenance of downloads whose publisher provides it. |
@@ -9464,20 +11117,6 @@ public readonly shimsDir: string;
 - *Type:* string
 
 Directory where mise writes user shims.
-
----
-
-##### `shorthandsFile`<sup>Optional</sup> <a name="shorthandsFile" id="mise-projen.Settings.property.shorthandsFile"></a>
-
-```typescript
-public readonly shorthandsFile: string;
-```
-
-- *Type:* string
-
-[deprecated] File of custom tool shorthands;
-
-use `[plugins]` instead.
 
 ---
 
@@ -13022,6 +14661,7 @@ const settingsTask: SettingsTask = { ... }
 | <code><a href="#mise-projen.SettingsTask.property.lockPools">lockPools</a></code> | <code>{[ key: string ]: string}</code> | How many slots each named task `lock` has, for locks that several runs hold at once. |
 | <code><a href="#mise-projen.SettingsTask.property.lockTimeout">lockTimeout</a></code> | <code>string</code> | How long a task waits for a lock another run holds before it fails. |
 | <code><a href="#mise-projen.SettingsTask.property.logs">logs</a></code> | <code>boolean</code> | Keep the output of each task's last run, for `mise tasks log`. |
+| <code><a href="#mise-projen.SettingsTask.property.lsGlobal">lsGlobal</a></code> | <code>boolean</code> | List global tasks in `mise tasks ls` alongside the project's tasks. |
 | <code><a href="#mise-projen.SettingsTask.property.monorepoDepth">monorepoDepth</a></code> | <code>number</code> | Maximum directory depth for automatic monorepo discovery, which is deprecated. |
 | <code><a href="#mise-projen.SettingsTask.property.monorepoExcludeDirs">monorepoExcludeDirs</a></code> | <code>string[]</code> | Directory names that automatic monorepo discovery skips. |
 | <code><a href="#mise-projen.SettingsTask.property.monorepoRespectGitignore">monorepoRespectGitignore</a></code> | <code>boolean</code> | Skip directories that `.gitignore` files ignore during automatic monorepo discovery. |
@@ -13250,6 +14890,18 @@ public readonly logs: boolean;
 - *Type:* boolean
 
 Keep the output of each task's last run, for `mise tasks log`.
+
+---
+
+##### `lsGlobal`<sup>Optional</sup> <a name="lsGlobal" id="mise-projen.SettingsTask.property.lsGlobal"></a>
+
+```typescript
+public readonly lsGlobal: boolean;
+```
+
+- *Type:* boolean
+
+List global tasks in `mise tasks ls` alongside the project's tasks.
 
 ---
 
@@ -14284,6 +15936,130 @@ public readonly value: string | number;
 ---
 
 
+### MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin <a name="MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin"></a>
+
+the user macOS logs in automatically at boot: a user name, true for the user running bootstrap, or false for none;
+
+a user also needs /etc/kcpassword, which macOS writes when the password is entered in System Settings
+
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromBoolean">fromBoolean</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromString">fromString</a></code> | *No description.* |
+
+---
+
+##### `fromBoolean` <a name="fromBoolean" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromBoolean"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin } from 'mise-projen'
+
+MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromBoolean(value: boolean)
+```
+
+###### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromBoolean.parameter.value"></a>
+
+- *Type:* boolean
+
+---
+
+##### `fromString` <a name="fromString" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromString"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin } from 'mise-projen'
+
+MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromString(value: string)
+```
+
+###### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromString.parameter.value"></a>
+
+- *Type:* string
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.property.value">value</a></code> | <code>string \| boolean</code> | *No description.* |
+
+---
+
+##### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.property.value"></a>
+
+```typescript
+public readonly value: string | boolean;
+```
+
+- *Type:* string | boolean
+
+---
+
+
+### MiseTomlSchemaBootstrapSettingsMacosPower <a name="MiseTomlSchemaBootstrapSettingsMacosPower" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower"></a>
+
+a pmset value: minutes or a number for sleep timers, or a boolean for an on/off setting, which mise writes as 1 or 0.
+
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.fromBoolean">fromBoolean</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.fromNumber">fromNumber</a></code> | *No description.* |
+
+---
+
+##### `fromBoolean` <a name="fromBoolean" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.fromBoolean"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSettingsMacosPower } from 'mise-projen'
+
+MiseTomlSchemaBootstrapSettingsMacosPower.fromBoolean(value: boolean)
+```
+
+###### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.fromBoolean.parameter.value"></a>
+
+- *Type:* boolean
+
+---
+
+##### `fromNumber` <a name="fromNumber" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.fromNumber"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSettingsMacosPower } from 'mise-projen'
+
+MiseTomlSchemaBootstrapSettingsMacosPower.fromNumber(value: number)
+```
+
+###### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.fromNumber.parameter.value"></a>
+
+- *Type:* number
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.property.value">value</a></code> | <code>number \| boolean</code> | *No description.* |
+
+---
+
+##### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.property.value"></a>
+
+```typescript
+public readonly value: number | boolean;
+```
+
+- *Type:* number | boolean
+
+---
+
+
 ### SettingsPythonUvVenvAuto <a name="SettingsPythonUvVenvAuto" id="mise-projen.SettingsPythonUvVenvAuto"></a>
 
 Activate, and optionally create, the virtualenv of the uv project around the current directory.
@@ -15125,6 +16901,33 @@ absent.
 ---
 
 
+### MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout <a name="MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout"></a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout.FAIL">FAIL</a></code> | fail. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout.SKIP">SKIP</a></code> | skip. |
+
+---
+
+##### `FAIL` <a name="FAIL" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout.FAIL"></a>
+
+fail.
+
+---
+
+
+##### `SKIP` <a name="SKIP" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout.SKIP"></a>
+
+skip.
+
+---
+
+
 ### MiseTomlSchemaBootstrapLinuxSystemdUnitsState <a name="MiseTomlSchemaBootstrapLinuxSystemdUnitsState" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsState"></a>
 
 present writes and manages the unit;
@@ -15258,6 +17061,95 @@ current.
 ---
 
 
+### MiseTomlSchemaBootstrapMacosDefaultsEntriesScope <a name="MiseTomlSchemaBootstrapMacosDefaultsEntriesScope" id="mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesScope"></a>
+
+user writes the preference of the user running bootstrap;
+
+system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesScope.USER">USER</a></code> | user. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesScope.SYSTEM">SYSTEM</a></code> | system. |
+
+---
+
+##### `USER` <a name="USER" id="mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesScope.USER"></a>
+
+user.
+
+---
+
+
+##### `SYSTEM` <a name="SYSTEM" id="mise-projen.MiseTomlSchemaBootstrapMacosDefaultsEntriesScope.SYSTEM"></a>
+
+system.
+
+---
+
+
+### MiseTomlSchemaBootstrapMacosFirewallApps <a name="MiseTomlSchemaBootstrapMacosFirewallApps" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps"></a>
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps.ALLOW">ALLOW</a></code> | allow incoming connections to the application (allow). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps.BLOCK">BLOCK</a></code> | block incoming connections to the application (block). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps.ABSENT">ABSENT</a></code> | remove the application from the firewall's list (absent). |
+
+---
+
+##### `ALLOW` <a name="ALLOW" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps.ALLOW"></a>
+
+allow incoming connections to the application (allow).
+
+---
+
+
+##### `BLOCK` <a name="BLOCK" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps.BLOCK"></a>
+
+block incoming connections to the application (block).
+
+---
+
+
+##### `ABSENT` <a name="ABSENT" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewallApps.ABSENT"></a>
+
+remove the application from the firewall's list (absent).
+
+---
+
+
+### MiseTomlSchemaBootstrapMacosFirewallState <a name="MiseTomlSchemaBootstrapMacosFirewallState" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewallState"></a>
+
+turn the Application Firewall on or off.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallState.ENABLED">ENABLED</a></code> | enabled. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosFirewallState.DISABLED">DISABLED</a></code> | disabled. |
+
+---
+
+##### `ENABLED` <a name="ENABLED" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewallState.ENABLED"></a>
+
+enabled.
+
+---
+
+
+##### `DISABLED` <a name="DISABLED" id="mise-projen.MiseTomlSchemaBootstrapMacosFirewallState.DISABLED"></a>
+
+disabled.
+
+---
+
+
 ### MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType <a name="MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType"></a>
 
 write ProcessType, the scheduling band launchd runs the job in.
@@ -15301,6 +17193,33 @@ Interactive.
 ---
 
 
+### MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout <a name="MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout"></a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout.FAIL">FAIL</a></code> | fail. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout.SKIP">SKIP</a></code> | skip. |
+
+---
+
+##### `FAIL` <a name="FAIL" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout.FAIL"></a>
+
+fail.
+
+---
+
+
+##### `SKIP` <a name="SKIP" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout.SKIP"></a>
+
+skip.
+
+---
+
+
 ### MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType <a name="MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType"></a>
 
 write ProcessType, the scheduling band launchd runs the job in.
@@ -15340,6 +17259,33 @@ Adaptive.
 ##### `INTERACTIVE` <a name="INTERACTIVE" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType.INTERACTIVE"></a>
 
 Interactive.
+
+---
+
+
+### MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout <a name="MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout"></a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout.FAIL">FAIL</a></code> | fail. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout.SKIP">SKIP</a></code> | skip. |
+
+---
+
+##### `FAIL` <a name="FAIL" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout.FAIL"></a>
+
+fail.
+
+---
+
+
+##### `SKIP` <a name="SKIP" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout.SKIP"></a>
+
+skip.
 
 ---
 
@@ -15451,6 +17397,33 @@ never.
 ---
 
 
+### MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout <a name="MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout"></a>
+
+what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout.FAIL">FAIL</a></code> | fail. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout.SKIP">SKIP</a></code> | skip. |
+
+---
+
+##### `FAIL` <a name="FAIL" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout.FAIL"></a>
+
+fail.
+
+---
+
+
+##### `SKIP` <a name="SKIP" id="mise-projen.MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout.SKIP"></a>
+
+skip.
+
+---
+
+
 ### MiseTomlSchemaBootstrapServicesScope <a name="MiseTomlSchemaBootstrapServicesScope" id="mise-projen.MiseTomlSchemaBootstrapServicesScope"></a>
 
 Defaults to system;
@@ -15550,6 +17523,66 @@ any.
 ##### `CURRENT` <a name="CURRENT" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesHost.CURRENT"></a>
 
 current.
+
+---
+
+
+### MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope <a name="MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope"></a>
+
+user writes the preference of the user running bootstrap;
+
+system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope.USER">USER</a></code> | user. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope.SYSTEM">SYSTEM</a></code> | system. |
+
+---
+
+##### `USER` <a name="USER" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope.USER"></a>
+
+user.
+
+---
+
+
+##### `SYSTEM` <a name="SYSTEM" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope.SYSTEM"></a>
+
+system.
+
+---
+
+
+### MiseTomlSchemaBootstrapSshAuthorizedKeysMode <a name="MiseTomlSchemaBootstrapSshAuthorizedKeysMode" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeysMode"></a>
+
+"ensure" adds the declared keys and keeps the others;
+
+"exact" writes only the declared keys and removes every other one, after a backup
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeysMode.ENSURE">ENSURE</a></code> | add the declared keys that are missing and keep every other key (ensure). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeysMode.EXACT">EXACT</a></code> | keep only the declared keys; |
+
+---
+
+##### `ENSURE` <a name="ENSURE" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeysMode.ENSURE"></a>
+
+add the declared keys that are missing and keep every other key (ensure).
+
+---
+
+
+##### `EXACT` <a name="EXACT" id="mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeysMode.EXACT"></a>
+
+keep only the declared keys;
+
+the previous file is saved next to it first (exact)
 
 ---
 
