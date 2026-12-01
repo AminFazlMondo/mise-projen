@@ -1561,13 +1561,6 @@ export interface Settings {
   readonly shimsDir?: string;
 
   /**
-   * [deprecated] File of custom tool shorthands; use `[plugins]` instead.
-   *
-   * @schema settings#shorthands_file
-   */
-  readonly shorthandsFile?: string;
-
-  /**
    * Hide all output from `mise run` and `mise watch`, including what tasks print, except errors; same as `--silent`.
    *
    * @schema settings#silent
@@ -2013,7 +2006,6 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'shared_install_dirs': obj.sharedInstallDirs?.map(y => y),
     'shims': toJson_SettingsShims(obj.shims),
     'shims_dir': obj.shimsDir,
-    'shorthands_file': obj.shorthandsFile,
     'silent': obj.silent,
     'skills': toJson_SettingsSkills(obj.skills),
     'slsa': obj.slsa,
@@ -2229,6 +2221,13 @@ export interface MiseTomlSchemaBootstrap {
   readonly packages?: { [key: string]: any };
 
   /**
+   * entries declared once and applied once per item, such as one LaunchDaemon, directory and user per CI runner, keyed by a name for the block; the count can come from the host's inventory vars
+   *
+   * @schema MiseTomlSchemaBootstrap#repeat
+   */
+  readonly repeat?: { [key: string]: MiseTomlSchemaBootstrapRepeat };
+
+  /**
    * git repositories to clone or update with `mise bootstrap repos apply`, keyed by target path
    *
    * @schema MiseTomlSchemaBootstrap#repos
@@ -2309,6 +2308,20 @@ export interface MiseTomlSchemaBootstrap {
   readonly users?: { [key: string]: MiseTomlSchemaBootstrapUsers };
 
   /**
+   * SSH trust: the keys that may log in as each user, and the current user's client Host entries
+   *
+   * @schema MiseTomlSchemaBootstrap#ssh
+   */
+  readonly ssh?: MiseTomlSchemaBootstrapSsh;
+
+  /**
+   * tools that mise bootstrap installs as another account, keyed by account name
+   *
+   * @schema MiseTomlSchemaBootstrap#tools
+   */
+  readonly tools?: { [key: string]: MiseTomlSchemaBootstrapTools };
+
+  /**
    * settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; which keys a plugin accepts is up to the plugin
    *
    * @schema MiseTomlSchemaBootstrap#settings
@@ -2333,6 +2346,7 @@ export function toJson_MiseTomlSchemaBootstrap(obj: MiseTomlSchemaBootstrap | un
     'compose': ((obj.compose) === undefined) ? undefined : (Object.entries(obj.compose).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapCompose(i[1]) }), {})),
     'plugins': ((obj.plugins) === undefined) ? undefined : (Object.entries(obj.plugins).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'packages': ((obj.packages) === undefined) ? undefined : (Object.entries(obj.packages).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'repeat': ((obj.repeat) === undefined) ? undefined : (Object.entries(obj.repeat).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapRepeat(i[1]) }), {})),
     'repos': ((obj.repos) === undefined) ? undefined : (Object.entries(obj.repos).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapRepos(i[1]) }), {})),
     'macos': toJson_MiseTomlSchemaBootstrapMacos(obj.macos),
     'linux': toJson_MiseTomlSchemaBootstrapLinux(obj.linux),
@@ -2345,6 +2359,8 @@ export function toJson_MiseTomlSchemaBootstrap(obj: MiseTomlSchemaBootstrap | un
     'secrets': ((obj.secrets) === undefined) ? undefined : (Object.entries(obj.secrets).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'groups': ((obj.groups) === undefined) ? undefined : (Object.entries(obj.groups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapGroups(i[1]) }), {})),
     'users': ((obj.users) === undefined) ? undefined : (Object.entries(obj.users).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapUsers(i[1]) }), {})),
+    'ssh': toJson_MiseTomlSchemaBootstrapSsh(obj.ssh),
+    'tools': ((obj.tools) === undefined) ? undefined : (Object.entries(obj.tools).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapTools(i[1]) }), {})),
     'settings': toJson_MiseTomlSchemaBootstrapSettings(obj.settings),
   };
   // filter undefined values
@@ -5338,6 +5354,13 @@ export interface SettingsTask {
   readonly logs?: boolean;
 
   /**
+   * List global tasks in `mise tasks ls` alongside the project's tasks.
+   *
+   * @schema SettingsTask#ls_global
+   */
+  readonly lsGlobal?: boolean;
+
+  /**
    * Maximum directory depth for automatic monorepo discovery, which is deprecated.
    *
    * @schema SettingsTask#monorepo_depth
@@ -5462,6 +5485,7 @@ export function toJson_SettingsTask(obj: SettingsTask | undefined): Record<strin
     'lock_pools': ((obj.lockPools) === undefined) ? undefined : (Object.entries(obj.lockPools).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'lock_timeout': obj.lockTimeout,
     'logs': obj.logs,
+    'ls_global': obj.lsGlobal,
     'monorepo_depth': obj.monorepoDepth,
     'monorepo_exclude_dirs': obj.monorepoExcludeDirs?.map(y => y),
     'monorepo_respect_gitignore': obj.monorepoRespectGitignore,
@@ -5970,6 +5994,28 @@ export interface MiseTomlSchemaBootstrapRemote {
    * @schema MiseTomlSchemaBootstrapRemote#hosts
    */
   readonly hosts?: { [key: string]: MiseTomlSchemaBootstrapRemoteHosts };
+
+  /**
+   * [bootstrap.secrets] inputs resolved on this machine and handed to each host's bootstrap, keyed by secret name
+   *
+   * @schema MiseTomlSchemaBootstrapRemote#forward
+   */
+  readonly forward?: { [key: string]: any };
+
+  /**
+   * commands `mise bootstrap remote` runs on this machine, not on the hosts: before and after
+   * the run, and before and after each host
+   *
+   * @schema MiseTomlSchemaBootstrapRemote#hooks
+   */
+  readonly hooks?: MiseTomlSchemaBootstrapRemoteHooks;
+
+  /**
+   * apply to the selected hosts in batches, one host at a time by default, and stop the rollout when a host fails its apply or its health check
+   *
+   * @schema MiseTomlSchemaBootstrapRemote#rollout
+   */
+  readonly rollout?: MiseTomlSchemaBootstrapRemoteRollout;
 }
 
 /**
@@ -5988,6 +6034,9 @@ export function toJson_MiseTomlSchemaBootstrapRemote(obj: MiseTomlSchemaBootstra
     'exclude': obj.exclude?.map(y => y),
     'vars': obj.vars,
     'hosts': ((obj.hosts) === undefined) ? undefined : (Object.entries(obj.hosts).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapRemoteHosts(i[1]) }), {})),
+    'forward': ((obj.forward) === undefined) ? undefined : (Object.entries(obj.forward).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'hooks': toJson_MiseTomlSchemaBootstrapRemoteHooks(obj.hooks),
+    'rollout': toJson_MiseTomlSchemaBootstrapRemoteRollout(obj.rollout),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -6084,6 +6133,13 @@ export interface MiseTomlSchemaBootstrapServices {
    * @schema MiseTomlSchemaBootstrapServices#requires_tools
    */
   readonly requiresTools?: boolean;
+
+  /**
+   * hold a restart or stop of the running service until a check passes
+   *
+   * @schema MiseTomlSchemaBootstrapServices#restart_when
+   */
+  readonly restartWhen?: MiseTomlSchemaBootstrapServicesRestartWhen;
 }
 
 /**
@@ -6106,6 +6162,7 @@ export function toJson_MiseTomlSchemaBootstrapServices(obj: MiseTomlSchemaBootst
     'environment': ((obj.environment) === undefined) ? undefined : (Object.entries(obj.environment).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'working_directory': obj.workingDirectory,
     'requires_tools': obj.requiresTools,
+    'restart_when': toJson_MiseTomlSchemaBootstrapServicesRestartWhen(obj.restartWhen),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -6310,6 +6367,115 @@ export function toJson_MiseTomlSchemaBootstrapCompose(obj: MiseTomlSchemaBootstr
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * entries declared once and applied once for each item of for_each; their keys and strings are templates that can use {{ repeat.item }} and {{ repeat.index }}
+ *
+ * @schema MiseTomlSchemaBootstrapRepeat
+ */
+export interface MiseTomlSchemaBootstrapRepeat {
+  /**
+   * the items to repeat for: a number N (the items 1 to N), an array, or a template that renders to a number or a JSON array, such as "{{ bootstrap.host.vars.runners | default(value=1) }}"
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#for_each
+   */
+  readonly forEach: any;
+
+  /**
+   * [bootstrap.files] entries keyed by target path, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#files
+   */
+  readonly files?: { [key: string]: any };
+
+  /**
+   * [bootstrap.directories] entries keyed by target path, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#directories
+   */
+  readonly directories?: { [key: string]: any };
+
+  /**
+   * [bootstrap.services] entries keyed by service name, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#services
+   */
+  readonly services?: { [key: string]: any };
+
+  /**
+   * [bootstrap.compose] entries keyed by project name, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#compose
+   */
+  readonly compose?: { [key: string]: any };
+
+  /**
+   * [bootstrap.repos] entries keyed by target path, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#repos
+   */
+  readonly repos?: { [key: string]: any };
+
+  /**
+   * [bootstrap.groups] entries keyed by group name, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#groups
+   */
+  readonly groups?: { [key: string]: any };
+
+  /**
+   * [bootstrap.users] entries keyed by user name, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#users
+   */
+  readonly users?: { [key: string]: any };
+
+  /**
+   * [bootstrap.tools] entries keyed by account name, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#tools
+   */
+  readonly tools?: { [key: string]: any };
+
+  /**
+   * macOS launchd agents and daemons, one set per item
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#macos
+   */
+  readonly macos?: MiseTomlSchemaBootstrapRepeatMacos;
+
+  /**
+   * Linux systemd user units, one set per item
+   *
+   * @schema MiseTomlSchemaBootstrapRepeat#linux
+   */
+  readonly linux?: MiseTomlSchemaBootstrapRepeatLinux;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRepeat' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRepeat(obj: MiseTomlSchemaBootstrapRepeat | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'for_each': obj.forEach,
+    'files': ((obj.files) === undefined) ? undefined : (Object.entries(obj.files).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'directories': ((obj.directories) === undefined) ? undefined : (Object.entries(obj.directories).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'services': ((obj.services) === undefined) ? undefined : (Object.entries(obj.services).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'compose': ((obj.compose) === undefined) ? undefined : (Object.entries(obj.compose).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'repos': ((obj.repos) === undefined) ? undefined : (Object.entries(obj.repos).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'groups': ((obj.groups) === undefined) ? undefined : (Object.entries(obj.groups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'users': ((obj.users) === undefined) ? undefined : (Object.entries(obj.users).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'tools': ((obj.tools) === undefined) ? undefined : (Object.entries(obj.tools).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'macos': toJson_MiseTomlSchemaBootstrapRepeatMacos(obj.macos),
+    'linux': toJson_MiseTomlSchemaBootstrapRepeatLinux(obj.linux),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * git repository to clone to this path, then keep on ref when one is set
  *
  * @schema MiseTomlSchemaBootstrapRepos
@@ -6377,6 +6543,13 @@ export function toJson_MiseTomlSchemaBootstrapRepos(obj: MiseTomlSchemaBootstrap
  */
 export interface MiseTomlSchemaBootstrapMacos {
   /**
+   * install the Xcode Command Line Tools (git, clang) with softwareupdate when they are missing, before system packages; works without a GUI, unlike `xcode-select --install`
+   *
+   * @schema MiseTomlSchemaBootstrapMacos#command_line_tools
+   */
+  readonly commandLineTools?: boolean;
+
+  /**
    * @schema MiseTomlSchemaBootstrapMacos#dock
    */
   readonly dock?: BootstrapMacosDock;
@@ -6409,6 +6582,13 @@ export interface MiseTomlSchemaBootstrapMacos {
   readonly defaultsEntries?: MiseTomlSchemaBootstrapMacosDefaultsEntries[];
 
   /**
+   * macOS Application Firewall settings and per-application rules managed with `mise bootstrap firewall`
+   *
+   * @schema MiseTomlSchemaBootstrapMacos#firewall
+   */
+  readonly firewall?: MiseTomlSchemaBootstrapMacosFirewall;
+
+  /**
    * macOS launchd bootstrap config
    *
    * @schema MiseTomlSchemaBootstrapMacos#launchd
@@ -6431,12 +6611,14 @@ export interface MiseTomlSchemaBootstrapMacos {
 export function toJson_MiseTomlSchemaBootstrapMacos(obj: MiseTomlSchemaBootstrapMacos | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'command_line_tools': obj.commandLineTools,
     'dock': toJson_BootstrapMacosDock(obj.dock),
     'finder': toJson_BootstrapMacosFinder(obj.finder),
     'keyboard': toJson_BootstrapMacosKeyboard(obj.keyboard),
     'trackpad': toJson_BootstrapMacosTrackpad(obj.trackpad),
     'defaults': ((obj.defaults) === undefined) ? undefined : (Object.entries(obj.defaults).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})),
     'defaults_entries': obj.defaultsEntries?.map(y => toJson_MiseTomlSchemaBootstrapMacosDefaultsEntries(y)),
+    'firewall': toJson_MiseTomlSchemaBootstrapMacosFirewall(obj.firewall),
     'launchd': toJson_MiseTomlSchemaBootstrapMacosLaunchd(obj.launchd),
     'login_items': toJson_MiseTomlSchemaBootstrapMacosLoginItems(obj.loginItems),
   };
@@ -6807,7 +6989,7 @@ export function toJson_BootstrapMiseShellActivate(obj: BootstrapMiseShellActivat
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * local Linux group that bootstrap creates, updates, or removes
+ * local Linux or macOS group that bootstrap creates, updates, or removes
  *
  * @schema MiseTomlSchemaBootstrapGroups
  */
@@ -6820,7 +7002,7 @@ export interface MiseTomlSchemaBootstrapGroups {
   readonly state?: MiseTomlSchemaBootstrapGroupsState;
 
   /**
-   * numeric group ID
+   * numeric group ID; required to create a group on macOS
    *
    * @schema MiseTomlSchemaBootstrapGroups#gid
    */
@@ -6852,7 +7034,7 @@ export function toJson_MiseTomlSchemaBootstrapGroups(obj: MiseTomlSchemaBootstra
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * local Linux user that bootstrap creates, updates, or removes
+ * local Linux or macOS user that bootstrap creates, updates, or removes
  *
  * @schema MiseTomlSchemaBootstrapUsers
  */
@@ -6865,7 +7047,7 @@ export interface MiseTomlSchemaBootstrapUsers {
   readonly state?: MiseTomlSchemaBootstrapUsersState;
 
   /**
-   * numeric user ID
+   * numeric user ID; required to create a user on macOS
    *
    * @schema MiseTomlSchemaBootstrapUsers#uid
    */
@@ -6893,21 +7075,21 @@ export interface MiseTomlSchemaBootstrapUsers {
   readonly exclusiveGroups?: boolean;
 
   /**
-   * home directory; an absolute path without ':', CR or LF
+   * home directory; an absolute path without '..', ':', CR or LF
    *
    * @schema MiseTomlSchemaBootstrapUsers#home
    */
   readonly home?: string;
 
   /**
-   * login shell; an absolute path without ':', CR or LF
+   * login shell; an absolute path without '..', ':', CR or LF
    *
    * @schema MiseTomlSchemaBootstrapUsers#shell
    */
   readonly shell?: string;
 
   /**
-   * comment (GECOS) field, without ':', CR or LF
+   * comment (GECOS) field, or RealName on macOS, without ':', CR or LF
    *
    * @schema MiseTomlSchemaBootstrapUsers#comment
    */
@@ -6940,6 +7122,13 @@ export interface MiseTomlSchemaBootstrapUsers {
    * @schema MiseTomlSchemaBootstrapUsers#remove_home
    */
   readonly removeHome?: boolean;
+
+  /**
+   * hide the user from the macOS login window and user lists (IsHidden); macOS only
+   *
+   * @schema MiseTomlSchemaBootstrapUsers#hidden
+   */
+  readonly hidden?: boolean;
 }
 
 /**
@@ -6962,6 +7151,81 @@ export function toJson_MiseTomlSchemaBootstrapUsers(obj: MiseTomlSchemaBootstrap
     'create_home': obj.createHome,
     'move_home': obj.moveHome,
     'remove_home': obj.removeHome,
+    'hidden': obj.hidden,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * SSH trust: the keys that may log in as each user, and the current user's client Host entries
+ *
+ * @schema MiseTomlSchemaBootstrapSsh
+ */
+export interface MiseTomlSchemaBootstrapSsh {
+  /**
+   * the public keys that may log in as each user, keyed by user name; written to that user's ~/.ssh/authorized_keys
+   *
+   * @schema MiseTomlSchemaBootstrapSsh#authorized_keys
+   */
+  readonly authorizedKeys?: { [key: string]: MiseTomlSchemaBootstrapSshAuthorizedKeys };
+
+  /**
+   * Host entries mise keeps in a marked region of the current user's ~/.ssh/config, keyed by the Host pattern, such as "*" or "ci-* !ci-old"
+   *
+   * @schema MiseTomlSchemaBootstrapSsh#config
+   */
+  readonly config?: { [key: string]: MiseTomlSchemaBootstrapSshConfig };
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapSsh' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapSsh(obj: MiseTomlSchemaBootstrapSsh | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'authorized_keys': ((obj.authorizedKeys) === undefined) ? undefined : (Object.entries(obj.authorizedKeys).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapSshAuthorizedKeys(i[1]) }), {})),
+    'config': ((obj.config) === undefined) ? undefined : (Object.entries(obj.config).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapSshConfig(i[1]) }), {})),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * tools that mise bootstrap installs as another account, with that account's home and environment
+ *
+ * @schema MiseTomlSchemaBootstrapTools
+ */
+export interface MiseTomlSchemaBootstrapTools {
+  /**
+   * tools to install for the account, keyed by tool name (options in brackets, as in "rust[profile=minimal]"); each value is a version or a list of versions
+   *
+   * @schema MiseTomlSchemaBootstrapTools#tools
+   */
+  readonly tools?: { [key: string]: any };
+
+  /**
+   * environment variables the install runs with, such as CARGO_HOME, RUSTUP_HOME or MISE_DATA_DIR; HOME, USER and LOGNAME come from the account and cannot be set, and SHELL (default /bin/sh) and PATH (default: a system path) can be
+   *
+   * @schema MiseTomlSchemaBootstrapTools#env
+   */
+  readonly env?: { [key: string]: string };
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapTools' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapTools(obj: MiseTomlSchemaBootstrapTools | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'tools': ((obj.tools) === undefined) ? undefined : (Object.entries(obj.tools).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'env': ((obj.env) === undefined) ? undefined : (Object.entries(obj.env).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7740,6 +8004,13 @@ export interface MiseTomlSchemaBootstrapRemoteHosts {
    * @schema MiseTomlSchemaBootstrapRemoteHosts#bootstrap_command
    */
   readonly bootstrapCommand?: string;
+
+  /**
+   * health check for this host in a rolling apply, replacing `[bootstrap.remote.rollout] health_check`
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHosts#health_check
+   */
+  readonly healthCheck?: MiseTomlSchemaBootstrapRemoteHostsHealthCheck;
 }
 
 /**
@@ -7766,6 +8037,100 @@ export function toJson_MiseTomlSchemaBootstrapRemoteHosts(obj: MiseTomlSchemaBoo
     'mise_bin': obj.miseBin,
     'remote_mise': obj.remoteMise,
     'bootstrap_command': obj.bootstrapCommand,
+    'health_check': toJson_MiseTomlSchemaBootstrapRemoteHostsHealthCheck(obj.healthCheck),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * commands `mise bootstrap remote` runs on this machine, not on the hosts: before and after
+ * the run, and before and after each host
+ *
+ * @schema MiseTomlSchemaBootstrapRemoteHooks
+ */
+export interface MiseTomlSchemaBootstrapRemoteHooks {
+  /**
+   * runs once, before the first host starts; when it fails, no host starts
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHooks#pre-run
+   */
+  readonly preRun?: any;
+
+  /**
+   * runs once, after every host has finished, also when the run failed or was interrupted;
+   * `MISE_BOOTSTRAP_REMOTE_OUTCOME` is `success` or `failure`
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHooks#post-run
+   */
+  readonly postRun?: any;
+
+  /**
+   * runs before each host's apply; when it fails, that host fails and is not applied
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHooks#pre-host
+   */
+  readonly preHost?: any;
+
+  /**
+   * runs after each host's apply, also when the apply failed; `MISE_BOOTSTRAP_REMOTE_OUTCOME`
+   * is `success` or `failure`
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHooks#post-host
+   */
+  readonly postHost?: any;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRemoteHooks' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRemoteHooks(obj: MiseTomlSchemaBootstrapRemoteHooks | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'pre-run': obj.preRun,
+    'post-run': obj.postRun,
+    'pre-host': obj.preHost,
+    'post-host': obj.postHost,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * apply to the selected hosts in batches, one host at a time by default, and stop the rollout when a host fails its apply or its health check
+ *
+ * @schema MiseTomlSchemaBootstrapRemoteRollout
+ */
+export interface MiseTomlSchemaBootstrapRemoteRollout {
+  /**
+   * hosts applied at the same time in each batch (default: 1); the next batch starts only when every host of this one applied and passed its health check
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteRollout#batch_size
+   */
+  readonly batchSize?: number;
+
+  /**
+   * command that must succeed after a host's apply before the rollout moves on; a host's own `health_check` replaces it
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteRollout#health_check
+   */
+  readonly healthCheck?: MiseTomlSchemaBootstrapRemoteRolloutHealthCheck;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRemoteRollout' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRemoteRollout(obj: MiseTomlSchemaBootstrapRemoteRollout | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'batch_size': obj.batchSize,
+    'health_check': toJson_MiseTomlSchemaBootstrapRemoteRolloutHealthCheck(obj.healthCheck),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7844,6 +8209,59 @@ export enum MiseTomlSchemaBootstrapServicesRestart {
 }
 
 /**
+ * hold a restart or stop of the running service until a check passes
+ *
+ * @schema MiseTomlSchemaBootstrapServicesRestartWhen
+ */
+export interface MiseTomlSchemaBootstrapServicesRestartWhen {
+  /**
+   * shell command that exits 0 when the service may be restarted; run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+   *
+   * @schema MiseTomlSchemaBootstrapServicesRestartWhen#run
+   */
+  readonly run: string;
+
+  /**
+   * how long to keep running the check before giving up, such as "15m"
+   *
+   * @schema MiseTomlSchemaBootstrapServicesRestartWhen#timeout
+   */
+  readonly timeout?: string;
+
+  /**
+   * how long to wait between checks, such as "10s"
+   *
+   * @schema MiseTomlSchemaBootstrapServicesRestartWhen#interval
+   */
+  readonly interval?: string;
+
+  /**
+   * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+   *
+   * @schema MiseTomlSchemaBootstrapServicesRestartWhen#on_timeout
+   */
+  readonly onTimeout?: MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapServicesRestartWhen' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapServicesRestartWhen(obj: MiseTomlSchemaBootstrapServicesRestartWhen | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'run': obj.run,
+    'timeout': obj.timeout,
+    'interval': obj.interval,
+    'on_timeout': obj.onTimeout,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * running (compose up), stopped (compose stop, keeping containers and data), or absent (compose down)
  *
  * @schema MiseTomlSchemaBootstrapComposeState
@@ -7910,6 +8328,64 @@ export enum MiseTomlSchemaBootstrapComposeDownImages {
   /** all */
   ALL = "all",
 }
+
+/**
+ * macOS launchd agents and daemons, one set per item
+ *
+ * @schema MiseTomlSchemaBootstrapRepeatMacos
+ */
+export interface MiseTomlSchemaBootstrapRepeatMacos {
+  /**
+   * macOS launchd agents and daemons, one set per item
+   *
+   * @schema MiseTomlSchemaBootstrapRepeatMacos#launchd
+   */
+  readonly launchd?: MiseTomlSchemaBootstrapRepeatMacosLaunchd;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRepeatMacos' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRepeatMacos(obj: MiseTomlSchemaBootstrapRepeatMacos | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'launchd': toJson_MiseTomlSchemaBootstrapRepeatMacosLaunchd(obj.launchd),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * Linux systemd user units, one set per item
+ *
+ * @schema MiseTomlSchemaBootstrapRepeatLinux
+ */
+export interface MiseTomlSchemaBootstrapRepeatLinux {
+  /**
+   * systemd user units, one set per item
+   *
+   * @schema MiseTomlSchemaBootstrapRepeatLinux#systemd
+   */
+  readonly systemd?: MiseTomlSchemaBootstrapRepeatLinuxSystemd;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRepeatLinux' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRepeatLinux(obj: MiseTomlSchemaBootstrapRepeatLinux | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'systemd': toJson_MiseTomlSchemaBootstrapRepeatLinuxSystemd(obj.systemd),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
  * curated Dock preferences that compile into macOS defaults
@@ -8221,6 +8697,13 @@ export interface MiseTomlSchemaBootstrapMacosDefaultsEntries {
   readonly host?: MiseTomlSchemaBootstrapMacosDefaultsEntriesHost;
 
   /**
+   * user writes the preference of the user running bootstrap; system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+   *
+   * @schema MiseTomlSchemaBootstrapMacosDefaultsEntries#scope
+   */
+  readonly scope?: MiseTomlSchemaBootstrapMacosDefaultsEntriesScope;
+
+  /**
    * Dictionary keys below the preference key; omitted to replace the whole value
    *
    * @schema MiseTomlSchemaBootstrapMacosDefaultsEntries#path
@@ -8246,8 +8729,86 @@ export function toJson_MiseTomlSchemaBootstrapMacosDefaultsEntries(obj: MiseToml
     'domain': obj.domain,
     'key': obj.key,
     'host': obj.host,
+    'scope': obj.scope,
     'path': obj.path?.map(y => y),
     'value': obj.value,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * macOS Application Firewall settings and per-application rules managed with `mise bootstrap firewall`
+ *
+ * @schema MiseTomlSchemaBootstrapMacosFirewall
+ */
+export interface MiseTomlSchemaBootstrapMacosFirewall {
+  /**
+   * turn the Application Firewall on or off
+   *
+   * @schema MiseTomlSchemaBootstrapMacosFirewall#state
+   */
+  readonly state?: MiseTomlSchemaBootstrapMacosFirewallState;
+
+  /**
+   * block all incoming connections except basic internet services such as DHCP and Bonjour; this also blocks sharing services such as Remote Login (SSH); unset leaves it as it is
+   *
+   * @schema MiseTomlSchemaBootstrapMacosFirewall#block_all
+   */
+  readonly blockAll?: boolean;
+
+  /**
+   * stealth mode: do not answer ping or connection attempts to closed ports; unset leaves it as it is
+   *
+   * @schema MiseTomlSchemaBootstrapMacosFirewall#stealth_mode
+   */
+  readonly stealthMode?: boolean;
+
+  /**
+   * automatically allow built-in signed software to receive incoming connections; unset leaves it as it is
+   *
+   * @schema MiseTomlSchemaBootstrapMacosFirewall#allow_signed
+   */
+  readonly allowSigned?: boolean;
+
+  /**
+   * automatically allow downloaded signed software to receive incoming connections; unset leaves it as it is
+   *
+   * @schema MiseTomlSchemaBootstrapMacosFirewall#allow_signed_downloaded
+   */
+  readonly allowSignedDownloaded?: boolean;
+
+  /**
+   * apply settings that block incoming SSH over an SSH session
+   *
+   * @schema MiseTomlSchemaBootstrapMacosFirewall#allow_lockout
+   */
+  readonly allowLockout?: boolean;
+
+  /**
+   * applications keyed by absolute path (~/ is the user's home): allow, block, or absent to remove from the firewall's list; applications not listed are left alone
+   *
+   * @schema MiseTomlSchemaBootstrapMacosFirewall#apps
+   */
+  readonly apps?: { [key: string]: MiseTomlSchemaBootstrapMacosFirewallApps };
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapMacosFirewall' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapMacosFirewall(obj: MiseTomlSchemaBootstrapMacosFirewall | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'state': obj.state,
+    'block_all': obj.blockAll,
+    'stealth_mode': obj.stealthMode,
+    'allow_signed': obj.allowSigned,
+    'allow_signed_downloaded': obj.allowSignedDownloaded,
+    'allow_lockout': obj.allowLockout,
+    'apps': ((obj.apps) === undefined) ? undefined : (Object.entries(obj.apps).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -8565,6 +9126,136 @@ export enum MiseTomlSchemaBootstrapUsersState {
 }
 
 /**
+ * the public keys that may log in as one user
+ *
+ * @schema MiseTomlSchemaBootstrapSshAuthorizedKeys
+ */
+export interface MiseTomlSchemaBootstrapSshAuthorizedKeys {
+  /**
+   * authorized_keys lines: optional options, the key type, the base64 key and an optional comment
+   *
+   * @schema MiseTomlSchemaBootstrapSshAuthorizedKeys#keys
+   */
+  readonly keys?: string[];
+
+  /**
+   * files of authorized_keys lines, such as .pub files, relative to the declaring config file or starting with ~/; blank lines and # comments are skipped
+   *
+   * @schema MiseTomlSchemaBootstrapSshAuthorizedKeys#key_files
+   */
+  readonly keyFiles?: string[];
+
+  /**
+   * "ensure" adds the declared keys and keeps the others; "exact" writes only the declared keys and removes every other one, after a backup
+   *
+   * @schema MiseTomlSchemaBootstrapSshAuthorizedKeys#mode
+   */
+  readonly mode?: MiseTomlSchemaBootstrapSshAuthorizedKeysMode;
+
+  /**
+   * OS or OS/arch selectors; entries on other platforms are skipped
+   *
+   * @schema MiseTomlSchemaBootstrapSshAuthorizedKeys#os
+   */
+  readonly os?: string[];
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapSshAuthorizedKeys' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapSshAuthorizedKeys(obj: MiseTomlSchemaBootstrapSshAuthorizedKeys | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'keys': obj.keys?.map(y => y),
+    'key_files': obj.keyFiles?.map(y => y),
+    'mode': obj.mode,
+    'os': obj.os?.map(y => y),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * one Host entry in ~/.ssh/config
+ *
+ * @schema MiseTomlSchemaBootstrapSshConfig
+ */
+export interface MiseTomlSchemaBootstrapSshConfig {
+  /**
+   * HostName: the real host name or address to connect to
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#hostname
+   */
+  readonly hostname?: string;
+
+  /**
+   * User: the user to log in as
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#user
+   */
+  readonly user?: string;
+
+  /**
+   * Port: the port to connect to
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#port
+   */
+  readonly port?: number;
+
+  /**
+   * IdentityAgent: the agent socket to use, such as ~/.ssh/tpm-agent.sock; "secretive" and "1password" name those apps' macOS sockets, and "none" turns the agent off
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#identity_agent
+   */
+  readonly identityAgent?: string;
+
+  /**
+   * IdentityFile: the key to offer; for a key held by an agent, the .pub file picks it
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#identity_file
+   */
+  readonly identityFile?: string;
+
+  /**
+   * IdentitiesOnly: offer only the configured identity, not every key the agent holds
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#identities_only
+   */
+  readonly identitiesOnly?: boolean;
+
+  /**
+   * OS or OS/arch selectors; entries on other platforms are skipped
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#os
+   */
+  readonly os?: string[];
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapSshConfig' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapSshConfig(obj: MiseTomlSchemaBootstrapSshConfig | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'hostname': obj.hostname,
+    'user': obj.user,
+    'port': obj.port,
+    'identity_agent': obj.identityAgent,
+    'identity_file': obj.identityFile,
+    'identities_only': obj.identitiesOnly,
+    'os': obj.os?.map(y => y),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * macOS preferences, written the way `defaults write` writes them; `macos` is built in, not a plugin
  *
  * @schema MiseTomlSchemaBootstrapSettingsMacos
@@ -8618,6 +9309,27 @@ export interface MiseTomlSchemaBootstrapSettingsMacos {
    * @schema MiseTomlSchemaBootstrapSettingsMacos#login_items
    */
   readonly loginItems?: MiseTomlSchemaBootstrapSettingsMacosLoginItems;
+
+  /**
+   * machine-wide power settings that `pmset -a` writes, keyed by pmset setting name, such as sleep = 0 or autorestart = true; mise writes only the values that differ, with sudo
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacos#power
+   */
+  readonly power?: { [key: string]: MiseTomlSchemaBootstrapSettingsMacosPower };
+
+  /**
+   * host state mise cannot set, because it needs a password or a person; status reports drift and apply fails with how to fix it by hand
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacos#expect
+   */
+  readonly expect?: MiseTomlSchemaBootstrapSettingsMacosExpect;
+
+  /**
+   * Spotlight, the machine-wide search index; set with sudo
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacos#spotlight
+   */
+  readonly spotlight?: MiseTomlSchemaBootstrapSettingsMacosSpotlight;
 }
 
 /**
@@ -8635,6 +9347,193 @@ export function toJson_MiseTomlSchemaBootstrapSettingsMacos(obj: MiseTomlSchemaB
     'defaults': ((obj.defaults) === undefined) ? undefined : (Object.entries(obj.defaults).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})),
     'defaults_entries': obj.defaultsEntries?.map(y => toJson_MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries(y)),
     'login_items': toJson_MiseTomlSchemaBootstrapSettingsMacosLoginItems(obj.loginItems),
+    'power': ((obj.power) === undefined) ? undefined : (Object.entries(obj.power).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1]?.value }), {})),
+    'expect': toJson_MiseTomlSchemaBootstrapSettingsMacosExpect(obj.expect),
+    'spotlight': toJson_MiseTomlSchemaBootstrapSettingsMacosSpotlight(obj.spotlight),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * health check for this host in a rolling apply, replacing `[bootstrap.remote.rollout] health_check`
+ *
+ * @schema MiseTomlSchemaBootstrapRemoteHostsHealthCheck
+ */
+export interface MiseTomlSchemaBootstrapRemoteHostsHealthCheck {
+  /**
+   * shell command run on this machine (`sh -c`, or `cmd /C` on Windows), with `MISE_REMOTE_HOST` set to the host's inventory name and `MISE_REMOTE_DESTINATION` to its `[user@]host`; exit status 0 means healthy
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHostsHealthCheck#local
+   */
+  readonly local?: string;
+
+  /**
+   * shell command run on the host over SSH, with `MISE_REMOTE_HOST` set to its inventory name; exit status 0 means healthy
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHostsHealthCheck#host
+   */
+  readonly host?: string;
+
+  /**
+   * how long to keep retrying a failing check before the host counts as failed, such as `10m` (default: `5m`, at most 7 days)
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHostsHealthCheck#timeout
+   */
+  readonly timeout?: string;
+
+  /**
+   * how long to wait between attempts, such as `15s` (default: `10s`)
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHostsHealthCheck#interval
+   */
+  readonly interval?: string;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRemoteHostsHealthCheck' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRemoteHostsHealthCheck(obj: MiseTomlSchemaBootstrapRemoteHostsHealthCheck | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'local': obj.local,
+    'host': obj.host,
+    'timeout': obj.timeout,
+    'interval': obj.interval,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * command that must succeed after a host's apply before the rollout moves on; a host's own `health_check` replaces it
+ *
+ * @schema MiseTomlSchemaBootstrapRemoteRolloutHealthCheck
+ */
+export interface MiseTomlSchemaBootstrapRemoteRolloutHealthCheck {
+  /**
+   * shell command run on this machine (`sh -c`, or `cmd /C` on Windows), with `MISE_REMOTE_HOST` set to the host's inventory name and `MISE_REMOTE_DESTINATION` to its `[user@]host`; exit status 0 means healthy
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteRolloutHealthCheck#local
+   */
+  readonly local?: string;
+
+  /**
+   * shell command run on the host over SSH, with `MISE_REMOTE_HOST` set to its inventory name; exit status 0 means healthy
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteRolloutHealthCheck#host
+   */
+  readonly host?: string;
+
+  /**
+   * how long to keep retrying a failing check before the host counts as failed, such as `10m` (default: `5m`, at most 7 days)
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteRolloutHealthCheck#timeout
+   */
+  readonly timeout?: string;
+
+  /**
+   * how long to wait between attempts, such as `15s` (default: `10s`)
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteRolloutHealthCheck#interval
+   */
+  readonly interval?: string;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRemoteRolloutHealthCheck' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRemoteRolloutHealthCheck(obj: MiseTomlSchemaBootstrapRemoteRolloutHealthCheck | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'local': obj.local,
+    'host': obj.host,
+    'timeout': obj.timeout,
+    'interval': obj.interval,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+ *
+ * @schema MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout
+ */
+export enum MiseTomlSchemaBootstrapServicesRestartWhenOnTimeout {
+  /** fail */
+  FAIL = "fail",
+  /** skip */
+  SKIP = "skip",
+}
+
+/**
+ * macOS launchd agents and daemons, one set per item
+ *
+ * @schema MiseTomlSchemaBootstrapRepeatMacosLaunchd
+ */
+export interface MiseTomlSchemaBootstrapRepeatMacosLaunchd {
+  /**
+   * [bootstrap.macos.launchd.agents] entries keyed by name, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeatMacosLaunchd#agents
+   */
+  readonly agents?: { [key: string]: any };
+
+  /**
+   * [bootstrap.macos.launchd.daemons] entries keyed by name, one set per item; the label is dev.mise.<name>, and keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeatMacosLaunchd#daemons
+   */
+  readonly daemons?: { [key: string]: any };
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRepeatMacosLaunchd' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRepeatMacosLaunchd(obj: MiseTomlSchemaBootstrapRepeatMacosLaunchd | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'agents': ((obj.agents) === undefined) ? undefined : (Object.entries(obj.agents).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'daemons': ((obj.daemons) === undefined) ? undefined : (Object.entries(obj.daemons).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * systemd user units, one set per item
+ *
+ * @schema MiseTomlSchemaBootstrapRepeatLinuxSystemd
+ */
+export interface MiseTomlSchemaBootstrapRepeatLinuxSystemd {
+  /**
+   * [bootstrap.linux.systemd.units] entries keyed by name, one set per item; keys and strings are templates
+   *
+   * @schema MiseTomlSchemaBootstrapRepeatLinuxSystemd#units
+   */
+  readonly units?: { [key: string]: any };
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapRepeatLinuxSystemd' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapRepeatLinuxSystemd(obj: MiseTomlSchemaBootstrapRepeatLinuxSystemd | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'units': ((obj.units) === undefined) ? undefined : (Object.entries(obj.units).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -8681,6 +9580,42 @@ export enum MiseTomlSchemaBootstrapMacosDefaultsEntriesHost {
   ANY = "any",
   /** current */
   CURRENT = "current",
+}
+
+/**
+ * user writes the preference of the user running bootstrap; system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+ *
+ * @schema MiseTomlSchemaBootstrapMacosDefaultsEntriesScope
+ */
+export enum MiseTomlSchemaBootstrapMacosDefaultsEntriesScope {
+  /** user */
+  USER = "user",
+  /** system */
+  SYSTEM = "system",
+}
+
+/**
+ * turn the Application Firewall on or off
+ *
+ * @schema MiseTomlSchemaBootstrapMacosFirewallState
+ */
+export enum MiseTomlSchemaBootstrapMacosFirewallState {
+  /** enabled */
+  ENABLED = "enabled",
+  /** disabled */
+  DISABLED = "disabled",
+}
+
+/**
+ * @schema MiseTomlSchemaBootstrapMacosFirewallApps
+ */
+export enum MiseTomlSchemaBootstrapMacosFirewallApps {
+  /** allow incoming connections to the application (allow) */
+  ALLOW = "allow",
+  /** block incoming connections to the application (block) */
+  BLOCK = "block",
+  /** remove the application from the firewall's list (absent) */
+  ABSENT = "absent",
 }
 
 /**
@@ -8821,6 +9756,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
    * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#kickstart
    */
   readonly kickstart?: boolean;
+
+  /**
+   * hold a reload of the loaded job until a check passes
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#restart_when
+   */
+  readonly restartWhen?: MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen;
 }
 
 /**
@@ -8850,6 +9792,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(obj: MiseTomlSc
     'soft_resource_limits': toJson_LaunchdResourceLimits(obj.softResourceLimits),
     'hard_resource_limits': toJson_LaunchdResourceLimits(obj.hardResourceLimits),
     'kickstart': obj.kickstart,
+    'restart_when': toJson_MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen(obj.restartWhen),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -9015,6 +9958,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
    * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#kickstart
    */
   readonly kickstart?: boolean;
+
+  /**
+   * hold a reload of the loaded job until a check passes
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#restart_when
+   */
+  readonly restartWhen?: MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen;
 }
 
 /**
@@ -9047,6 +9997,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(obj: MiseTomlS
     'soft_resource_limits': toJson_LaunchdResourceLimits(obj.softResourceLimits),
     'hard_resource_limits': toJson_LaunchdResourceLimits(obj.hardResourceLimits),
     'kickstart': obj.kickstart,
+    'restart_when': toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen(obj.restartWhen),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -9468,6 +10419,13 @@ export interface MiseTomlSchemaBootstrapLinuxSystemdUnits {
   readonly start?: boolean;
 
   /**
+   * hold a restart or stop of the active unit until a check passes; services only
+   *
+   * @schema MiseTomlSchemaBootstrapLinuxSystemdUnits#restart_when
+   */
+  readonly restartWhen?: MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen;
+
+  /**
    * write WantedBy entries in the [Install] section and enable the unit; an empty array disables previous enablement
    *
    * @schema MiseTomlSchemaBootstrapLinuxSystemdUnits#wanted_by
@@ -9527,6 +10485,7 @@ export function toJson_MiseTomlSchemaBootstrapLinuxSystemdUnits(obj: MiseTomlSch
     'persistent': obj.persistent,
     'unit': obj.unit,
     'start': obj.start,
+    'restart_when': toJson_MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen(obj.restartWhen),
     'wanted_by': obj.wantedBy?.map(y => y),
     'state': obj.state,
   };
@@ -9534,6 +10493,18 @@ export function toJson_MiseTomlSchemaBootstrapLinuxSystemdUnits(obj: MiseTomlSch
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
 }
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * "ensure" adds the declared keys and keeps the others; "exact" writes only the declared keys and removes every other one, after a backup
+ *
+ * @schema MiseTomlSchemaBootstrapSshAuthorizedKeysMode
+ */
+export enum MiseTomlSchemaBootstrapSshAuthorizedKeysMode {
+  /** add the declared keys that are missing and keep every other key (ensure) */
+  ENSURE = "ensure",
+  /** keep only the declared keys; the previous file is saved next to it first (exact) */
+  EXACT = "exact",
+}
 
 /**
  * @schema MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries
@@ -9561,6 +10532,13 @@ export interface MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries {
   readonly host?: MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesHost;
 
   /**
+   * user writes the preference of the user running bootstrap; system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries#scope
+   */
+  readonly scope?: MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope;
+
+  /**
    * Dictionary keys below the preference key; omitted to replace the whole value
    *
    * @schema MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries#path
@@ -9586,6 +10564,7 @@ export function toJson_MiseTomlSchemaBootstrapSettingsMacosDefaultsEntries(obj: 
     'domain': obj.domain,
     'key': obj.key,
     'host': obj.host,
+    'scope': obj.scope,
     'path': obj.path?.map(y => y),
     'value': obj.value,
   };
@@ -9625,6 +10604,99 @@ export function toJson_MiseTomlSchemaBootstrapSettingsMacosLoginItems(obj: MiseT
   const result = {
     'apps': obj.apps?.map(y => y),
     'exclusive': obj.exclusive,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * a pmset value: minutes or a number for sleep timers, or a boolean for an on/off setting, which mise writes as 1 or 0
+ *
+ * @schema MiseTomlSchemaBootstrapSettingsMacosPower
+ */
+export class MiseTomlSchemaBootstrapSettingsMacosPower {
+  public static fromBoolean(value: boolean): MiseTomlSchemaBootstrapSettingsMacosPower {
+    return new MiseTomlSchemaBootstrapSettingsMacosPower(value);
+  }
+  public static fromNumber(value: number): MiseTomlSchemaBootstrapSettingsMacosPower {
+    return new MiseTomlSchemaBootstrapSettingsMacosPower(value);
+  }
+  public readonly value: boolean | number;
+
+  private constructor(value: boolean | number) {
+    this.value = value;
+  }
+}
+
+/**
+ * host state mise cannot set, because it needs a password or a person; status reports drift and apply fails with how to fix it by hand
+ *
+ * @schema MiseTomlSchemaBootstrapSettingsMacosExpect
+ */
+export interface MiseTomlSchemaBootstrapSettingsMacosExpect {
+  /**
+   * whether FileVault disk encryption is on, as `fdesetup status` reports it; false for a machine that must boot unattended
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacosExpect#filevault
+   */
+  readonly filevault?: boolean;
+
+  /**
+   * the user macOS logs in automatically at boot: a user name, true for the user running bootstrap, or false for none; a user also needs /etc/kcpassword, which macOS writes when the password is entered in System Settings
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacosExpect#auto_login
+   */
+  readonly autoLogin?: MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin;
+
+  /**
+   * whether the screen locks when the display sleeps or the screen saver starts, as `sysadminctl -screenLock status` reports it for the user running bootstrap (pull mode's `--user` account under `mise bootstrap pull`)
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacosExpect#screen_lock
+   */
+  readonly screenLock?: boolean;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapSettingsMacosExpect' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapSettingsMacosExpect(obj: MiseTomlSchemaBootstrapSettingsMacosExpect | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'filevault': obj.filevault,
+    'auto_login': obj.autoLogin?.value,
+    'screen_lock': obj.screenLock,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * Spotlight, the machine-wide search index; set with sudo
+ *
+ * @schema MiseTomlSchemaBootstrapSettingsMacosSpotlight
+ */
+export interface MiseTomlSchemaBootstrapSettingsMacosSpotlight {
+  /**
+   * whether Spotlight indexes the mounted volumes, as `mdutil -a -i on|off` sets it; false stops `mds_stores` from indexing build output on a CI machine
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsMacosSpotlight#indexing
+   */
+  readonly indexing?: boolean;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapSettingsMacosSpotlight' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapSettingsMacosSpotlight(obj: MiseTomlSchemaBootstrapSettingsMacosSpotlight | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'indexing': obj.indexing,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -9802,6 +10874,59 @@ export function toJson_LaunchdResourceLimits(obj: LaunchdResourceLimits | undefi
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * hold a reload of the loaded job until a check passes
+ *
+ * @schema MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen
+ */
+export interface MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen {
+  /**
+   * shell command that exits 0 when the service may be restarted; run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen#run
+   */
+  readonly run: string;
+
+  /**
+   * how long to keep running the check before giving up, such as "15m"
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen#timeout
+   */
+  readonly timeout?: string;
+
+  /**
+   * how long to wait between checks, such as "10s"
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen#interval
+   */
+  readonly interval?: string;
+
+  /**
+   * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen#on_timeout
+   */
+  readonly onTimeout?: MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen(obj: MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'run': obj.run,
+    'timeout': obj.timeout,
+    'interval': obj.interval,
+    'on_timeout': obj.onTimeout,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * write ProcessType, the scheduling band launchd runs the job in
  *
  * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType
@@ -9816,6 +10941,59 @@ export enum MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType {
   /** Interactive */
   INTERACTIVE = "Interactive",
 }
+
+/**
+ * hold a reload of the loaded job until a check passes
+ *
+ * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen
+ */
+export interface MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen {
+  /**
+   * shell command that exits 0 when the service may be restarted; run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen#run
+   */
+  readonly run: string;
+
+  /**
+   * how long to keep running the check before giving up, such as "15m"
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen#timeout
+   */
+  readonly timeout?: string;
+
+  /**
+   * how long to wait between checks, such as "10s"
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen#interval
+   */
+  readonly interval?: string;
+
+  /**
+   * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen#on_timeout
+   */
+  readonly onTimeout?: MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen(obj: MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'run': obj.run,
+    'timeout': obj.timeout,
+    'interval': obj.interval,
+    'on_timeout': obj.onTimeout,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
  * present adds the rule; absent removes a rule mise added earlier
@@ -9917,6 +11095,59 @@ export enum MiseTomlSchemaBootstrapLinuxSystemdUnitsType {
 }
 
 /**
+ * hold a restart or stop of the active unit until a check passes; services only
+ *
+ * @schema MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen
+ */
+export interface MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen {
+  /**
+   * shell command that exits 0 when the service may be restarted; run with `sh -c` (`cmd /C` on Windows) as the user who runs mise
+   *
+   * @schema MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen#run
+   */
+  readonly run: string;
+
+  /**
+   * how long to keep running the check before giving up, such as "15m"
+   *
+   * @schema MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen#timeout
+   */
+  readonly timeout?: string;
+
+  /**
+   * how long to wait between checks, such as "10s"
+   *
+   * @schema MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen#interval
+   */
+  readonly interval?: string;
+
+  /**
+   * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+   *
+   * @schema MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen#on_timeout
+   */
+  readonly onTimeout?: MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen(obj: MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'run': obj.run,
+    'timeout': obj.timeout,
+    'interval': obj.interval,
+    'on_timeout': obj.onTimeout,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * present writes and manages the unit; absent stops, disables, and removes both dev.mise.<name>.service and dev.mise.<name>.timer
  *
  * @schema MiseTomlSchemaBootstrapLinuxSystemdUnitsState
@@ -9938,4 +11169,71 @@ export enum MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesHost {
   ANY = "any",
   /** current */
   CURRENT = "current",
+}
+
+/**
+ * user writes the preference of the user running bootstrap; system writes the machine-wide preference in /Library/Preferences that every user reads, with sudo
+ *
+ * @schema MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope
+ */
+export enum MiseTomlSchemaBootstrapSettingsMacosDefaultsEntriesScope {
+  /** user */
+  USER = "user",
+  /** system */
+  SYSTEM = "system",
+}
+
+/**
+ * the user macOS logs in automatically at boot: a user name, true for the user running bootstrap, or false for none; a user also needs /etc/kcpassword, which macOS writes when the password is entered in System Settings
+ *
+ * @schema MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin
+ */
+export class MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin {
+  public static fromBoolean(value: boolean): MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin {
+    return new MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin(value);
+  }
+  public static fromString(value: string): MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin {
+    return new MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin(value);
+  }
+  public readonly value: boolean | string;
+
+  private constructor(value: boolean | string) {
+    this.value = value;
+  }
+}
+
+/**
+ * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+ *
+ * @schema MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout
+ */
+export enum MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhenOnTimeout {
+  /** fail */
+  FAIL = "fail",
+  /** skip */
+  SKIP = "skip",
+}
+
+/**
+ * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+ *
+ * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout
+ */
+export enum MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhenOnTimeout {
+  /** fail */
+  FAIL = "fail",
+  /** skip */
+  SKIP = "skip",
+}
+
+/**
+ * what happens when the check has not passed within timeout: fail stops with an error, skip leaves the service as it is, running its old definition, and reports it as pending
+ *
+ * @schema MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout
+ */
+export enum MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhenOnTimeout {
+  /** fail */
+  FAIL = "fail",
+  /** skip */
+  SKIP = "skip",
 }
