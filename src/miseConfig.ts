@@ -356,6 +356,13 @@ export interface Monorepo {
   readonly lockfile?: boolean;
 
   /**
+   * Paths, relative to the monorepo root, whose changes select no project for `mise run --affected`, such as README.md or .github/renovate.json. Uses the same glob syntax as task sources; a path that also matches task_config.global_inputs still selects every project.
+   *
+   * @schema monorepo#affected_ignore
+   */
+  readonly affectedIgnore?: string[];
+
+  /**
    * Task defaults applied by task name across inferred and explicit workspace projects
    *
    * @schema monorepo#task_defaults
@@ -381,6 +388,7 @@ export function toJson_Monorepo(obj: Monorepo | undefined): Record<string, any> 
     'config_roots': obj.configRoots?.map(y => y),
     'path_aliases': ((obj.pathAliases) === undefined) ? undefined : (Object.entries(obj.pathAliases).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'lockfile': obj.lockfile,
+    'affected_ignore': obj.affectedIgnore?.map(y => y),
     'task_defaults': ((obj.taskDefaults) === undefined) ? undefined : (Object.entries(obj.taskDefaults).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'projects': ((obj.projects) === undefined) ? undefined : (Object.entries(obj.projects).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MonorepoProjects(i[1]) }), {})),
   };
@@ -9688,6 +9696,20 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
   readonly processType?: MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType;
 
   /**
+   * write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#low_priority_io
+   */
+  readonly lowPriorityIo?: boolean;
+
+  /**
+   * write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#abandon_process_group
+   */
+  readonly abandonProcessGroup?: boolean;
+
+  /**
    * write one or more StartCalendarInterval schedules
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#start_calendar_interval
@@ -9782,6 +9804,8 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(obj: MiseTomlSc
     'throttle_interval': obj.throttleInterval,
     'nice': obj.nice,
     'process_type': obj.processType,
+    'low_priority_io': obj.lowPriorityIo,
+    'abandon_process_group': obj.abandonProcessGroup,
     'start_calendar_interval': obj.startCalendarInterval?.map(y => toJson_LaunchdCalendarInterval(y)),
     'queue_directories': obj.queueDirectories?.map(y => y),
     'launch_events': ((obj.launchEvents) === undefined) ? undefined : (Object.entries(obj.launchEvents).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})) }), {})),
@@ -9890,6 +9914,20 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
   readonly processType?: MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType;
 
   /**
+   * write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#low_priority_io
+   */
+  readonly lowPriorityIo?: boolean;
+
+  /**
+   * write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#abandon_process_group
+   */
+  readonly abandonProcessGroup?: boolean;
+
+  /**
    * write one or more StartCalendarInterval schedules
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#start_calendar_interval
@@ -9987,6 +10025,8 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(obj: MiseTomlS
     'throttle_interval': obj.throttleInterval,
     'nice': obj.nice,
     'process_type': obj.processType,
+    'low_priority_io': obj.lowPriorityIo,
+    'abandon_process_group': obj.abandonProcessGroup,
     'start_calendar_interval': obj.startCalendarInterval?.map(y => toJson_LaunchdCalendarInterval(y)),
     'queue_directories': obj.queueDirectories?.map(y => y),
     'launch_events': ((obj.launchEvents) === undefined) ? undefined : (Object.entries(obj.launchEvents).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})) }), {})),
