@@ -5028,6 +5028,7 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.program">program</a></code> | <code>string</code> | program path for ProgramArguments[0]. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.abandonProcessGroup">abandonProcessGroup</a></code> | <code>boolean</code> | write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.args">args</a></code> | <code>string[]</code> | additional ProgramArguments entries. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | environment variables for EnvironmentVariables. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.hardResourceLimits">hardResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write HardResourceLimits, the ceilings the program cannot raise its soft limits above. |
@@ -5035,6 +5036,7 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.launchEvents">launchEvents</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.lowPriorityIo">lowPriorityIo</a></code> | <code>boolean</code> | write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.nice">nice</a></code> | <code>number</code> | write Nice, the niceness of the process, from -20 to 20. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType">MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.queueDirectories">queueDirectories</a></code> | <code>string[]</code> | write QueueDirectories (absolute paths; |
@@ -5059,6 +5061,18 @@ public readonly program: string;
 - *Type:* string
 
 program path for ProgramArguments[0].
+
+---
+
+##### `abandonProcessGroup`<sup>Optional</sup> <a name="abandonProcessGroup" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.abandonProcessGroup"></a>
+
+```typescript
+public readonly abandonProcessGroup: boolean;
+```
+
+- *Type:* boolean
+
+write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group.
 
 ---
 
@@ -5145,6 +5159,18 @@ public readonly launchEvents: {[ key: string ]: {[ key: string ]: {[ key: string
 - *Type:* {[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}
 
 write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names.
+
+---
+
+##### `lowPriorityIo`<sup>Optional</sup> <a name="lowPriorityIo" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.lowPriorityIo"></a>
+
+```typescript
+public readonly lowPriorityIo: boolean;
+```
+
+- *Type:* boolean
+
+write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority.
 
 ---
 
@@ -5384,6 +5410,7 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.program">program</a></code> | <code>string</code> | program path for ProgramArguments[0]. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.abandonProcessGroup">abandonProcessGroup</a></code> | <code>boolean</code> | write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.args">args</a></code> | <code>string[]</code> | additional ProgramArguments entries. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | environment variables for EnvironmentVariables. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.group">group</a></code> | <code>string</code> | write GroupName, the group the daemon runs as; |
@@ -5392,6 +5419,7 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.launchEvents">launchEvents</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.lowPriorityIo">lowPriorityIo</a></code> | <code>boolean</code> | write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.nice">nice</a></code> | <code>number</code> | write Nice, the niceness of the process, from -20 to 20. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType">MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.queueDirectories">queueDirectories</a></code> | <code>string[]</code> | write QueueDirectories (absolute paths; |
@@ -5418,6 +5446,18 @@ public readonly program: string;
 - *Type:* string
 
 program path for ProgramArguments[0].
+
+---
+
+##### `abandonProcessGroup`<sup>Optional</sup> <a name="abandonProcessGroup" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.abandonProcessGroup"></a>
+
+```typescript
+public readonly abandonProcessGroup: boolean;
+```
+
+- *Type:* boolean
+
+write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group.
 
 ---
 
@@ -5518,6 +5558,18 @@ public readonly launchEvents: {[ key: string ]: {[ key: string ]: {[ key: string
 - *Type:* {[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}
 
 write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names.
+
+---
+
+##### `lowPriorityIo`<sup>Optional</sup> <a name="lowPriorityIo" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.lowPriorityIo"></a>
+
+```typescript
+public readonly lowPriorityIo: boolean;
+```
+
+- *Type:* boolean
+
+write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority.
 
 ---
 
@@ -9137,11 +9189,24 @@ const monorepo: Monorepo = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.Monorepo.property.affectedIgnore">affectedIgnore</a></code> | <code>string[]</code> | Paths, relative to the monorepo root, whose changes select no project for `mise run --affected`, such as README.md or .github/renovate.json. Uses the same glob syntax as task sources; a path that also matches task_config.global_inputs still selects every project. |
 | <code><a href="#mise-projen.Monorepo.property.configRoots">configRoots</a></code> | <code>string[]</code> | Explicit list of config root paths for monorepo task discovery. |
 | <code><a href="#mise-projen.Monorepo.property.lockfile">lockfile</a></code> | <code>boolean</code> | Use a single lockfile at the monorepo root for descendant config roots. |
 | <code><a href="#mise-projen.Monorepo.property.pathAliases">pathAliases</a></code> | <code>{[ key: string ]: string}</code> | Short names for configured monorepo task roots. |
 | <code><a href="#mise-projen.Monorepo.property.projects">projects</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MonorepoProjects">MonorepoProjects</a>}</code> | Explicit additions, removals, and overrides applied to provider-inferred workspace projects. |
 | <code><a href="#mise-projen.Monorepo.property.taskDefaults">taskDefaults</a></code> | <code>{[ key: string ]: any}</code> | Task defaults applied by task name across inferred and explicit workspace projects. |
+
+---
+
+##### `affectedIgnore`<sup>Optional</sup> <a name="affectedIgnore" id="mise-projen.Monorepo.property.affectedIgnore"></a>
+
+```typescript
+public readonly affectedIgnore: string[];
+```
+
+- *Type:* string[]
+
+Paths, relative to the monorepo root, whose changes select no project for `mise run --affected`, such as README.md or .github/renovate.json. Uses the same glob syntax as task sources; a path that also matches task_config.global_inputs still selects every project.
 
 ---
 
