@@ -7928,6 +7928,7 @@ const miseTomlSchemaBootstrapTools: MiseTomlSchemaBootstrapTools = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapTools.property.env">env</a></code> | <code>{[ key: string ]: string}</code> | environment variables the install runs with, such as CARGO_HOME, RUSTUP_HOME or MISE_DATA_DIR; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapTools.property.mise">mise</a></code> | <code>string</code> | absolute path of the mise executable the account runs, such as /usr/local/libexec/mise; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapTools.property.tools">tools</a></code> | <code>{[ key: string ]: any}</code> | tools to install for the account, keyed by tool name (options in brackets, as in "rust[profile=minimal]"); |
 
 ---
@@ -7943,6 +7944,20 @@ public readonly env: {[ key: string ]: string};
 environment variables the install runs with, such as CARGO_HOME, RUSTUP_HOME or MISE_DATA_DIR;
 
 HOME, USER and LOGNAME come from the account and cannot be set, and SHELL (default /bin/sh) and PATH (default: a system path) can be
+
+---
+
+##### `mise`<sup>Optional</sup> <a name="mise" id="mise-projen.MiseTomlSchemaBootstrapTools.property.mise"></a>
+
+```typescript
+public readonly mise: string;
+```
+
+- *Type:* string
+
+absolute path of the mise executable the account runs, such as /usr/local/libexec/mise;
+
+defaults to the mise that runs bootstrap, which the account cannot run when it is under your home directory
 
 ---
 
@@ -14264,6 +14279,7 @@ const settingsShims: SettingsShims = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsShims.property.exclude">exclude</a></code> | <code>string[]</code> | Command names that mise never creates shims for, so they resolve to whatever else is on `PATH`. |
 | <code><a href="#mise-projen.SettingsShims.property.fallbackToInstalled">fallbackToInstalled</a></code> | <code>boolean</code> | Let a shim run the latest installed version of a tool that no config file selects. |
+| <code><a href="#mise-projen.SettingsShims.property.untrustedConfig">untrustedConfig</a></code> | <code><a href="#mise-projen.SettingsShimsUntrustedConfig">SettingsShimsUntrustedConfig</a></code> | What a shim does when it cannot load a config because it is not trusted: `error` or `skip`. |
 
 ---
 
@@ -14288,6 +14304,18 @@ public readonly fallbackToInstalled: boolean;
 - *Type:* boolean
 
 Let a shim run the latest installed version of a tool that no config file selects.
+
+---
+
+##### `untrustedConfig`<sup>Optional</sup> <a name="untrustedConfig" id="mise-projen.SettingsShims.property.untrustedConfig"></a>
+
+```typescript
+public readonly untrustedConfig: SettingsShimsUntrustedConfig;
+```
+
+- *Type:* <a href="#mise-projen.SettingsShimsUntrustedConfig">SettingsShimsUntrustedConfig</a>
+
+What a shim does when it cannot load a config because it is not trusted: `error` or `skip`.
 
 ---
 
@@ -18230,6 +18258,33 @@ disabled.
 ##### `SUBPROCESS` <a name="SUBPROCESS" id="mise-projen.SettingsPypiKeyringProvider.SUBPROCESS"></a>
 
 subprocess.
+
+---
+
+
+### SettingsShimsUntrustedConfig <a name="SettingsShimsUntrustedConfig" id="mise-projen.SettingsShimsUntrustedConfig"></a>
+
+What a shim does when it cannot load a config because it is not trusted: `error` or `skip`.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.SettingsShimsUntrustedConfig.ERROR">ERROR</a></code> | error. |
+| <code><a href="#mise-projen.SettingsShimsUntrustedConfig.SKIP">SKIP</a></code> | skip. |
+
+---
+
+##### `ERROR` <a name="ERROR" id="mise-projen.SettingsShimsUntrustedConfig.ERROR"></a>
+
+error.
+
+---
+
+
+##### `SKIP` <a name="SKIP" id="mise-projen.SettingsShimsUntrustedConfig.SKIP"></a>
+
+skip.
 
 ---
 
