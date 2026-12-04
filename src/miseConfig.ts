@@ -4901,6 +4901,13 @@ export interface SettingsShims {
    * @schema SettingsShims#fallback_to_installed
    */
   readonly fallbackToInstalled?: boolean;
+
+  /**
+   * What a shim does when it cannot load a config because it is not trusted: `error` or `skip`.
+   *
+   * @schema SettingsShims#untrusted_config
+   */
+  readonly untrustedConfig?: SettingsShimsUntrustedConfig;
 }
 
 /**
@@ -4913,6 +4920,7 @@ export function toJson_SettingsShims(obj: SettingsShims | undefined): Record<str
   const result = {
     'exclude': obj.exclude?.map(y => y),
     'fallback_to_installed': obj.fallbackToInstalled,
+    'untrusted_config': obj.untrustedConfig,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7222,6 +7230,13 @@ export interface MiseTomlSchemaBootstrapTools {
    * @schema MiseTomlSchemaBootstrapTools#env
    */
   readonly env?: { [key: string]: string };
+
+  /**
+   * absolute path of the mise executable the account runs, such as /usr/local/libexec/mise; defaults to the mise that runs bootstrap, which the account cannot run when it is under your home directory
+   *
+   * @schema MiseTomlSchemaBootstrapTools#mise
+   */
+  readonly mise?: string;
 }
 
 /**
@@ -7234,6 +7249,7 @@ export function toJson_MiseTomlSchemaBootstrapTools(obj: MiseTomlSchemaBootstrap
   const result = {
     'tools': ((obj.tools) === undefined) ? undefined : (Object.entries(obj.tools).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'env': ((obj.env) === undefined) ? undefined : (Object.entries(obj.env).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'mise': obj.mise,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7673,6 +7689,18 @@ export class SettingsSelfUpdateAuto {
   private constructor(value: boolean | string) {
     this.value = value;
   }
+}
+
+/**
+ * What a shim does when it cannot load a config because it is not trusted: `error` or `skip`.
+ *
+ * @schema SettingsShimsUntrustedConfig
+ */
+export enum SettingsShimsUntrustedConfig {
+  /** error */
+  ERROR = "error",
+  /** skip */
+  SKIP = "skip",
 }
 
 /**
