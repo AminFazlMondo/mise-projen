@@ -195,6 +195,13 @@ export interface MiseTomlSchema {
   readonly taskTemplates?: { [key: string]: any };
 
   /**
+   * [experimental] agent skills mise fetches from a GitHub repository and links with `mise skills sync`, keyed by the name each is linked under
+   *
+   * @schema MiseTomlSchema#skills
+   */
+  readonly skills?: { [key: string]: MiseTomlSchemaSkills };
+
+  /**
    * dev tools to use
    *
    * @schema MiseTomlSchema#tools
@@ -291,6 +298,7 @@ export function toJson_MiseTomlSchema(obj: MiseTomlSchema | undefined): Record<s
     'tool_config': toJson_ToolConfig(obj.toolConfig),
     'tasks': ((obj.tasks) === undefined) ? undefined : (Object.entries(obj.tasks).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'task_templates': ((obj.taskTemplates) === undefined) ? undefined : (Object.entries(obj.taskTemplates).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'skills': ((obj.skills) === undefined) ? undefined : (Object.entries(obj.skills).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaSkills(i[1]) }), {})),
     'tools': ((obj.tools) === undefined) ? undefined : (Object.entries(obj.tools).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1]?.map(y => y) }), {})),
     'hooks': toJson_Hooks(obj.hooks),
     'vars': toJson_Vars(obj.vars),
@@ -2592,6 +2600,51 @@ export function toJson_ToolConfig(obj: ToolConfig | undefined): Record<string, a
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * A skill directory in a GitHub repository.
+ *
+ * @schema MiseTomlSchemaSkills
+ */
+export interface MiseTomlSchemaSkills {
+  /**
+   * the repository that holds the skill, as `github:owner/repo`
+   *
+   * @schema MiseTomlSchemaSkills#source
+   */
+  readonly source: string;
+
+  /**
+   * the skill's directory in the repository, the one that holds SKILL.md; `skills/<name>` when omitted
+   *
+   * @schema MiseTomlSchemaSkills#path
+   */
+  readonly path?: string;
+
+  /**
+   * a branch, tag or commit; the repository's default branch when omitted
+   *
+   * @schema MiseTomlSchemaSkills#ref
+   */
+  readonly ref?: string;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaSkills' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaSkills(obj: MiseTomlSchemaSkills | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'source': obj.source,
+    'path': obj.path,
+    'ref': obj.ref,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * hooks to run
  *
  * @schema hooks
@@ -2631,6 +2684,20 @@ export interface Hooks {
    * @schema hooks#postinstall
    */
   readonly postinstall?: any[];
+
+  /**
+   * hooks to run before mise removes installed tool versions
+   *
+   * @schema hooks#preuninstall
+   */
+  readonly preuninstall?: any[];
+
+  /**
+   * hooks to run after mise removes installed tool versions
+   *
+   * @schema hooks#postuninstall
+   */
+  readonly postuninstall?: any[];
 }
 
 /**
@@ -2646,6 +2713,8 @@ export function toJson_Hooks(obj: Hooks | undefined): Record<string, any> | unde
     'cd': obj.cd?.map(y => y),
     'preinstall': obj.preinstall?.map(y => y),
     'postinstall': obj.postinstall?.map(y => y),
+    'preuninstall': obj.preuninstall?.map(y => y),
+    'postuninstall': obj.postuninstall?.map(y => y),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -4210,6 +4279,13 @@ export interface SettingsNpm {
   readonly provenance?: boolean;
 
   /**
+   * npm registries that mirror registry.npmjs.org, attestations included, so mise verifies provenance through them.
+   *
+   * @schema SettingsNpm#provenance_mirrors
+   */
+  readonly provenanceMirrors?: string[];
+
+  /**
    * Use the npm CLI instead of mise's built-in client for `npm:` version metadata and default installs.
    *
    * @schema SettingsNpm#shell_out
@@ -4228,6 +4304,7 @@ export function toJson_SettingsNpm(obj: SettingsNpm | undefined): Record<string,
     'bun': obj.bun,
     'package_manager': obj.packageManager,
     'provenance': obj.provenance,
+    'provenance_mirrors': obj.provenanceMirrors?.map(y => y),
     'shell_out': obj.shellOut,
   };
   // filter undefined values
@@ -4946,7 +5023,7 @@ export interface SettingsSkills {
   readonly dir?: string;
 
   /**
-   * Fetch the agent skills a tool's packslip declares when installing it.
+   * Fetch the agent skills a tool's packslip or `[skills]` declares.
    *
    * @schema SettingsSkills#fetch
    */

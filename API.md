@@ -1510,7 +1510,9 @@ const hooks: Hooks = { ... }
 | <code><a href="#mise-projen.Hooks.property.enter">enter</a></code> | <code>any[]</code> | hooks to run when an activated shell moves into the project. |
 | <code><a href="#mise-projen.Hooks.property.leave">leave</a></code> | <code>any[]</code> | hooks to run when an activated shell moves out of the project. |
 | <code><a href="#mise-projen.Hooks.property.postinstall">postinstall</a></code> | <code>any[]</code> | hooks to run after mise installs tools. |
+| <code><a href="#mise-projen.Hooks.property.postuninstall">postuninstall</a></code> | <code>any[]</code> | hooks to run after mise removes installed tool versions. |
 | <code><a href="#mise-projen.Hooks.property.preinstall">preinstall</a></code> | <code>any[]</code> | hooks to run before mise installs tools. |
+| <code><a href="#mise-projen.Hooks.property.preuninstall">preuninstall</a></code> | <code>any[]</code> | hooks to run before mise removes installed tool versions. |
 
 ---
 
@@ -1562,6 +1564,18 @@ hooks to run after mise installs tools.
 
 ---
 
+##### `postuninstall`<sup>Optional</sup> <a name="postuninstall" id="mise-projen.Hooks.property.postuninstall"></a>
+
+```typescript
+public readonly postuninstall: any[];
+```
+
+- *Type:* any[]
+
+hooks to run after mise removes installed tool versions.
+
+---
+
 ##### `preinstall`<sup>Optional</sup> <a name="preinstall" id="mise-projen.Hooks.property.preinstall"></a>
 
 ```typescript
@@ -1571,6 +1585,18 @@ public readonly preinstall: any[];
 - *Type:* any[]
 
 hooks to run before mise installs tools.
+
+---
+
+##### `preuninstall`<sup>Optional</sup> <a name="preuninstall" id="mise-projen.Hooks.property.preuninstall"></a>
+
+```typescript
+public readonly preuninstall: any[];
+```
+
+- *Type:* any[]
+
+hooks to run before mise removes installed tool versions.
 
 ---
 
@@ -1961,6 +1987,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | <code><a href="#mise-projen.MiseTomlSchema.property.secrets">secrets</a></code> | <code><a href="#mise-projen.MiseTomlSchemaSecrets">MiseTomlSchemaSecrets</a></code> | [experimental] Sources for mise secrets: values resolved only when mise starts a task or `mise x` command that was granted them. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.settings">settings</a></code> | <code><a href="#mise-projen.Settings">Settings</a></code> | mise settings. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.shellAlias">shellAlias</a></code> | <code>{[ key: string ]: string}</code> | shell aliases. |
+| <code><a href="#mise-projen.MiseTomlSchema.property.skills">skills</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}</code> | [experimental] agent skills mise fetches from a GitHub repository and links with `mise skills sync`, keyed by the name each is linked under. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.taskConfig">taskConfig</a></code> | <code><a href="#mise-projen.TaskConfig">TaskConfig</a></code> | configuration for task execution and management. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.tasks">tasks</a></code> | <code>{[ key: string ]: any}</code> | task runner tasks. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.taskTemplates">taskTemplates</a></code> | <code>{[ key: string ]: any}</code> | task templates that can be extended by tasks via extends. |
@@ -2306,6 +2333,18 @@ public readonly shellAlias: {[ key: string ]: string};
 - *Type:* {[ key: string ]: string}
 
 shell aliases.
+
+---
+
+##### `skills`<sup>Optional</sup> <a name="skills" id="mise-projen.MiseTomlSchema.property.skills"></a>
+
+```typescript
+public readonly skills: {[ key: string ]: MiseTomlSchemaSkills};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}
+
+[experimental] agent skills mise fetches from a GitHub repository and links with `mise skills sync`, keyed by the name each is linked under.
 
 ---
 
@@ -9188,6 +9227,66 @@ defaults to FNOX_PROFILE, then "default"
 
 ---
 
+### MiseTomlSchemaSkills <a name="MiseTomlSchemaSkills" id="mise-projen.MiseTomlSchemaSkills"></a>
+
+A skill directory in a GitHub repository.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaSkills.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaSkills } from 'mise-projen'
+
+const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo`. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md; `skills/<name>` when omitted. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
+
+---
+
+##### `source`<sup>Required</sup> <a name="source" id="mise-projen.MiseTomlSchemaSkills.property.source"></a>
+
+```typescript
+public readonly source: string;
+```
+
+- *Type:* string
+
+the repository that holds the skill, as `github:owner/repo`.
+
+---
+
+##### `path`<sup>Optional</sup> <a name="path" id="mise-projen.MiseTomlSchemaSkills.property.path"></a>
+
+```typescript
+public readonly path: string;
+```
+
+- *Type:* string
+
+the skill's directory in the repository, the one that holds SKILL.md; `skills/<name>` when omitted.
+
+---
+
+##### `ref`<sup>Optional</sup> <a name="ref" id="mise-projen.MiseTomlSchemaSkills.property.ref"></a>
+
+```typescript
+public readonly ref: string;
+```
+
+- *Type:* string
+
+a branch, tag or commit;
+
+the repository's default branch when omitted
+
+---
+
 ### Monorepo <a name="Monorepo" id="mise-projen.Monorepo"></a>
 
 Configuration for monorepo task discovery.
@@ -13307,6 +13406,7 @@ const settingsNpm: SettingsNpm = { ... }
 | <code><a href="#mise-projen.SettingsNpm.property.bun">bun</a></code> | <code>boolean</code> | [deprecated] Install `npm:` tools with bun; |
 | <code><a href="#mise-projen.SettingsNpm.property.packageManager">packageManager</a></code> | <code><a href="#mise-projen.SettingsNpmPackageManager">SettingsNpmPackageManager</a></code> | Package manager that installs `npm:` tools. |
 | <code><a href="#mise-projen.SettingsNpm.property.provenance">provenance</a></code> | <code>boolean</code> | Verify the Sigstore provenance npm publishes for an `npm:` tool's own package. |
+| <code><a href="#mise-projen.SettingsNpm.property.provenanceMirrors">provenanceMirrors</a></code> | <code>string[]</code> | npm registries that mirror registry.npmjs.org, attestations included, so mise verifies provenance through them. |
 | <code><a href="#mise-projen.SettingsNpm.property.shellOut">shellOut</a></code> | <code>boolean</code> | Use the npm CLI instead of mise's built-in client for `npm:` version metadata and default installs. |
 
 ---
@@ -13346,6 +13446,18 @@ public readonly provenance: boolean;
 - *Type:* boolean
 
 Verify the Sigstore provenance npm publishes for an `npm:` tool's own package.
+
+---
+
+##### `provenanceMirrors`<sup>Optional</sup> <a name="provenanceMirrors" id="mise-projen.SettingsNpm.property.provenanceMirrors"></a>
+
+```typescript
+public readonly provenanceMirrors: string[];
+```
+
+- *Type:* string[]
+
+npm registries that mirror registry.npmjs.org, attestations included, so mise verifies provenance through them.
 
 ---
 
@@ -14335,7 +14447,7 @@ const settingsSkills: SettingsSkills = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsSkills.property.autoSync">autoSync</a></code> | <code>boolean</code> | Link the active tools' agent skills into the project after `mise install`, `mise use`, and `mise upgrade`. |
 | <code><a href="#mise-projen.SettingsSkills.property.dir">dir</a></code> | <code>string</code> | Where `mise skills sync` links skills: a path under the project root, or under the home directory with `--global`. |
-| <code><a href="#mise-projen.SettingsSkills.property.fetch">fetch</a></code> | <code>boolean</code> | Fetch the agent skills a tool's packslip declares when installing it. |
+| <code><a href="#mise-projen.SettingsSkills.property.fetch">fetch</a></code> | <code>boolean</code> | Fetch the agent skills a tool's packslip or `[skills]` declares. |
 | <code><a href="#mise-projen.SettingsSkills.property.prune">prune</a></code> | <code>boolean</code> | Remove links mise made for skills that are no longer active, on every `mise skills sync`. |
 
 ---
@@ -14372,7 +14484,7 @@ public readonly fetch: boolean;
 
 - *Type:* boolean
 
-Fetch the agent skills a tool's packslip declares when installing it.
+Fetch the agent skills a tool's packslip or `[skills]` declares.
 
 ---
 
