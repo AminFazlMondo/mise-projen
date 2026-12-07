@@ -195,7 +195,7 @@ export interface MiseTomlSchema {
   readonly taskTemplates?: { [key: string]: any };
 
   /**
-   * [experimental] agent skills mise fetches from a GitHub repository and links with `mise skills sync`, keyed by the name each is linked under
+   * [experimental] agent skills from a GitHub repository or a local directory, linked with `mise skills sync` and keyed by the name each is linked under
    *
    * @schema MiseTomlSchema#skills
    */
@@ -2600,13 +2600,13 @@ export function toJson_ToolConfig(obj: ToolConfig | undefined): Record<string, a
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * A skill directory in a GitHub repository.
+ * A skill directory, in a GitHub repository or on this machine.
  *
  * @schema MiseTomlSchemaSkills
  */
 export interface MiseTomlSchemaSkills {
   /**
-   * the repository that holds the skill, as `github:owner/repo`
+   * the repository that holds the skill, as `github:owner/repo`, or the skill's directory as `path:dir`, relative to the config root
    *
    * @schema MiseTomlSchemaSkills#source
    */
@@ -2625,6 +2625,13 @@ export interface MiseTomlSchemaSkills {
    * @schema MiseTomlSchemaSkills#ref
    */
   readonly ref?: string;
+
+  /**
+   * a release to follow instead of a `ref`: `latest`, or a version or version prefix such as `2`, matched against the repository's GitHub releases as for a `github:` tool
+   *
+   * @schema MiseTomlSchemaSkills#version
+   */
+  readonly version?: string;
 }
 
 /**
@@ -2638,6 +2645,7 @@ export function toJson_MiseTomlSchemaSkills(obj: MiseTomlSchemaSkills | undefine
     'source': obj.source,
     'path': obj.path,
     'ref': obj.ref,
+    'version': obj.version,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -2825,6 +2833,14 @@ export interface MiseTomlSchemaDaemonProviders {
    * @schema MiseTomlSchemaDaemonProviders#tool
    */
   readonly tool?: string;
+
+  /**
+   * How long to wait for the server's readiness check before stopping it and failing the start, for example "15m". The wait includes first-start initialization. Defaults to "5m".
+   *
+   * @default 5m".
+   * @schema MiseTomlSchemaDaemonProviders#ready_timeout
+   */
+  readonly readyTimeout?: string;
 }
 
 /**
@@ -2842,6 +2858,7 @@ export function toJson_MiseTomlSchemaDaemonProviders(obj: MiseTomlSchemaDaemonPr
     'options': obj.options,
     'data_dir': obj.dataDir,
     'tool': obj.tool,
+    'ready_timeout': obj.readyTimeout,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -4985,6 +5002,13 @@ export interface SettingsShims {
    * @schema SettingsShims#untrusted_config
    */
   readonly untrustedConfig?: SettingsShimsUntrustedConfig;
+
+  /**
+   * Let a command wrapper in an activated shell run again without loading the config.
+   *
+   * @schema SettingsShims#wrapper_cache
+   */
+  readonly wrapperCache?: boolean;
 }
 
 /**
@@ -4998,6 +5022,7 @@ export function toJson_SettingsShims(obj: SettingsShims | undefined): Record<str
     'exclude': obj.exclude?.map(y => y),
     'fallback_to_installed': obj.fallbackToInstalled,
     'untrusted_config': obj.untrustedConfig,
+    'wrapper_cache': obj.wrapperCache,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -5023,11 +5048,25 @@ export interface SettingsSkills {
   readonly dir?: string;
 
   /**
+   * Several directories for `mise skills sync` to link skills into, in place of `skills.dir`.
+   *
+   * @schema SettingsSkills#dirs
+   */
+  readonly dirs?: string[];
+
+  /**
    * Fetch the agent skills a tool's packslip or `[skills]` declares.
    *
    * @schema SettingsSkills#fetch
    */
   readonly fetch?: boolean;
+
+  /**
+   * The directories under your home directory for global skills, where they differ from a project's.
+   *
+   * @schema SettingsSkills#global_dirs
+   */
+  readonly globalDirs?: string[];
 
   /**
    * Remove links mise made for skills that are no longer active, on every `mise skills sync`.
@@ -5047,7 +5086,9 @@ export function toJson_SettingsSkills(obj: SettingsSkills | undefined): Record<s
   const result = {
     'auto_sync': obj.autoSync,
     'dir': obj.dir,
+    'dirs': obj.dirs?.map(y => y),
     'fetch': obj.fetch,
+    'global_dirs': obj.globalDirs?.map(y => y),
     'prune': obj.prune,
   };
   // filter undefined values
@@ -6608,6 +6649,13 @@ export interface MiseTomlSchemaBootstrapRepos {
    * @schema MiseTomlSchemaBootstrapRepos#submodules
    */
   readonly submodules?: boolean;
+
+  /**
+   * when git cannot clone or update this repository, warn and go on with the run instead of stopping it
+   *
+   * @schema MiseTomlSchemaBootstrapRepos#optional
+   */
+  readonly optional?: boolean;
 }
 
 /**
@@ -6623,6 +6671,7 @@ export function toJson_MiseTomlSchemaBootstrapRepos(obj: MiseTomlSchemaBootstrap
     'filter': obj.filter,
     'depth': obj.depth,
     'submodules': obj.submodules,
+    'optional': obj.optional,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
