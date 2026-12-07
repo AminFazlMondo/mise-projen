@@ -1987,7 +1987,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | <code><a href="#mise-projen.MiseTomlSchema.property.secrets">secrets</a></code> | <code><a href="#mise-projen.MiseTomlSchemaSecrets">MiseTomlSchemaSecrets</a></code> | [experimental] Sources for mise secrets: values resolved only when mise starts a task or `mise x` command that was granted them. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.settings">settings</a></code> | <code><a href="#mise-projen.Settings">Settings</a></code> | mise settings. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.shellAlias">shellAlias</a></code> | <code>{[ key: string ]: string}</code> | shell aliases. |
-| <code><a href="#mise-projen.MiseTomlSchema.property.skills">skills</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}</code> | [experimental] agent skills mise fetches from a GitHub repository and links with `mise skills sync`, keyed by the name each is linked under. |
+| <code><a href="#mise-projen.MiseTomlSchema.property.skills">skills</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}</code> | [experimental] agent skills from a GitHub repository or a local directory, linked with `mise skills sync` and keyed by the name each is linked under. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.taskConfig">taskConfig</a></code> | <code><a href="#mise-projen.TaskConfig">TaskConfig</a></code> | configuration for task execution and management. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.tasks">tasks</a></code> | <code>{[ key: string ]: any}</code> | task runner tasks. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.taskTemplates">taskTemplates</a></code> | <code>{[ key: string ]: any}</code> | task templates that can be extended by tasks via extends. |
@@ -2344,7 +2344,7 @@ public readonly skills: {[ key: string ]: MiseTomlSchemaSkills};
 
 - *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}
 
-[experimental] agent skills mise fetches from a GitHub repository and links with `mise skills sync`, keyed by the name each is linked under.
+[experimental] agent skills from a GitHub repository or a local directory, linked with `mise skills sync` and keyed by the name each is linked under.
 
 ---
 
@@ -6911,6 +6911,7 @@ const miseTomlSchemaBootstrapRepos: MiseTomlSchemaBootstrapRepos = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.url">url</a></code> | <code>string</code> | git repository URL. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.depth">depth</a></code> | <code>number</code> | shallow clone depth passed to `git clone --depth`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.filter">filter</a></code> | <code>string</code> | partial clone filter passed to `git clone --filter`, such as `blob:none`; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.optional">optional</a></code> | <code>boolean</code> | when git cannot clone or update this repository, warn and go on with the run instead of stopping it. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.ref">ref</a></code> | <code>string</code> | optional branch, tag, or full commit SHA to check out. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.submodules">submodules</a></code> | <code>boolean</code> | clone with `--recurse-submodules`; |
 
@@ -6953,6 +6954,18 @@ public readonly filter: string;
 partial clone filter passed to `git clone --filter`, such as `blob:none`;
 
 applies to the first clone only
+
+---
+
+##### `optional`<sup>Optional</sup> <a name="optional" id="mise-projen.MiseTomlSchemaBootstrapRepos.property.optional"></a>
+
+```typescript
+public readonly optional: boolean;
+```
+
+- *Type:* boolean
+
+when git cannot clone or update this repository, warn and go on with the run instead of stopping it.
 
 ---
 
@@ -8268,6 +8281,7 @@ const miseTomlSchemaDaemonProviders: MiseTomlSchemaDaemonProviders = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.options">options</a></code> | <code>any</code> | Preset options, such as `database`. |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.port">port</a></code> | <code>any</code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.ports">ports</a></code> | <code>{[ key: string ]: any}</code> | Overrides for the preset's additional named ports. |
+| <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.readyTimeout">readyTimeout</a></code> | <code>string</code> | How long to wait for the server's readiness check before stopping it and failing the start, for example "15m". |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.tool">tool</a></code> | <code>string</code> | Tool to install the server from, in place of the preset's default. |
 
 ---
@@ -8342,6 +8356,21 @@ public readonly ports: {[ key: string ]: any};
 - *Type:* {[ key: string ]: any}
 
 Overrides for the preset's additional named ports.
+
+---
+
+##### `readyTimeout`<sup>Optional</sup> <a name="readyTimeout" id="mise-projen.MiseTomlSchemaDaemonProviders.property.readyTimeout"></a>
+
+```typescript
+public readonly readyTimeout: string;
+```
+
+- *Type:* string
+- *Default:* 5m".
+
+How long to wait for the server's readiness check before stopping it and failing the start, for example "15m".
+
+The wait includes first-start initialization. Defaults to "5m".
 
 ---
 
@@ -9229,7 +9258,7 @@ defaults to FNOX_PROFILE, then "default"
 
 ### MiseTomlSchemaSkills <a name="MiseTomlSchemaSkills" id="mise-projen.MiseTomlSchemaSkills"></a>
 
-A skill directory in a GitHub repository.
+A skill directory, in a GitHub repository or on this machine.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaSkills.Initializer"></a>
 
@@ -9243,9 +9272,10 @@ const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo`. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo`, or the skill's directory as `path:dir`, relative to the config root. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md; `skills/<name>` when omitted. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.version">version</a></code> | <code>string</code> | a release to follow instead of a `ref`: `latest`, or a version or version prefix such as `2`, matched against the repository's GitHub releases as for a `github:` tool. |
 
 ---
 
@@ -9257,7 +9287,7 @@ public readonly source: string;
 
 - *Type:* string
 
-the repository that holds the skill, as `github:owner/repo`.
+the repository that holds the skill, as `github:owner/repo`, or the skill's directory as `path:dir`, relative to the config root.
 
 ---
 
@@ -9284,6 +9314,18 @@ public readonly ref: string;
 a branch, tag or commit;
 
 the repository's default branch when omitted
+
+---
+
+##### `version`<sup>Optional</sup> <a name="version" id="mise-projen.MiseTomlSchemaSkills.property.version"></a>
+
+```typescript
+public readonly version: string;
+```
+
+- *Type:* string
+
+a release to follow instead of a `ref`: `latest`, or a version or version prefix such as `2`, matched against the repository's GitHub releases as for a `github:` tool.
 
 ---
 
@@ -14392,6 +14434,7 @@ const settingsShims: SettingsShims = { ... }
 | <code><a href="#mise-projen.SettingsShims.property.exclude">exclude</a></code> | <code>string[]</code> | Command names that mise never creates shims for, so they resolve to whatever else is on `PATH`. |
 | <code><a href="#mise-projen.SettingsShims.property.fallbackToInstalled">fallbackToInstalled</a></code> | <code>boolean</code> | Let a shim run the latest installed version of a tool that no config file selects. |
 | <code><a href="#mise-projen.SettingsShims.property.untrustedConfig">untrustedConfig</a></code> | <code><a href="#mise-projen.SettingsShimsUntrustedConfig">SettingsShimsUntrustedConfig</a></code> | What a shim does when it cannot load a config because it is not trusted: `error` or `skip`. |
+| <code><a href="#mise-projen.SettingsShims.property.wrapperCache">wrapperCache</a></code> | <code>boolean</code> | Let a command wrapper in an activated shell run again without loading the config. |
 
 ---
 
@@ -14431,6 +14474,18 @@ What a shim does when it cannot load a config because it is not trusted: `error`
 
 ---
 
+##### `wrapperCache`<sup>Optional</sup> <a name="wrapperCache" id="mise-projen.SettingsShims.property.wrapperCache"></a>
+
+```typescript
+public readonly wrapperCache: boolean;
+```
+
+- *Type:* boolean
+
+Let a command wrapper in an activated shell run again without loading the config.
+
+---
+
 ### SettingsSkills <a name="SettingsSkills" id="mise-projen.SettingsSkills"></a>
 
 #### Initializer <a name="Initializer" id="mise-projen.SettingsSkills.Initializer"></a>
@@ -14447,7 +14502,9 @@ const settingsSkills: SettingsSkills = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsSkills.property.autoSync">autoSync</a></code> | <code>boolean</code> | Link the active tools' agent skills into the project after `mise install`, `mise use`, and `mise upgrade`. |
 | <code><a href="#mise-projen.SettingsSkills.property.dir">dir</a></code> | <code>string</code> | Where `mise skills sync` links skills: a path under the project root, or under the home directory with `--global`. |
+| <code><a href="#mise-projen.SettingsSkills.property.dirs">dirs</a></code> | <code>string[]</code> | Several directories for `mise skills sync` to link skills into, in place of `skills.dir`. |
 | <code><a href="#mise-projen.SettingsSkills.property.fetch">fetch</a></code> | <code>boolean</code> | Fetch the agent skills a tool's packslip or `[skills]` declares. |
+| <code><a href="#mise-projen.SettingsSkills.property.globalDirs">globalDirs</a></code> | <code>string[]</code> | The directories under your home directory for global skills, where they differ from a project's. |
 | <code><a href="#mise-projen.SettingsSkills.property.prune">prune</a></code> | <code>boolean</code> | Remove links mise made for skills that are no longer active, on every `mise skills sync`. |
 
 ---
@@ -14476,6 +14533,18 @@ Where `mise skills sync` links skills: a path under the project root, or under t
 
 ---
 
+##### `dirs`<sup>Optional</sup> <a name="dirs" id="mise-projen.SettingsSkills.property.dirs"></a>
+
+```typescript
+public readonly dirs: string[];
+```
+
+- *Type:* string[]
+
+Several directories for `mise skills sync` to link skills into, in place of `skills.dir`.
+
+---
+
 ##### `fetch`<sup>Optional</sup> <a name="fetch" id="mise-projen.SettingsSkills.property.fetch"></a>
 
 ```typescript
@@ -14485,6 +14554,18 @@ public readonly fetch: boolean;
 - *Type:* boolean
 
 Fetch the agent skills a tool's packslip or `[skills]` declares.
+
+---
+
+##### `globalDirs`<sup>Optional</sup> <a name="globalDirs" id="mise-projen.SettingsSkills.property.globalDirs"></a>
+
+```typescript
+public readonly globalDirs: string[];
+```
+
+- *Type:* string[]
+
+The directories under your home directory for global skills, where they differ from a project's.
 
 ---
 
@@ -15929,17 +16010,17 @@ BootstrapRemoteInstallMise.fromString(value: string)
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.BootstrapRemoteInstallMise.property.value">value</a></code> | <code>string \| boolean</code> | *No description.* |
+| <code><a href="#mise-projen.BootstrapRemoteInstallMise.property.value">value</a></code> | <code>boolean \| string</code> | *No description.* |
 
 ---
 
 ##### `value`<sup>Required</sup> <a name="value" id="mise-projen.BootstrapRemoteInstallMise.property.value"></a>
 
 ```typescript
-public readonly value: string | boolean;
+public readonly value: boolean | string;
 ```
 
-- *Type:* string | boolean
+- *Type:* boolean | string
 
 ---
 
@@ -16126,17 +16207,17 @@ MiseTomlSchemaBootstrapLinuxFirewallRulesPort.fromString(value: string)
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxFirewallRulesPort.property.value">value</a></code> | <code>string \| number</code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxFirewallRulesPort.property.value">value</a></code> | <code>number \| string</code> | *No description.* |
 
 ---
 
 ##### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapLinuxFirewallRulesPort.property.value"></a>
 
 ```typescript
-public readonly value: string | number;
+public readonly value: number | string;
 ```
 
-- *Type:* string | number
+- *Type:* number | string
 
 ---
 
@@ -16189,17 +16270,17 @@ MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.fromString(value: string)
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.property.value">value</a></code> | <code>string \| boolean</code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.property.value">value</a></code> | <code>boolean \| string</code> | *No description.* |
 
 ---
 
 ##### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosExpectAutoLogin.property.value"></a>
 
 ```typescript
-public readonly value: string | boolean;
+public readonly value: boolean | string;
 ```
 
-- *Type:* string | boolean
+- *Type:* boolean | string
 
 ---
 
@@ -16250,17 +16331,17 @@ MiseTomlSchemaBootstrapSettingsMacosPower.fromNumber(value: number)
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.property.value">value</a></code> | <code>number \| boolean</code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.property.value">value</a></code> | <code>boolean \| number</code> | *No description.* |
 
 ---
 
 ##### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapSettingsMacosPower.property.value"></a>
 
 ```typescript
-public readonly value: number | boolean;
+public readonly value: boolean | number;
 ```
 
-- *Type:* number | boolean
+- *Type:* boolean | number
 
 ---
 
@@ -16311,17 +16392,17 @@ SettingsPythonUvVenvAuto.fromString(value: string)
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.SettingsPythonUvVenvAuto.property.value">value</a></code> | <code>string \| boolean</code> | *No description.* |
+| <code><a href="#mise-projen.SettingsPythonUvVenvAuto.property.value">value</a></code> | <code>boolean \| string</code> | *No description.* |
 
 ---
 
 ##### `value`<sup>Required</sup> <a name="value" id="mise-projen.SettingsPythonUvVenvAuto.property.value"></a>
 
 ```typescript
-public readonly value: string | boolean;
+public readonly value: boolean | string;
 ```
 
-- *Type:* string | boolean
+- *Type:* boolean | string
 
 ---
 
@@ -16372,17 +16453,17 @@ SettingsSelfUpdateAuto.fromString(value: string)
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.SettingsSelfUpdateAuto.property.value">value</a></code> | <code>string \| boolean</code> | *No description.* |
+| <code><a href="#mise-projen.SettingsSelfUpdateAuto.property.value">value</a></code> | <code>boolean \| string</code> | *No description.* |
 
 ---
 
 ##### `value`<sup>Required</sup> <a name="value" id="mise-projen.SettingsSelfUpdateAuto.property.value"></a>
 
 ```typescript
-public readonly value: string | boolean;
+public readonly value: boolean | string;
 ```
 
-- *Type:* string | boolean
+- *Type:* boolean | string
 
 ---
 
@@ -16433,17 +16514,17 @@ SettingsToolUpdateGlobalAuto.fromString(value: string)
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.SettingsToolUpdateGlobalAuto.property.value">value</a></code> | <code>string \| boolean</code> | *No description.* |
+| <code><a href="#mise-projen.SettingsToolUpdateGlobalAuto.property.value">value</a></code> | <code>boolean \| string</code> | *No description.* |
 
 ---
 
 ##### `value`<sup>Required</sup> <a name="value" id="mise-projen.SettingsToolUpdateGlobalAuto.property.value"></a>
 
 ```typescript
-public readonly value: string | boolean;
+public readonly value: boolean | string;
 ```
 
-- *Type:* string | boolean
+- *Type:* boolean | string
 
 ---
 
