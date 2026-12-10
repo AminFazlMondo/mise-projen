@@ -8652,7 +8652,7 @@ const miseTomlSchemaDotfileGroups: MiseTomlSchemaDotfileGroups = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.mode">mode</a></code> | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroupsMode">MiseTomlSchemaDotfileGroupsMode</a></code> | how the tree is deployed. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.relative">relative</a></code> | <code>boolean</code> | link by a path relative to the link's directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.root">root</a></code> | <code>string</code> | the directory tree the group deploys, by default the directory named after the group; |
-| <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.target">target</a></code> | <code>string</code> | target directory, absolute or starting with ~/. |
+| <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.target">target</a></code> | <code>string</code> | target directory, absolute or starting with ~/; |
 
 ---
 
@@ -8766,7 +8766,9 @@ public readonly target: string;
 
 - *Type:* string
 
-target directory, absolute or starting with ~/.
+target directory, absolute or starting with ~/;
+
+a Tera template with the context variant targets get, such as "{{ env.HOME }}"
 
 ---
 
@@ -9273,7 +9275,8 @@ const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo`, or the skill's directory as `path:dir`, relative to the config root. |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md; `skills/<name>` when omitted. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.patches">patches</a></code> | <code>string[]</code> | patch files to apply, in order, to the skill mise fetched, relative to the config root; |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.version">version</a></code> | <code>string</code> | a release to follow instead of a `ref`: `latest`, or a version or version prefix such as `2`, matched against the repository's GitHub releases as for a `github:` tool. |
 
@@ -9291,6 +9294,20 @@ the repository that holds the skill, as `github:owner/repo`, or the skill's dire
 
 ---
 
+##### `patches`<sup>Optional</sup> <a name="patches" id="mise-projen.MiseTomlSchemaSkills.property.patches"></a>
+
+```typescript
+public readonly patches: string[];
+```
+
+- *Type:* string[]
+
+patch files to apply, in order, to the skill mise fetched, relative to the config root;
+
+each is a unified diff such as `git diff` writes, with its paths relative to the skill's directory
+
+---
+
 ##### `path`<sup>Optional</sup> <a name="path" id="mise-projen.MiseTomlSchemaSkills.property.path"></a>
 
 ```typescript
@@ -9299,7 +9316,7 @@ public readonly path: string;
 
 - *Type:* string
 
-the skill's directory in the repository, the one that holds SKILL.md; `skills/<name>` when omitted.
+the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted.
 
 ---
 
