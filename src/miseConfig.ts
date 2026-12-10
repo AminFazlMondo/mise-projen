@@ -2088,7 +2088,7 @@ export interface MiseTomlSchemaDotfileGroups {
   readonly root?: string;
 
   /**
-   * target directory, absolute or starting with ~/
+   * target directory, absolute or starting with ~/; a Tera template with the context variant targets get, such as "{{ env.HOME }}"
    *
    * @schema MiseTomlSchemaDotfileGroups#target
    */
@@ -2613,7 +2613,7 @@ export interface MiseTomlSchemaSkills {
   readonly source: string;
 
   /**
-   * the skill's directory in the repository, the one that holds SKILL.md; `skills/<name>` when omitted
+   * the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted
    *
    * @schema MiseTomlSchemaSkills#path
    */
@@ -2632,6 +2632,13 @@ export interface MiseTomlSchemaSkills {
    * @schema MiseTomlSchemaSkills#version
    */
   readonly version?: string;
+
+  /**
+   * patch files to apply, in order, to the skill mise fetched, relative to the config root; each is a unified diff such as `git diff` writes, with its paths relative to the skill's directory
+   *
+   * @schema MiseTomlSchemaSkills#patches
+   */
+  readonly patches?: string[];
 }
 
 /**
@@ -2646,6 +2653,7 @@ export function toJson_MiseTomlSchemaSkills(obj: MiseTomlSchemaSkills | undefine
     'path': obj.path,
     'ref': obj.ref,
     'version': obj.version,
+    'patches': obj.patches?.map(y => y),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
