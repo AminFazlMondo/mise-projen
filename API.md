@@ -9260,7 +9260,7 @@ defaults to FNOX_PROFILE, then "default"
 
 ### MiseTomlSchemaSkills <a name="MiseTomlSchemaSkills" id="mise-projen.MiseTomlSchemaSkills"></a>
 
-A skill directory, in a GitHub repository or on this machine.
+A skill directory, in a GitHub or GitHub Enterprise repository or on this machine.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaSkills.Initializer"></a>
 
@@ -9274,7 +9274,7 @@ const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo`, or the skill's directory as `path:dir`, relative to the config root. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or the skill's directory as `path:dir`, relative to the config root. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.patches">patches</a></code> | <code>string[]</code> | patch files to apply, in order, to the skill mise fetched, relative to the config root; |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
@@ -9290,7 +9290,7 @@ public readonly source: string;
 
 - *Type:* string
 
-the repository that holds the skill, as `github:owner/repo`, or the skill's directory as `path:dir`, relative to the config root.
+the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or the skill's directory as `path:dir`, relative to the config root.
 
 ---
 
