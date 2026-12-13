@@ -2600,13 +2600,13 @@ export function toJson_ToolConfig(obj: ToolConfig | undefined): Record<string, a
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * A skill directory, in a GitHub repository or on this machine.
+ * A skill directory, in a GitHub or GitHub Enterprise repository or on this machine.
  *
  * @schema MiseTomlSchemaSkills
  */
 export interface MiseTomlSchemaSkills {
   /**
-   * the repository that holds the skill, as `github:owner/repo`, or the skill's directory as `path:dir`, relative to the config root
+   * the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or the skill's directory as `path:dir`, relative to the config root
    *
    * @schema MiseTomlSchemaSkills#source
    */
