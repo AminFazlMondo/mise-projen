@@ -5084,6 +5084,7 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.softResourceLimits">softResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.startCalendarInterval">startCalendarInterval</a></code> | <code><a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]</code> | write one or more StartCalendarInterval schedules. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.startInterval">startInterval</a></code> | <code>number</code> | write StartInterval in seconds. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.startOnMount">startOnMount</a></code> | <code>boolean</code> | write StartOnMount, so launchd starts the job every time a filesystem is mounted. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.stderrPath">stderrPath</a></code> | <code>string</code> | write StandardErrorPath. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.stdoutPath">stdoutPath</a></code> | <code>string</code> | write StandardOutPath. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.throttleInterval">throttleInterval</a></code> | <code>number</code> | write ThrottleInterval in seconds. |
@@ -5311,6 +5312,18 @@ write StartInterval in seconds.
 
 ---
 
+##### `startOnMount`<sup>Optional</sup> <a name="startOnMount" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.startOnMount"></a>
+
+```typescript
+public readonly startOnMount: boolean;
+```
+
+- *Type:* boolean
+
+write StartOnMount, so launchd starts the job every time a filesystem is mounted.
+
+---
+
 ##### `stderrPath`<sup>Optional</sup> <a name="stderrPath" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.stderrPath"></a>
 
 ```typescript
@@ -5468,6 +5481,7 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.softResourceLimits">softResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startCalendarInterval">startCalendarInterval</a></code> | <code><a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]</code> | write one or more StartCalendarInterval schedules. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startInterval">startInterval</a></code> | <code>number</code> | write StartInterval in seconds. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startOnMount">startOnMount</a></code> | <code>boolean</code> | write StartOnMount, so launchd starts the job every time a filesystem is mounted. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.stderrPath">stderrPath</a></code> | <code>string</code> | write StandardErrorPath. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.stdoutPath">stdoutPath</a></code> | <code>string</code> | write StandardOutPath. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.throttleInterval">throttleInterval</a></code> | <code>number</code> | write ThrottleInterval in seconds. |
@@ -5721,6 +5735,18 @@ public readonly startInterval: number;
 - *Type:* number
 
 write StartInterval in seconds.
+
+---
+
+##### `startOnMount`<sup>Optional</sup> <a name="startOnMount" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startOnMount"></a>
+
+```typescript
+public readonly startOnMount: boolean;
+```
+
+- *Type:* boolean
+
+write StartOnMount, so launchd starts the job every time a filesystem is mounted.
 
 ---
 
@@ -9260,7 +9286,7 @@ defaults to FNOX_PROFILE, then "default"
 
 ### MiseTomlSchemaSkills <a name="MiseTomlSchemaSkills" id="mise-projen.MiseTomlSchemaSkills"></a>
 
-A skill directory, in a GitHub or GitHub Enterprise repository or on this machine.
+A skill directory, in a GitHub, GitHub Enterprise or other git repository, or on this machine.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaSkills.Initializer"></a>
 
@@ -9274,9 +9300,10 @@ const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or the skill's directory as `path:dir`, relative to the config root. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; or the skill's directory as `path:dir`, relative to the config root. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.dirs">dirs</a></code> | <code>string[]</code> | the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.patches">patches</a></code> | <code>string[]</code> | patch files to apply, in order, to the skill mise fetched, relative to the config root; |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.version">version</a></code> | <code>string</code> | a release to follow instead of a `ref`: `latest`, or a version or version prefix such as `2`, matched against the repository's GitHub releases as for a `github:` tool. |
 
@@ -9290,7 +9317,19 @@ public readonly source: string;
 
 - *Type:* string
 
-the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or the skill's directory as `path:dir`, relative to the config root.
+the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; or the skill's directory as `path:dir`, relative to the config root.
+
+---
+
+##### `dirs`<sup>Optional</sup> <a name="dirs" id="mise-projen.MiseTomlSchemaSkills.property.dirs"></a>
+
+```typescript
+public readonly dirs: string[];
+```
+
+- *Type:* string[]
+
+the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted.
 
 ---
 
@@ -9316,7 +9355,7 @@ public readonly path: string;
 
 - *Type:* string
 
-the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted.
+the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name.
 
 ---
 
@@ -9653,6 +9692,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.lockedVerifyProvenance">lockedVerifyProvenance</a></code> | <code>boolean</code> | Re-verify provenance at install time even when the lockfile already records it. |
 | <code><a href="#mise-projen.Settings.property.lockfile">lockfile</a></code> | <code>boolean</code> | Create, read and update `mise.lock` lockfiles for tool versions. |
 | <code><a href="#mise-projen.Settings.property.lockfileAutoPrune">lockfileAutoPrune</a></code> | <code>boolean</code> | Remove lockfile tools that are absent from the active configuration. |
+| <code><a href="#mise-projen.Settings.property.lockfileIdiomaticVersionFiles">lockfileIdiomaticVersionFiles</a></code> | <code>boolean</code> | Lock tools whose version comes from an idiomatic version file. |
 | <code><a href="#mise-projen.Settings.property.lockfileMode">lockfileMode</a></code> | <code><a href="#mise-projen.SettingsLockfileMode">SettingsLockfileMode</a></code> | How lockfiles are written: rebuilt from the current requests, or entry by entry. |
 | <code><a href="#mise-projen.Settings.property.lockfilePlatforms">lockfilePlatforms</a></code> | <code>string[]</code> | Platforms to resolve lockfile URLs and checksums for. |
 | <code><a href="#mise-projen.Settings.property.logLevel">logLevel</a></code> | <code><a href="#mise-projen.SettingsLogLevel">SettingsLogLevel</a></code> | Log level for mise's own output. |
@@ -10849,6 +10889,18 @@ public readonly lockfileAutoPrune: boolean;
 - *Type:* boolean
 
 Remove lockfile tools that are absent from the active configuration.
+
+---
+
+##### `lockfileIdiomaticVersionFiles`<sup>Optional</sup> <a name="lockfileIdiomaticVersionFiles" id="mise-projen.Settings.property.lockfileIdiomaticVersionFiles"></a>
+
+```typescript
+public readonly lockfileIdiomaticVersionFiles: boolean;
+```
+
+- *Type:* boolean
+
+Lock tools whose version comes from an idiomatic version file.
 
 ---
 
@@ -14726,12 +14778,25 @@ const settingsStatus: SettingsStatus = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.SettingsStatus.property.depsStaleReminder">depsStaleReminder</a></code> | <code>string</code> | How often an activated shell repeats the stale `[deps]` warning until the provider is up to date. |
 | <code><a href="#mise-projen.SettingsStatus.property.missingTools">missingTools</a></code> | <code><a href="#mise-projen.SettingsStatusMissingTools">SettingsStatusMissingTools</a></code> | When to warn that tools requested by config are not installed. |
 | <code><a href="#mise-projen.SettingsStatus.property.showDepsStale">showDepsStale</a></code> | <code>boolean</code> | Warn in an activated shell when a `[deps]` provider with `auto = true` is out of date. |
 | <code><a href="#mise-projen.SettingsStatus.property.showEnv">showEnv</a></code> | <code>boolean</code> | When you change directories in an activated shell, list the environment variables that mise adds, changes or removes. |
 | <code><a href="#mise-projen.SettingsStatus.property.showEnvIgnore">showEnvIgnore</a></code> | <code>string[]</code> | Environment variable names (or glob patterns) that `status.show_env` leaves out. |
 | <code><a href="#mise-projen.SettingsStatus.property.showTools">showTools</a></code> | <code>boolean</code> | When you change directories in an activated shell, list the tool versions that become active or inactive. |
 | <code><a href="#mise-projen.SettingsStatus.property.truncate">truncate</a></code> | <code>boolean</code> | Cut the lines from `status.show_env` and `status.show_tools` to the terminal width. |
+
+---
+
+##### `depsStaleReminder`<sup>Optional</sup> <a name="depsStaleReminder" id="mise-projen.SettingsStatus.property.depsStaleReminder"></a>
+
+```typescript
+public readonly depsStaleReminder: string;
+```
+
+- *Type:* string
+
+How often an activated shell repeats the stale `[deps]` warning until the provider is up to date.
 
 ---
 
@@ -14867,6 +14932,7 @@ const settingsSystemPackages: SettingsSystemPackages = { ... }
 | <code><a href="#mise-projen.SettingsSystemPackages.property.elevateWith">elevateWith</a></code> | <code>string</code> | Command mise uses to get root instead of `sudo`, such as `run0` or `doas`. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.managers">managers</a></code> | <code>string[]</code> | Package managers that mise may use for `[bootstrap.packages]` and missing plugin dependencies. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.ostree">ostree</a></code> | <code><a href="#mise-projen.SettingsSystemPackagesOstree">SettingsSystemPackagesOstree</a></code> | What mise does with `dnf:` packages on an image-based Fedora host such as Silverblue or Bazzite. |
+| <code><a href="#mise-projen.SettingsSystemPackages.property.pacmanKeepFiles">pacmanKeepFiles</a></code> | <code>string[]</code> | Files of package names that `bootstrap packages prune` keeps for `pacman` and `aur`. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.prefer">prefer</a></code> | <code>string[]</code> | Package managers, in order, that an unprefixed `[bootstrap.packages]` key may use. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.sudo">sudo</a></code> | <code>boolean</code> | Let mise run `sudo` for steps that need root, such as system packages and `mise install --system`. |
 
@@ -14905,6 +14971,18 @@ public readonly ostree: SettingsSystemPackagesOstree;
 - *Type:* <a href="#mise-projen.SettingsSystemPackagesOstree">SettingsSystemPackagesOstree</a>
 
 What mise does with `dnf:` packages on an image-based Fedora host such as Silverblue or Bazzite.
+
+---
+
+##### `pacmanKeepFiles`<sup>Optional</sup> <a name="pacmanKeepFiles" id="mise-projen.SettingsSystemPackages.property.pacmanKeepFiles"></a>
+
+```typescript
+public readonly pacmanKeepFiles: string[];
+```
+
+- *Type:* string[]
+
+Files of package names that `bootstrap packages prune` keeps for `pacman` and `aur`.
 
 ---
 

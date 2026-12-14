@@ -1297,6 +1297,13 @@ export interface Settings {
   readonly lockfileAutoPrune?: boolean;
 
   /**
+   * Lock tools whose version comes from an idiomatic version file.
+   *
+   * @schema settings#lockfile_idiomatic_version_files
+   */
+  readonly lockfileIdiomaticVersionFiles?: boolean;
+
+  /**
    * How lockfiles are written: rebuilt from the current requests, or entry by entry.
    *
    * @schema settings#lockfile_mode
@@ -1978,6 +1985,7 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'locked_verify_provenance': obj.lockedVerifyProvenance,
     'lockfile': obj.lockfile,
     'lockfile_auto_prune': obj.lockfileAutoPrune,
+    'lockfile_idiomatic_version_files': obj.lockfileIdiomaticVersionFiles,
     'lockfile_mode': obj.lockfileMode,
     'lockfile_platforms': obj.lockfilePlatforms?.map(y => y),
     'log_level': obj.logLevel,
@@ -2600,20 +2608,20 @@ export function toJson_ToolConfig(obj: ToolConfig | undefined): Record<string, a
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * A skill directory, in a GitHub or GitHub Enterprise repository or on this machine.
+ * A skill directory, in a GitHub, GitHub Enterprise or other git repository, or on this machine.
  *
  * @schema MiseTomlSchemaSkills
  */
 export interface MiseTomlSchemaSkills {
   /**
-   * the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or the skill's directory as `path:dir`, relative to the config root
+   * the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; or the skill's directory as `path:dir`, relative to the config root
    *
    * @schema MiseTomlSchemaSkills#source
    */
   readonly source: string;
 
   /**
-   * the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted
+   * the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name
    *
    * @schema MiseTomlSchemaSkills#path
    */
@@ -2639,6 +2647,13 @@ export interface MiseTomlSchemaSkills {
    * @schema MiseTomlSchemaSkills#patches
    */
   readonly patches?: string[];
+
+  /**
+   * the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted
+   *
+   * @schema MiseTomlSchemaSkills#dirs
+   */
+  readonly dirs?: string[];
 }
 
 /**
@@ -2654,6 +2669,7 @@ export function toJson_MiseTomlSchemaSkills(obj: MiseTomlSchemaSkills | undefine
     'ref': obj.ref,
     'version': obj.version,
     'patches': obj.patches?.map(y => y),
+    'dirs': obj.dirs?.map(y => y),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -5195,6 +5211,13 @@ export function toJson_SettingsSpm(obj: SettingsSpm | undefined): Record<string,
  */
 export interface SettingsStatus {
   /**
+   * How often an activated shell repeats the stale `[deps]` warning until the provider is up to date.
+   *
+   * @schema SettingsStatus#deps_stale_reminder
+   */
+  readonly depsStaleReminder?: string;
+
+  /**
    * When to warn that tools requested by config are not installed.
    *
    * @schema SettingsStatus#missing_tools
@@ -5245,6 +5268,7 @@ export interface SettingsStatus {
 export function toJson_SettingsStatus(obj: SettingsStatus | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'deps_stale_reminder': obj.depsStaleReminder,
     'missing_tools': obj.missingTools,
     'show_deps_stale': obj.showDepsStale,
     'show_env': obj.showEnv,
@@ -5334,6 +5358,13 @@ export interface SettingsSystemPackages {
   readonly ostree?: SettingsSystemPackagesOstree;
 
   /**
+   * Files of package names that `bootstrap packages prune` keeps for `pacman` and `aur`.
+   *
+   * @schema SettingsSystemPackages#pacman_keep_files
+   */
+  readonly pacmanKeepFiles?: string[];
+
+  /**
    * Package managers, in order, that an unprefixed `[bootstrap.packages]` key may use.
    *
    * @schema SettingsSystemPackages#prefer
@@ -5359,6 +5390,7 @@ export function toJson_SettingsSystemPackages(obj: SettingsSystemPackages | unde
     'elevate_with': obj.elevateWith,
     'managers': obj.managers?.map(y => y),
     'ostree': obj.ostree,
+    'pacman_keep_files': obj.pacmanKeepFiles?.map(y => y),
     'prefer': obj.prefer?.map(y => y),
     'sudo': obj.sudo,
   };
@@ -9879,6 +9911,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
   readonly startCalendarInterval?: LaunchdCalendarInterval[];
 
   /**
+   * write StartOnMount, so launchd starts the job every time a filesystem is mounted
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#start_on_mount
+   */
+  readonly startOnMount?: boolean;
+
+  /**
    * write QueueDirectories (absolute paths; `~` and `~/` are expanded)
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#queue_directories
@@ -9969,6 +10008,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(obj: MiseTomlSc
     'low_priority_io': obj.lowPriorityIo,
     'abandon_process_group': obj.abandonProcessGroup,
     'start_calendar_interval': obj.startCalendarInterval?.map(y => toJson_LaunchdCalendarInterval(y)),
+    'start_on_mount': obj.startOnMount,
     'queue_directories': obj.queueDirectories?.map(y => y),
     'launch_events': ((obj.launchEvents) === undefined) ? undefined : (Object.entries(obj.launchEvents).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})) }), {})),
     'environment': ((obj.environment) === undefined) ? undefined : (Object.entries(obj.environment).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
@@ -10097,6 +10137,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
   readonly startCalendarInterval?: LaunchdCalendarInterval[];
 
   /**
+   * write StartOnMount, so launchd starts the job every time a filesystem is mounted
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#start_on_mount
+   */
+  readonly startOnMount?: boolean;
+
+  /**
    * write QueueDirectories (absolute paths; `~` and `~/` are expanded)
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#queue_directories
@@ -10190,6 +10237,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(obj: MiseTomlS
     'low_priority_io': obj.lowPriorityIo,
     'abandon_process_group': obj.abandonProcessGroup,
     'start_calendar_interval': obj.startCalendarInterval?.map(y => toJson_LaunchdCalendarInterval(y)),
+    'start_on_mount': obj.startOnMount,
     'queue_directories': obj.queueDirectories?.map(y => y),
     'launch_events': ((obj.launchEvents) === undefined) ? undefined : (Object.entries(obj.launchEvents).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})) }), {})),
     'environment': ((obj.environment) === undefined) ? undefined : (Object.entries(obj.environment).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
