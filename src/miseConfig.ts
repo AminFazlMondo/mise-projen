@@ -34,6 +34,13 @@ export interface MiseTomlSchema {
   readonly wrappers?: { [key: string]: any };
 
   /**
+   * [experimental] shell completions for commands that active tools provide, keyed by the command; registered while the tool is active, in shells mise is activated in
+   *
+   * @schema MiseTomlSchema#completions
+   */
+  readonly completions?: { [key: string]: any };
+
+  /**
    * environment variables to set
    *
    * @schema MiseTomlSchema#env
@@ -275,6 +282,7 @@ export function toJson_MiseTomlSchema(obj: MiseTomlSchema | undefined): Record<s
     'tool_alias': ((obj.toolAlias) === undefined) ? undefined : (Object.entries(obj.toolAlias).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'shell_alias': ((obj.shellAlias) === undefined) ? undefined : (Object.entries(obj.shellAlias).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'wrappers': ((obj.wrappers) === undefined) ? undefined : (Object.entries(obj.wrappers).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'completions': ((obj.completions) === undefined) ? undefined : (Object.entries(obj.completions).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'env': obj.env?.map(y => toJson_Env(y)),
     'include': obj.include,
     'env_file': obj.envFile,
@@ -2642,11 +2650,32 @@ export interface MiseTomlSchemaSkills {
   readonly version?: string;
 
   /**
+   * globs, relative to the skill's directory, of files to leave out of the skill mise links, such as `scripts/**`; a glob that matches a directory leaves out everything in it. `SKILL.md` cannot be left out
+   *
+   * @schema MiseTomlSchemaSkills#exclude
+   */
+  readonly exclude?: string[];
+
+  /**
    * patch files to apply, in order, to the skill mise fetched, relative to the config root; each is a unified diff such as `git diff` writes, with its paths relative to the skill's directory
    *
    * @schema MiseTomlSchemaSkills#patches
    */
   readonly patches?: string[];
+
+  /**
+   * keys to set in the YAML frontmatter of the fetched skill's SKILL.md, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's
+   *
+   * @schema MiseTomlSchemaSkills#frontmatter
+   */
+  readonly frontmatter?: any;
+
+  /**
+   * keys to remove from the YAML frontmatter of the fetched skill's SKILL.md
+   *
+   * @schema MiseTomlSchemaSkills#frontmatter_remove
+   */
+  readonly frontmatterRemove?: string[];
 
   /**
    * the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted
@@ -2668,7 +2697,10 @@ export function toJson_MiseTomlSchemaSkills(obj: MiseTomlSchemaSkills | undefine
     'path': obj.path,
     'ref': obj.ref,
     'version': obj.version,
+    'exclude': obj.exclude?.map(y => y),
     'patches': obj.patches?.map(y => y),
+    'frontmatter': obj.frontmatter,
+    'frontmatter_remove': obj.frontmatterRemove?.map(y => y),
     'dirs': obj.dirs?.map(y => y),
   };
   // filter undefined values
