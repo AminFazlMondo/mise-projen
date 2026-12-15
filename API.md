@@ -1962,6 +1962,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchema.property.alias">alias</a></code> | <code>{[ key: string ]: any}</code> | custom shorthands. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.bootstrap">bootstrap</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrap">MiseTomlSchemaBootstrap</a></code> | machine-global bootstrapping (system packages, repos, macOS defaults, launchd agents, login shell). |
+| <code><a href="#mise-projen.MiseTomlSchema.property.completions">completions</a></code> | <code>{[ key: string ]: any}</code> | [experimental] shell completions for commands that active tools provide, keyed by the command; |
 | <code><a href="#mise-projen.MiseTomlSchema.property.daemonGroups">daemonGroups</a></code> | <code>{[ key: string ]: any}</code> | [experimental] Named groups of project daemons. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.daemonProviders">daemonProviders</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaDaemonProviders">MiseTomlSchemaDaemonProviders</a>}</code> | [experimental] Shared servers owned by the user. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.daemons">daemons</a></code> | <code>{[ key: string ]: any}</code> | [experimental] Project daemons: custom pitchfork commands or managed presets. |
@@ -2021,6 +2022,20 @@ public readonly bootstrap: MiseTomlSchemaBootstrap;
 - *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrap">MiseTomlSchemaBootstrap</a>
 
 machine-global bootstrapping (system packages, repos, macOS defaults, launchd agents, login shell).
+
+---
+
+##### `completions`<sup>Optional</sup> <a name="completions" id="mise-projen.MiseTomlSchema.property.completions"></a>
+
+```typescript
+public readonly completions: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[experimental] shell completions for commands that active tools provide, keyed by the command;
+
+registered while the tool is active, in shells mise is activated in
 
 ---
 
@@ -9302,6 +9317,9 @@ const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; or the skill's directory as `path:dir`, relative to the config root. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.dirs">dirs</a></code> | <code>string[]</code> | the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.exclude">exclude</a></code> | <code>string[]</code> | globs, relative to the skill's directory, of files to leave out of the skill mise links, such as `scripts/**`; |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatter">frontmatter</a></code> | <code>any</code> | keys to set in the YAML frontmatter of the fetched skill's SKILL.md, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatterRemove">frontmatterRemove</a></code> | <code>string[]</code> | keys to remove from the YAML frontmatter of the fetched skill's SKILL.md. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.patches">patches</a></code> | <code>string[]</code> | patch files to apply, in order, to the skill mise fetched, relative to the config root; |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
@@ -9330,6 +9348,44 @@ public readonly dirs: string[];
 - *Type:* string[]
 
 the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted.
+
+---
+
+##### `exclude`<sup>Optional</sup> <a name="exclude" id="mise-projen.MiseTomlSchemaSkills.property.exclude"></a>
+
+```typescript
+public readonly exclude: string[];
+```
+
+- *Type:* string[]
+
+globs, relative to the skill's directory, of files to leave out of the skill mise links, such as `scripts/**`;
+
+a glob that matches a directory leaves out everything in it. `SKILL.md` cannot be left out
+
+---
+
+##### `frontmatter`<sup>Optional</sup> <a name="frontmatter" id="mise-projen.MiseTomlSchemaSkills.property.frontmatter"></a>
+
+```typescript
+public readonly frontmatter: any;
+```
+
+- *Type:* any
+
+keys to set in the YAML frontmatter of the fetched skill's SKILL.md, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's.
+
+---
+
+##### `frontmatterRemove`<sup>Optional</sup> <a name="frontmatterRemove" id="mise-projen.MiseTomlSchemaSkills.property.frontmatterRemove"></a>
+
+```typescript
+public readonly frontmatterRemove: string[];
+```
+
+- *Type:* string[]
+
+keys to remove from the YAML frontmatter of the fetched skill's SKILL.md.
 
 ---
 
