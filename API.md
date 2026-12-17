@@ -6950,6 +6950,8 @@ const miseTomlSchemaBootstrapRepos: MiseTomlSchemaBootstrapRepos = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.url">url</a></code> | <code>string</code> | git repository URL. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.bare">bare</a></code> | <code>boolean</code> | clone with `--bare`, so the path is the repository itself with no working tree; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.config">config</a></code> | <code>string[]</code> | git config for the new repository as `key=value`, or a list of them, passed to `git clone --config`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.depth">depth</a></code> | <code>number</code> | shallow clone depth passed to `git clone --depth`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.filter">filter</a></code> | <code>string</code> | partial clone filter passed to `git clone --filter`, such as `blob:none`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.optional">optional</a></code> | <code>boolean</code> | when git cannot clone or update this repository, warn and go on with the run instead of stopping it. |
@@ -6967,6 +6969,34 @@ public readonly url: string;
 - *Type:* string
 
 git repository URL.
+
+---
+
+##### `bare`<sup>Optional</sup> <a name="bare" id="mise-projen.MiseTomlSchemaBootstrapRepos.property.bare"></a>
+
+```typescript
+public readonly bare: boolean;
+```
+
+- *Type:* boolean
+
+clone with `--bare`, so the path is the repository itself with no working tree;
+
+`update` runs `git fetch` in it. Cannot be combined with `ref` or `submodules`
+
+---
+
+##### `config`<sup>Optional</sup> <a name="config" id="mise-projen.MiseTomlSchemaBootstrapRepos.property.config"></a>
+
+```typescript
+public readonly config: string[];
+```
+
+- *Type:* string[]
+
+git config for the new repository as `key=value`, or a list of them, passed to `git clone --config`;
+
+applies to the first clone only
 
 ---
 
@@ -8320,7 +8350,7 @@ const miseTomlSchemaDaemonProviders: MiseTomlSchemaDaemonProviders = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.version">version</a></code> | <code>string</code> | Version request for the preset's tool. |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.dataDir">dataDir</a></code> | <code>string</code> | Persistent server data directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.options">options</a></code> | <code>any</code> | Preset options, such as `database`. |
-| <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.port">port</a></code> | <code>any</code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.port">port</a></code> | <code>any</code> | The server's port, the same in every checkout: a fixed port, or "auto" (the default) for the preset's default port moved by a slot derived from the provider's state directory, `$MISE_STATE_DIR/daemon-providers/<name>`, so it is never the preset's default port itself. |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.ports">ports</a></code> | <code>{[ key: string ]: any}</code> | Overrides for the preset's additional named ports. |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.readyTimeout">readyTimeout</a></code> | <code>string</code> | How long to wait for the server's readiness check before stopping it and failing the start, for example "15m". |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonProviders.property.tool">tool</a></code> | <code>string</code> | Tool to install the server from, in place of the preset's default. |
@@ -8358,11 +8388,11 @@ public readonly dataDir: string;
 ```
 
 - *Type:* string
-- *Default:* MISE_STATE_DIR/daemon-providers/<name>/data.
+- *Default:* MISE_STATE_DIR/daemon-providers/<name>/data`.
 
 Persistent server data directory;
 
-a relative path resolves inside the provider's state directory. Defaults to $MISE_STATE_DIR/daemon-providers/<name>/data.
+a relative path resolves inside the provider's state directory. Defaults to `$MISE_STATE_DIR/daemon-providers/<name>/data`.
 
 ---
 
@@ -8385,6 +8415,8 @@ public readonly port: any;
 ```
 
 - *Type:* any
+
+The server's port, the same in every checkout: a fixed port, or "auto" (the default) for the preset's default port moved by a slot derived from the provider's state directory, `$MISE_STATE_DIR/daemon-providers/<name>`, so it is never the preset's default port itself.
 
 ---
 
@@ -14626,6 +14658,7 @@ const settingsSkills: SettingsSkills = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsSkills.property.autoSync">autoSync</a></code> | <code>boolean</code> | Link the active tools' agent skills into the project after `mise install`, `mise use`, and `mise upgrade`. |
+| <code><a href="#mise-projen.SettingsSkills.property.builtin">builtin</a></code> | <code>boolean</code> | Offer mise's own agent skill, which holds this version's documentation and tells an agent how to read and change config and tasks. |
 | <code><a href="#mise-projen.SettingsSkills.property.dir">dir</a></code> | <code>string</code> | Where `mise skills sync` links skills: a path under the project root, or under the home directory with `--global`. |
 | <code><a href="#mise-projen.SettingsSkills.property.dirs">dirs</a></code> | <code>string[]</code> | Several directories for `mise skills sync` to link skills into, in place of `skills.dir`. |
 | <code><a href="#mise-projen.SettingsSkills.property.fetch">fetch</a></code> | <code>boolean</code> | Fetch the agent skills a tool's packslip or `[skills]` declares. |
@@ -14643,6 +14676,18 @@ public readonly autoSync: boolean;
 - *Type:* boolean
 
 Link the active tools' agent skills into the project after `mise install`, `mise use`, and `mise upgrade`.
+
+---
+
+##### `builtin`<sup>Optional</sup> <a name="builtin" id="mise-projen.SettingsSkills.property.builtin"></a>
+
+```typescript
+public readonly builtin: boolean;
+```
+
+- *Type:* boolean
+
+Offer mise's own agent skill, which holds this version's documentation and tells an agent how to read and change config and tasks.
 
 ---
 
@@ -15844,7 +15889,7 @@ const taskConfig: TaskConfig = { ... }
 | <code><a href="#mise-projen.TaskConfig.property.includes">includes</a></code> | <code>string[]</code> | files/directories to include searching for tasks. |
 | <code><a href="#mise-projen.TaskConfig.property.inputGroups">inputGroups</a></code> | <code>{[ key: string ]: string[]}</code> | [experimental] reusable config-root-relative source groups referenced with. |
 | <code><a href="#mise-projen.TaskConfig.property.rustCache">rustCache</a></code> | <code>any</code> | deprecated no-op; |
-| <code><a href="#mise-projen.TaskConfig.property.shell">shell</a></code> | <code>string</code> | default shell to run tasks with in this config scope. |
+| <code><a href="#mise-projen.TaskConfig.property.shell">shell</a></code> | <code>string</code> | default shell to run tasks with in this config scope, or "mise" for the built-in shell. |
 
 ---
 
@@ -15982,7 +16027,7 @@ public readonly shell: string;
 
 - *Type:* string
 
-default shell to run tasks with in this config scope.
+default shell to run tasks with in this config scope, or "mise" for the built-in shell.
 
 ---
 
@@ -16019,6 +16064,8 @@ public readonly audit: boolean;
 - *Type:* boolean
 
 report project files read or written outside declared cache sources and outputs.
+
+Needs Linux and strace: elsewhere mise warns and runs the task without auditing. A task that is raw or interactive, or that receives secrets, is not audited either
 
 ---
 
