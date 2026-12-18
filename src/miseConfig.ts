@@ -529,6 +529,21 @@ export interface MiseTomlSchemaDeps {
    * @schema MiseTomlSchemaDeps#git-submodule
    */
   readonly gitSubmodule?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#cargo
+   */
+  readonly cargo?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#github-actions
+   */
+  readonly githubActions?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#docker
+   */
+  readonly docker?: DepsProvider;
 }
 
 /**
@@ -555,6 +570,9 @@ export function toJson_MiseTomlSchemaDeps(obj: MiseTomlSchemaDeps | undefined): 
     'dart': toJson_DepsProvider(obj.dart),
     'flutter': toJson_DepsProvider(obj.flutter),
     'git-submodule': toJson_DepsProvider(obj.gitSubmodule),
+    'cargo': toJson_DepsProvider(obj.cargo),
+    'github-actions': toJson_DepsProvider(obj.githubActions),
+    'docker': toJson_DepsProvider(obj.docker),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -1833,6 +1851,13 @@ export interface Settings {
   readonly verbose?: boolean;
 
   /**
+   * [experimental] Record a digest of each installed tool's files in `mise.lock` and check installed tools against it.
+   *
+   * @schema settings#verify_installs
+   */
+  readonly verifyInstalls?: boolean;
+
+  /**
    * GitHub repositories that never use mise-versions, such as `my-org/*`.
    *
    * @schema settings#versions_host_exclude
@@ -2075,6 +2100,7 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'use_versions_host': obj.useVersionsHost,
     'use_versions_host_track': obj.useVersionsHostTrack,
     'verbose': obj.verbose,
+    'verify_installs': obj.verifyInstalls,
     'versions_host_exclude': obj.versionsHostExclude?.map(y => y),
     'windows_default_file_shell_args': obj.windowsDefaultFileShellArgs,
     'windows_default_inline_shell_args': obj.windowsDefaultInlineShellArgs,
@@ -3065,6 +3091,13 @@ export function toJson_MiseTomlSchemaSecretsFnox(obj: MiseTomlSchemaSecretsFnox 
  */
 export interface DepsProvider {
   /**
+   * Optional provider for mise deps upgrade, independent of installation.
+   *
+   * @schema deps_provider#upgrade
+   */
+  readonly upgrade?: any;
+
+  /**
    * Auto-run before `mise x` and `mise run`
    *
    * @schema deps_provider#auto
@@ -3136,6 +3169,7 @@ export interface DepsProvider {
 export function toJson_DepsProvider(obj: DepsProvider | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'upgrade': obj.upgrade,
     'auto': obj.auto,
     'run': obj.run,
     'sources': obj.sources?.map(y => y),
@@ -9920,6 +9954,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
   readonly keepAliveOnFailure?: boolean;
 
   /**
+   * write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` and `~/` are expanded): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#keep_alive_path_state
+   */
+  readonly keepAlivePathState?: { [key: string]: boolean };
+
+  /**
    * write StartInterval in seconds
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#start_interval
@@ -10059,6 +10100,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(obj: MiseTomlSc
     'run_at_load': obj.runAtLoad,
     'keep_alive': obj.keepAlive,
     'keep_alive_on_failure': obj.keepAliveOnFailure,
+    'keep_alive_path_state': ((obj.keepAlivePathState) === undefined) ? undefined : (Object.entries(obj.keepAlivePathState).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'start_interval': obj.startInterval,
     'throttle_interval': obj.throttleInterval,
     'nice': obj.nice,
@@ -10146,6 +10188,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
   readonly keepAliveOnFailure?: boolean;
 
   /**
+   * write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` is not expanded for a daemon): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#keep_alive_path_state
+   */
+  readonly keepAlivePathState?: { [key: string]: boolean };
+
+  /**
    * write StartInterval in seconds
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#start_interval
@@ -10202,7 +10251,7 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
   readonly startOnMount?: boolean;
 
   /**
-   * write QueueDirectories (absolute paths; `~` and `~/` are expanded)
+   * write QueueDirectories (absolute paths; `~` is not expanded for a daemon)
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#queue_directories
    */
@@ -10288,6 +10337,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(obj: MiseTomlS
     'run_at_load': obj.runAtLoad,
     'keep_alive': obj.keepAlive,
     'keep_alive_on_failure': obj.keepAliveOnFailure,
+    'keep_alive_path_state': ((obj.keepAlivePathState) === undefined) ? undefined : (Object.entries(obj.keepAlivePathState).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'start_interval': obj.startInterval,
     'throttle_interval': obj.throttleInterval,
     'nice': obj.nice,
