@@ -1198,6 +1198,7 @@ const depsProvider: DepsProvider = { ... }
 | <code><a href="#mise-projen.DepsProvider.property.run">run</a></code> | <code>string</code> | Command to run when stale. |
 | <code><a href="#mise-projen.DepsProvider.property.sources">sources</a></code> | <code>string[]</code> | Files/patterns to check for changes. |
 | <code><a href="#mise-projen.DepsProvider.property.timeout">timeout</a></code> | <code>string</code> | Timeout for the run command (e.g., "30s", "5m", "1h"). |
+| <code><a href="#mise-projen.DepsProvider.property.upgrade">upgrade</a></code> | <code>any</code> | Optional provider for mise deps upgrade, independent of installation. |
 
 ---
 
@@ -1306,6 +1307,18 @@ public readonly timeout: string;
 - *Type:* string
 
 Timeout for the run command (e.g., "30s", "5m", "1h").
+
+---
+
+##### `upgrade`<sup>Optional</sup> <a name="upgrade" id="mise-projen.DepsProvider.property.upgrade"></a>
+
+```typescript
+public readonly upgrade: any;
+```
+
+- *Type:* any
+
+Optional provider for mise deps upgrade, independent of installation.
 
 ---
 
@@ -5088,6 +5101,7 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.hardResourceLimits">hardResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write HardResourceLimits, the ceilings the program cannot raise its soft limits above. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAlive">keepAlive</a></code> | <code>boolean</code> | write KeepAlive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAlivePathState">keepAlivePathState</a></code> | <code>{[ key: string ]: boolean}</code> | write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` and `~/` are expanded): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.launchEvents">launchEvents</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.lowPriorityIo">lowPriorityIo</a></code> | <code>boolean</code> | write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority. |
@@ -5190,6 +5204,18 @@ public readonly keepAliveOnFailure: boolean;
 write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure;
 
 cannot be combined with keep_alive
+
+---
+
+##### `keepAlivePathState`<sup>Optional</sup> <a name="keepAlivePathState" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAlivePathState"></a>
+
+```typescript
+public readonly keepAlivePathState: {[ key: string ]: boolean};
+```
+
+- *Type:* {[ key: string ]: boolean}
+
+write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` and `~/` are expanded): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive.
 
 ---
 
@@ -5484,6 +5510,7 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.hardResourceLimits">hardResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write HardResourceLimits, the ceilings the program cannot raise its soft limits above. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAlive">keepAlive</a></code> | <code>boolean</code> | write KeepAlive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAlivePathState">keepAlivePathState</a></code> | <code>{[ key: string ]: boolean}</code> | write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` is not expanded for a daemon): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.launchEvents">launchEvents</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | write LaunchEvents, keyed by event stream, then event name, with launchd's case-sensitive property names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.lowPriorityIo">lowPriorityIo</a></code> | <code>boolean</code> | write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority. |
@@ -5605,6 +5632,18 @@ cannot be combined with keep_alive
 
 ---
 
+##### `keepAlivePathState`<sup>Optional</sup> <a name="keepAlivePathState" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAlivePathState"></a>
+
+```typescript
+public readonly keepAlivePathState: {[ key: string ]: boolean};
+```
+
+- *Type:* {[ key: string ]: boolean}
+
+write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` is not expanded for a daemon): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive.
+
+---
+
 ##### `kickstart`<sup>Optional</sup> <a name="kickstart" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.kickstart"></a>
 
 ```typescript
@@ -5675,7 +5714,7 @@ public readonly queueDirectories: string[];
 
 write QueueDirectories (absolute paths;
 
-`~` and `~/` are expanded)
+`~` is not expanded for a daemon)
 
 ---
 
@@ -8523,11 +8562,14 @@ const miseTomlSchemaDeps: MiseTomlSchemaDeps = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.aube">aube</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.bun">bun</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.bundler">bundler</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.cargo">cargo</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.composer">composer</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.dart">dart</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.deno">deno</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.disable">disable</a></code> | <code>string[]</code> | Disable specific deps providers. |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.docker">docker</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.flutter">flutter</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.githubActions">githubActions</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.gitSubmodule">gitSubmodule</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.go">go</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.npm">npm</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
@@ -8563,6 +8605,16 @@ public readonly bun: DepsProvider;
 
 ```typescript
 public readonly bundler: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `cargo`<sup>Optional</sup> <a name="cargo" id="mise-projen.MiseTomlSchemaDeps.property.cargo"></a>
+
+```typescript
+public readonly cargo: DepsProvider;
 ```
 
 - *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
@@ -8611,10 +8663,30 @@ Disable specific deps providers.
 
 ---
 
+##### `docker`<sup>Optional</sup> <a name="docker" id="mise-projen.MiseTomlSchemaDeps.property.docker"></a>
+
+```typescript
+public readonly docker: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
 ##### `flutter`<sup>Optional</sup> <a name="flutter" id="mise-projen.MiseTomlSchemaDeps.property.flutter"></a>
 
 ```typescript
 public readonly flutter: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `githubActions`<sup>Optional</sup> <a name="githubActions" id="mise-projen.MiseTomlSchemaDeps.property.githubActions"></a>
+
+```typescript
+public readonly githubActions: DepsProvider;
 ```
 
 - *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
@@ -9862,6 +9934,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.useVersionsHost">useVersionsHost</a></code> | <code>boolean</code> | Get version lists, public GitHub release metadata and attestations from mise-versions before upstream APIs. |
 | <code><a href="#mise-projen.Settings.property.useVersionsHostTrack">useVersionsHostTrack</a></code> | <code>boolean</code> | [no effect] mise no longer reports installs to mise-versions. |
 | <code><a href="#mise-projen.Settings.property.verbose">verbose</a></code> | <code>boolean</code> | Show extra output, such as installation logs, and set the log level to debug; |
+| <code><a href="#mise-projen.Settings.property.verifyInstalls">verifyInstalls</a></code> | <code>boolean</code> | [experimental] Record a digest of each installed tool's files in `mise.lock` and check installed tools against it. |
 | <code><a href="#mise-projen.Settings.property.versionsHostExclude">versionsHostExclude</a></code> | <code>string[]</code> | GitHub repositories that never use mise-versions, such as `my-org/*`. |
 | <code><a href="#mise-projen.Settings.property.windowsDefaultFileShellArgs">windowsDefaultFileShellArgs</a></code> | <code>string</code> | Shell that runs a file task on Windows when the task sets no `shell` and the file has no shebang or known extension. |
 | <code><a href="#mise-projen.Settings.property.windowsDefaultInlineShellArgs">windowsDefaultInlineShellArgs</a></code> | <code>string</code> | Shell and arguments that run inline scripts on Windows, such as a task's `run`, hooks and `postinstall`. |
@@ -11925,6 +11998,18 @@ public readonly verbose: boolean;
 Show extra output, such as installation logs, and set the log level to debug;
 
 same as `--verbose`.
+
+---
+
+##### `verifyInstalls`<sup>Optional</sup> <a name="verifyInstalls" id="mise-projen.Settings.property.verifyInstalls"></a>
+
+```typescript
+public readonly verifyInstalls: boolean;
+```
+
+- *Type:* boolean
+
+[experimental] Record a digest of each installed tool's files in `mise.lock` and check installed tools against it.
 
 ---
 
