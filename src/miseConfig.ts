@@ -237,6 +237,13 @@ export interface MiseTomlSchema {
   readonly watchFiles?: any[];
 
   /**
+   * [experimental] groups that split `mise upgrade --pr` into one pull request each
+   *
+   * @schema MiseTomlSchema#upgrade_prs
+   */
+  readonly upgradePrs?: MiseTomlSchemaUpgradePrs;
+
+  /**
    * @schema MiseTomlSchema#doctor
    */
   readonly doctor?: Doctor;
@@ -311,6 +318,7 @@ export function toJson_MiseTomlSchema(obj: MiseTomlSchema | undefined): Record<s
     'hooks': toJson_Hooks(obj.hooks),
     'vars': toJson_Vars(obj.vars),
     'watch_files': obj.watchFiles?.map(y => y),
+    'upgrade_prs': toJson_MiseTomlSchemaUpgradePrs(obj.upgradePrs),
     'doctor': toJson_Doctor(obj.doctor),
     'daemons': ((obj.daemons) === undefined) ? undefined : (Object.entries(obj.daemons).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'daemon_providers': ((obj.daemonProviders) === undefined) ? undefined : (Object.entries(obj.daemonProviders).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaDaemonProviders(i[1]) }), {})),
@@ -1164,6 +1172,11 @@ export interface Settings {
   readonly hookEnv?: SettingsHookEnv;
 
   /**
+   * @schema settings#http
+   */
+  readonly http?: SettingsHttp;
+
+  /**
    * Total time allowed to download one file, including retries.
    *
    * @schema settings#http_download_timeout
@@ -1512,6 +1525,13 @@ export interface Settings {
    * @schema settings#profile
    */
   readonly profile?: string;
+
+  /**
+   * Allow mise to ask interactive questions. Set to `false` to make it fail instead.
+   *
+   * @schema settings#prompt
+   */
+  readonly prompt?: boolean;
 
   /**
    * Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried.
@@ -1995,6 +2015,7 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'gpg_verify': obj.gpgVerify,
     'history': toJson_SettingsHistory(obj.history),
     'hook_env': toJson_SettingsHookEnv(obj.hookEnv),
+    'http': toJson_SettingsHttp(obj.http),
     'http_download_timeout': obj.httpDownloadTimeout,
     'http_retries': obj.httpRetries,
     'http_timeout': obj.httpTimeout,
@@ -2047,6 +2068,7 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'prefer_offline': obj.preferOffline,
     'prereleases': obj.prereleases,
     'profile': obj.profile,
+    'prompt': obj.prompt,
     'provenance_api_failures_fatal': obj.provenanceApiFailuresFatal,
     'prune': toJson_SettingsPrune(obj.prune),
     'pypi': toJson_SettingsPypi(obj.pypi),
@@ -2827,6 +2849,51 @@ export interface Vars {
 export function toJson_Vars(obj: Vars | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * [experimental] groups that split `mise upgrade --pr` into one pull request each
+ *
+ * @schema MiseTomlSchemaUpgradePrs
+ */
+export interface MiseTomlSchemaUpgradePrs {
+  /**
+   * only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own
+   *
+   * @schema MiseTomlSchemaUpgradePrs#minimum_release_age
+   */
+  readonly minimumReleaseAge?: string;
+
+  /**
+   * what each group's branch name starts with; the group's name follows it
+   *
+   * @schema MiseTomlSchemaUpgradePrs#branch_prefix
+   */
+  readonly branchPrefix?: string;
+
+  /**
+   * the groups, each opening its own pull request on the branch named after it
+   *
+   * @schema MiseTomlSchemaUpgradePrs#groups
+   */
+  readonly groups?: { [key: string]: MiseTomlSchemaUpgradePrsGroups };
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaUpgradePrs' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaUpgradePrs(obj: MiseTomlSchemaUpgradePrs | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'minimum_release_age': obj.minimumReleaseAge,
+    'branch_prefix': obj.branchPrefix,
+    'groups': ((obj.groups) === undefined) ? undefined : (Object.entries(obj.groups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaUpgradePrsGroups(i[1]) }), {})),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -4098,6 +4165,33 @@ export function toJson_SettingsHookEnv(obj: SettingsHookEnv | undefined): Record
   const result = {
     'cache_ttl': obj.cacheTtl,
     'chpwd_only': obj.chpwdOnly,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * @schema SettingsHttp
+ */
+export interface SettingsHttp {
+  /**
+   * Credentials mise sends to specific hosts, from a command or a Git credential helper run at request time.
+   *
+   * @schema SettingsHttp#credentials
+   */
+  readonly credentials?: { [key: string]: SettingsHttpCredentials };
+}
+
+/**
+ * Converts an object of type 'SettingsHttp' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_SettingsHttp(obj: SettingsHttp | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'credentials': ((obj.credentials) === undefined) ? undefined : (Object.entries(obj.credentials).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_SettingsHttpCredentials(i[1]) }), {})),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7679,6 +7773,123 @@ export function toJson_TaskConfigCache(obj: TaskConfigCache | undefined): Record
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * one pull request: the tools and the dependency provider packages it takes, and how it upgrades them; any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
+ *
+ * @schema MiseTomlSchemaUpgradePrsGroups
+ */
+export interface MiseTomlSchemaUpgradePrsGroups {
+  /**
+   * globs of the tools this group upgrades, as named in [tools]; a tool goes to the first group with bump or pin that matches it and to the first without, and the one with bump then only changes its requirement
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#tools
+   */
+  readonly tools?: string[];
+
+  /**
+   * globs of tools this group leaves to a later group
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#exclude_tools
+   */
+  readonly excludeTools?: string[];
+
+  /**
+   * upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#bump
+   */
+  readonly bump?: boolean;
+
+  /**
+   * write the exact version each tool resolves to, as `mise upgrade --bump --pin` does; implies bump for tools
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#pin
+   */
+  readonly pin?: boolean;
+
+  /**
+   * "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; tools are never split
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#breaking
+   */
+  readonly breaking?: MiseTomlSchemaUpgradePrsGroupsBreaking;
+
+  /**
+   * the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades; its tools are those that config declares
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#dir
+   */
+  readonly dir?: string;
+
+  /**
+   * only upgrade to releases older than this duration (7d) or published before this date; overrides upgrade_prs.minimum_release_age
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#minimum_release_age
+   */
+  readonly minimumReleaseAge?: string;
+
+  /**
+   * packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#age_exclude
+   */
+  readonly ageExclude?: string[];
+
+  /**
+   * project-relative files or directories the docker provider skips
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#exclude_paths
+   */
+  readonly excludePaths?: string[];
+
+  /**
+   * GitHub Actions and Docker images this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, or image:tag); they do not go to a later group, and an excluded action is left alone by every group in the same directory
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#exclude_packages
+   */
+  readonly excludePackages?: string[];
+
+  /**
+   * globs of the source repository URLs this group's packages come from, such as "https://github.com/jdx/*"; a package must match one as well as its provider's globs. Only cargo packages have one, read from each crate's `repository` with `cargo metadata`
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#source_urls
+   */
+  readonly sourceUrls?: string[];
+
+  /**
+   * a task to run after upgrading; the group opens no pull request if it fails
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#verify
+   */
+  readonly verify?: string;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaUpgradePrsGroups' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgradePrsGroups | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'tools': obj.tools?.map(y => y),
+    'exclude_tools': obj.excludeTools?.map(y => y),
+    'bump': obj.bump,
+    'pin': obj.pin,
+    'breaking': obj.breaking,
+    'dir': obj.dir,
+    'minimum_release_age': obj.minimumReleaseAge,
+    'age_exclude': obj.ageExclude?.map(y => y),
+    'exclude_paths': obj.excludePaths?.map(y => y),
+    'exclude_packages': obj.excludePackages?.map(y => y),
+    'source_urls': obj.sourceUrls?.map(y => y),
+    'verify': obj.verify,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * A check: a command that passes when it exits zero.
  *
  * @schema DoctorChecks
@@ -7873,6 +8084,57 @@ export function toJson_SettingsHistoryWatch(obj: SettingsHistoryWatch | undefine
     'debounce': obj.debounce,
     'max_interval': obj.maxInterval,
     'reconcile': obj.reconcile,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * @schema SettingsHttpCredentials
+ */
+export interface SettingsHttpCredentials {
+  /**
+   * Shell command that prints the secret on stdout.
+   *
+   * @schema SettingsHttpCredentials#command
+   */
+  readonly command?: string;
+
+  /**
+   * Ask `git credential fill` for the host.
+   *
+   * @schema SettingsHttpCredentials#git_credentials
+   */
+  readonly gitCredentials?: boolean;
+
+  /**
+   * How to send the secret: `Authorization: Bearer` or HTTP Basic.
+   *
+   * @schema SettingsHttpCredentials#scheme
+   */
+  readonly scheme?: SettingsHttpCredentialsScheme;
+
+  /**
+   * With `scheme = "basic"`, the user name; `command` then prints only the password.
+   *
+   * @schema SettingsHttpCredentials#username
+   */
+  readonly username?: string;
+}
+
+/**
+ * Converts an object of type 'SettingsHttpCredentials' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_SettingsHttpCredentials(obj: SettingsHttpCredentials | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'command': obj.command,
+    'git_credentials': obj.gitCredentials,
+    'scheme': obj.scheme,
+    'username': obj.username,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -9649,6 +9911,30 @@ export function toJson_MiseTomlSchemaBootstrapSettingsMacos(obj: MiseTomlSchemaB
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
 }
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; tools are never split
+ *
+ * @schema MiseTomlSchemaUpgradePrsGroupsBreaking
+ */
+export enum MiseTomlSchemaUpgradePrsGroupsBreaking {
+  /** breaking updates stay in the group's pull request (together) */
+  TOGETHER = "together",
+  /** each breaking update gets a pull request of its own (separate) */
+  SEPARATE = "separate",
+}
+
+/**
+ * How to send the secret: `Authorization: Bearer` or HTTP Basic.
+ *
+ * @schema SettingsHttpCredentialsScheme
+ */
+export enum SettingsHttpCredentialsScheme {
+  /** bearer */
+  BEARER = "bearer",
+  /** basic */
+  BASIC = "basic",
+}
 
 /**
  * health check for this host in a rolling apply, replacing `[bootstrap.remote.rollout] health_check`
