@@ -2008,6 +2008,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | <code><a href="#mise-projen.MiseTomlSchema.property.toolAlias">toolAlias</a></code> | <code>{[ key: string ]: any}</code> | Tool version aliases. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.toolConfig">toolConfig</a></code> | <code><a href="#mise-projen.ToolConfig">ToolConfig</a></code> | policy for tools declared by this config root. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.tools">tools</a></code> | <code>{[ key: string ]: any[]}</code> | dev tools to use. |
+| <code><a href="#mise-projen.MiseTomlSchema.property.upgradePrs">upgradePrs</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs">MiseTomlSchemaUpgradePrs</a></code> | [experimental] groups that split `mise upgrade --pr` into one pull request each. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.vars">vars</a></code> | <code><a href="#mise-projen.Vars">Vars</a></code> | variables to set for use in config templates. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.watchFiles">watchFiles</a></code> | <code>any[]</code> | files to watch for changes and run scripts when modified. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.wrappers">wrappers</a></code> | <code>{[ key: string ]: any}</code> | commands that intercept a binary name before delegating to the active toolset. |
@@ -2445,6 +2446,18 @@ public readonly tools: {[ key: string ]: any[]};
 - *Type:* {[ key: string ]: any[]}
 
 dev tools to use.
+
+---
+
+##### `upgradePrs`<sup>Optional</sup> <a name="upgradePrs" id="mise-projen.MiseTomlSchema.property.upgradePrs"></a>
+
+```typescript
+public readonly upgradePrs: MiseTomlSchemaUpgradePrs;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaUpgradePrs">MiseTomlSchemaUpgradePrs</a>
+
+[experimental] groups that split `mise upgrade --pr` into one pull request each.
 
 ---
 
@@ -9545,6 +9558,257 @@ a release to follow instead of a `ref`: `latest`, or a version or version prefix
 
 ---
 
+### MiseTomlSchemaUpgradePrs <a name="MiseTomlSchemaUpgradePrs" id="mise-projen.MiseTomlSchemaUpgradePrs"></a>
+
+[experimental] groups that split `mise upgrade --pr` into one pull request each.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaUpgradePrs.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaUpgradePrs } from 'mise-projen'
+
+const miseTomlSchemaUpgradePrs: MiseTomlSchemaUpgradePrs = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.branchPrefix">branchPrefix</a></code> | <code>string</code> | what each group's branch name starts with; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups">MiseTomlSchemaUpgradePrsGroups</a>}</code> | the groups, each opening its own pull request on the branch named after it. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own. |
+
+---
+
+##### `branchPrefix`<sup>Optional</sup> <a name="branchPrefix" id="mise-projen.MiseTomlSchemaUpgradePrs.property.branchPrefix"></a>
+
+```typescript
+public readonly branchPrefix: string;
+```
+
+- *Type:* string
+
+what each group's branch name starts with;
+
+the group's name follows it
+
+---
+
+##### `groups`<sup>Optional</sup> <a name="groups" id="mise-projen.MiseTomlSchemaUpgradePrs.property.groups"></a>
+
+```typescript
+public readonly groups: {[ key: string ]: MiseTomlSchemaUpgradePrsGroups};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups">MiseTomlSchemaUpgradePrsGroups</a>}
+
+the groups, each opening its own pull request on the branch named after it.
+
+---
+
+##### `minimumReleaseAge`<sup>Optional</sup> <a name="minimumReleaseAge" id="mise-projen.MiseTomlSchemaUpgradePrs.property.minimumReleaseAge"></a>
+
+```typescript
+public readonly minimumReleaseAge: string;
+```
+
+- *Type:* string
+
+only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own.
+
+---
+
+### MiseTomlSchemaUpgradePrsGroups <a name="MiseTomlSchemaUpgradePrsGroups" id="mise-projen.MiseTomlSchemaUpgradePrsGroups"></a>
+
+one pull request: the tools and the dependency provider packages it takes, and how it upgrades them;
+
+any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaUpgradePrsGroups } from 'mise-projen'
+
+const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude">ageExclude</a></code> | <code>string[]</code> | packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.breaking">breaking</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking">MiseTomlSchemaUpgradePrsGroupsBreaking</a></code> | "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bump">bump</a></code> | <code>boolean</code> | upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.dir">dir</a></code> | <code>string</code> | the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages">excludePackages</a></code> | <code>string[]</code> | GitHub Actions and Docker images this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, or image:tag); |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePaths">excludePaths</a></code> | <code>string[]</code> | project-relative files or directories the docker provider skips. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludeTools">excludeTools</a></code> | <code>string[]</code> | globs of tools this group leaves to a later group. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.pin">pin</a></code> | <code>boolean</code> | write the exact version each tool resolves to, as `mise upgrade --bump --pin` does; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.sourceUrls">sourceUrls</a></code> | <code>string[]</code> | globs of the source repository URLs this group's packages come from, such as "https://github.com/jdx/*"; a package must match one as well as its provider's globs. Only cargo packages have one, read from each crate's `repository` with `cargo metadata`. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.tools">tools</a></code> | <code>string[]</code> | globs of the tools this group upgrades, as named in [tools]; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.verify">verify</a></code> | <code>string</code> | a task to run after upgrading; |
+
+---
+
+##### `ageExclude`<sup>Optional</sup> <a name="ageExclude" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude"></a>
+
+```typescript
+public readonly ageExclude: string[];
+```
+
+- *Type:* string[]
+
+packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images.
+
+---
+
+##### `breaking`<sup>Optional</sup> <a name="breaking" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.breaking"></a>
+
+```typescript
+public readonly breaking: MiseTomlSchemaUpgradePrsGroupsBreaking;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking">MiseTomlSchemaUpgradePrsGroupsBreaking</a>
+
+"separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking;
+
+tools are never split
+
+---
+
+##### `bump`<sup>Optional</sup> <a name="bump" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bump"></a>
+
+```typescript
+public readonly bump: boolean;
+```
+
+- *Type:* boolean
+
+upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do.
+
+---
+
+##### `dir`<sup>Optional</sup> <a name="dir" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.dir"></a>
+
+```typescript
+public readonly dir: string;
+```
+
+- *Type:* string
+
+the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades;
+
+its tools are those that config declares
+
+---
+
+##### `excludePackages`<sup>Optional</sup> <a name="excludePackages" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages"></a>
+
+```typescript
+public readonly excludePackages: string[];
+```
+
+- *Type:* string[]
+
+GitHub Actions and Docker images this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, or image:tag);
+
+they do not go to a later group, and an excluded action is left alone by every group in the same directory
+
+---
+
+##### `excludePaths`<sup>Optional</sup> <a name="excludePaths" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePaths"></a>
+
+```typescript
+public readonly excludePaths: string[];
+```
+
+- *Type:* string[]
+
+project-relative files or directories the docker provider skips.
+
+---
+
+##### `excludeTools`<sup>Optional</sup> <a name="excludeTools" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludeTools"></a>
+
+```typescript
+public readonly excludeTools: string[];
+```
+
+- *Type:* string[]
+
+globs of tools this group leaves to a later group.
+
+---
+
+##### `minimumReleaseAge`<sup>Optional</sup> <a name="minimumReleaseAge" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.minimumReleaseAge"></a>
+
+```typescript
+public readonly minimumReleaseAge: string;
+```
+
+- *Type:* string
+
+only upgrade to releases older than this duration (7d) or published before this date;
+
+overrides upgrade_prs.minimum_release_age
+
+---
+
+##### `pin`<sup>Optional</sup> <a name="pin" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.pin"></a>
+
+```typescript
+public readonly pin: boolean;
+```
+
+- *Type:* boolean
+
+write the exact version each tool resolves to, as `mise upgrade --bump --pin` does;
+
+implies bump for tools
+
+---
+
+##### `sourceUrls`<sup>Optional</sup> <a name="sourceUrls" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.sourceUrls"></a>
+
+```typescript
+public readonly sourceUrls: string[];
+```
+
+- *Type:* string[]
+
+globs of the source repository URLs this group's packages come from, such as "https://github.com/jdx/*"; a package must match one as well as its provider's globs. Only cargo packages have one, read from each crate's `repository` with `cargo metadata`.
+
+---
+
+##### `tools`<sup>Optional</sup> <a name="tools" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.tools"></a>
+
+```typescript
+public readonly tools: string[];
+```
+
+- *Type:* string[]
+
+globs of the tools this group upgrades, as named in [tools];
+
+a tool goes to the first group with bump or pin that matches it and to the first without, and the one with bump then only changes its requirement
+
+---
+
+##### `verify`<sup>Optional</sup> <a name="verify" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.verify"></a>
+
+```typescript
+public readonly verify: string;
+```
+
+- *Type:* string
+
+a task to run after upgrading;
+
+the group opens no pull request if it fails
+
+---
+
 ### Monorepo <a name="Monorepo" id="mise-projen.Monorepo"></a>
 
 Configuration for monorepo task discovery.
@@ -9829,6 +10093,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.gpgVerify">gpgVerify</a></code> | <code>boolean</code> | Verify OpenPGP signatures of Node.js and Swift downloads. |
 | <code><a href="#mise-projen.Settings.property.history">history</a></code> | <code><a href="#mise-projen.SettingsHistory">SettingsHistory</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.hookEnv">hookEnv</a></code> | <code><a href="#mise-projen.SettingsHookEnv">SettingsHookEnv</a></code> | *No description.* |
+| <code><a href="#mise-projen.Settings.property.http">http</a></code> | <code><a href="#mise-projen.SettingsHttp">SettingsHttp</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.httpDownloadTimeout">httpDownloadTimeout</a></code> | <code>string</code> | Total time allowed to download one file, including retries. |
 | <code><a href="#mise-projen.Settings.property.httpRetries">httpRetries</a></code> | <code>number</code> | Number of retries after a transient HTTP failure. |
 | <code><a href="#mise-projen.Settings.property.httpTimeout">httpTimeout</a></code> | <code>string</code> | Timeout for connecting or waiting between reads during HTTP requests. |
@@ -9881,6 +10146,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.preferOffline">preferOffline</a></code> | <code>boolean</code> | Use cached version lists instead of fetching new ones, and go to the network only when nothing is cached. |
 | <code><a href="#mise-projen.Settings.property.prereleases">prereleases</a></code> | <code>boolean</code> | Include prereleases in `mise ls-remote`, `latest` and prefix matching for every tool. |
 | <code><a href="#mise-projen.Settings.property.profile">profile</a></code> | <code>string</code> | Older name for the `env` setting; |
+| <code><a href="#mise-projen.Settings.property.prompt">prompt</a></code> | <code>boolean</code> | Allow mise to ask interactive questions. |
 | <code><a href="#mise-projen.Settings.property.provenanceApiFailuresFatal">provenanceApiFailuresFatal</a></code> | <code>boolean</code> | Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried. |
 | <code><a href="#mise-projen.Settings.property.prune">prune</a></code> | <code><a href="#mise-projen.SettingsPrune">SettingsPrune</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.pypi">pypi</a></code> | <code><a href="#mise-projen.SettingsPypi">SettingsPypi</a></code> | *No description.* |
@@ -10765,6 +11031,16 @@ public readonly hookEnv: SettingsHookEnv;
 
 ---
 
+##### `http`<sup>Optional</sup> <a name="http" id="mise-projen.Settings.property.http"></a>
+
+```typescript
+public readonly http: SettingsHttp;
+```
+
+- *Type:* <a href="#mise-projen.SettingsHttp">SettingsHttp</a>
+
+---
+
 ##### `httpDownloadTimeout`<sup>Optional</sup> <a name="httpDownloadTimeout" id="mise-projen.Settings.property.httpDownloadTimeout"></a>
 
 ```typescript
@@ -11390,6 +11666,20 @@ public readonly profile: string;
 Older name for the `env` setting;
 
 use `MISE_ENV` instead.
+
+---
+
+##### `prompt`<sup>Optional</sup> <a name="prompt" id="mise-projen.Settings.property.prompt"></a>
+
+```typescript
+public readonly prompt: boolean;
+```
+
+- *Type:* boolean
+
+Allow mise to ask interactive questions.
+
+Set to `false` to make it fail instead.
 
 ---
 
@@ -13389,6 +13679,107 @@ public readonly chpwdOnly: boolean;
 - *Type:* boolean
 
 Run the shell hook's full config check only when you change directories, not at every prompt.
+
+---
+
+### SettingsHttp <a name="SettingsHttp" id="mise-projen.SettingsHttp"></a>
+
+#### Initializer <a name="Initializer" id="mise-projen.SettingsHttp.Initializer"></a>
+
+```typescript
+import { SettingsHttp } from 'mise-projen'
+
+const settingsHttp: SettingsHttp = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.SettingsHttp.property.credentials">credentials</a></code> | <code>{[ key: string ]: <a href="#mise-projen.SettingsHttpCredentials">SettingsHttpCredentials</a>}</code> | Credentials mise sends to specific hosts, from a command or a Git credential helper run at request time. |
+
+---
+
+##### `credentials`<sup>Optional</sup> <a name="credentials" id="mise-projen.SettingsHttp.property.credentials"></a>
+
+```typescript
+public readonly credentials: {[ key: string ]: SettingsHttpCredentials};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.SettingsHttpCredentials">SettingsHttpCredentials</a>}
+
+Credentials mise sends to specific hosts, from a command or a Git credential helper run at request time.
+
+---
+
+### SettingsHttpCredentials <a name="SettingsHttpCredentials" id="mise-projen.SettingsHttpCredentials"></a>
+
+#### Initializer <a name="Initializer" id="mise-projen.SettingsHttpCredentials.Initializer"></a>
+
+```typescript
+import { SettingsHttpCredentials } from 'mise-projen'
+
+const settingsHttpCredentials: SettingsHttpCredentials = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.SettingsHttpCredentials.property.command">command</a></code> | <code>string</code> | Shell command that prints the secret on stdout. |
+| <code><a href="#mise-projen.SettingsHttpCredentials.property.gitCredentials">gitCredentials</a></code> | <code>boolean</code> | Ask `git credential fill` for the host. |
+| <code><a href="#mise-projen.SettingsHttpCredentials.property.scheme">scheme</a></code> | <code><a href="#mise-projen.SettingsHttpCredentialsScheme">SettingsHttpCredentialsScheme</a></code> | How to send the secret: `Authorization: Bearer` or HTTP Basic. |
+| <code><a href="#mise-projen.SettingsHttpCredentials.property.username">username</a></code> | <code>string</code> | With `scheme = "basic"`, the user name; |
+
+---
+
+##### `command`<sup>Optional</sup> <a name="command" id="mise-projen.SettingsHttpCredentials.property.command"></a>
+
+```typescript
+public readonly command: string;
+```
+
+- *Type:* string
+
+Shell command that prints the secret on stdout.
+
+---
+
+##### `gitCredentials`<sup>Optional</sup> <a name="gitCredentials" id="mise-projen.SettingsHttpCredentials.property.gitCredentials"></a>
+
+```typescript
+public readonly gitCredentials: boolean;
+```
+
+- *Type:* boolean
+
+Ask `git credential fill` for the host.
+
+---
+
+##### `scheme`<sup>Optional</sup> <a name="scheme" id="mise-projen.SettingsHttpCredentials.property.scheme"></a>
+
+```typescript
+public readonly scheme: SettingsHttpCredentialsScheme;
+```
+
+- *Type:* <a href="#mise-projen.SettingsHttpCredentialsScheme">SettingsHttpCredentialsScheme</a>
+
+How to send the secret: `Authorization: Bearer` or HTTP Basic.
+
+---
+
+##### `username`<sup>Optional</sup> <a name="username" id="mise-projen.SettingsHttpCredentials.property.username"></a>
+
+```typescript
+public readonly username: string;
+```
+
+- *Type:* string
+
+With `scheme = "basic"`, the user name;
+
+`command` then prints only the password.
 
 ---
 
@@ -18272,6 +18663,35 @@ symlink.
 ---
 
 
+### MiseTomlSchemaUpgradePrsGroupsBreaking <a name="MiseTomlSchemaUpgradePrsGroupsBreaking" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking"></a>
+
+"separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking;
+
+tools are never split
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.TOGETHER">TOGETHER</a></code> | breaking updates stay in the group's pull request (together). |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.SEPARATE">SEPARATE</a></code> | each breaking update gets a pull request of its own (separate). |
+
+---
+
+##### `TOGETHER` <a name="TOGETHER" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.TOGETHER"></a>
+
+breaking updates stay in the group's pull request (together).
+
+---
+
+
+##### `SEPARATE` <a name="SEPARATE" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.SEPARATE"></a>
+
+each breaking update gets a pull request of its own (separate).
+
+---
+
+
 ### SettingsColorTheme <a name="SettingsColorTheme" id="mise-projen.SettingsColorTheme"></a>
 
 Color theme for interactive prompts, such as the task picker in `mise run`.
@@ -18475,6 +18895,33 @@ fetch-only.
 ##### `MANUAL` <a name="MANUAL" id="mise-projen.SettingsHistorySync.MANUAL"></a>
 
 manual.
+
+---
+
+
+### SettingsHttpCredentialsScheme <a name="SettingsHttpCredentialsScheme" id="mise-projen.SettingsHttpCredentialsScheme"></a>
+
+How to send the secret: `Authorization: Bearer` or HTTP Basic.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.SettingsHttpCredentialsScheme.BEARER">BEARER</a></code> | bearer. |
+| <code><a href="#mise-projen.SettingsHttpCredentialsScheme.BASIC">BASIC</a></code> | basic. |
+
+---
+
+##### `BEARER` <a name="BEARER" id="mise-projen.SettingsHttpCredentialsScheme.BEARER"></a>
+
+bearer.
+
+---
+
+
+##### `BASIC` <a name="BASIC" id="mise-projen.SettingsHttpCredentialsScheme.BASIC"></a>
+
+basic.
 
 ---
 
