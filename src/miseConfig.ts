@@ -125,6 +125,13 @@ export interface MiseTomlSchema {
   readonly plugins?: { [key: string]: string };
 
   /**
+   * [experimental] native packages for this project, keyed by name or `provider:name` with provider-specific version requirements
+   *
+   * @schema MiseTomlSchema#packages
+   */
+  readonly packages?: { [key: string]: string };
+
+  /**
    * [experimental] configure deps providers
    *
    * @schema MiseTomlSchema#deps
@@ -302,6 +309,7 @@ export function toJson_MiseTomlSchema(obj: MiseTomlSchema | undefined): Record<s
     'secrets': toJson_MiseTomlSchemaSecrets(obj.secrets),
     'redactions': obj.redactions?.map(y => y),
     'plugins': ((obj.plugins) === undefined) ? undefined : (Object.entries(obj.plugins).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
+    'packages': ((obj.packages) === undefined) ? undefined : (Object.entries(obj.packages).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'deps': toJson_MiseTomlSchemaDeps(obj.deps),
     'oci': toJson_MiseTomlSchemaOci(obj.oci),
     'settings': toJson_Settings(obj.settings),
@@ -1392,6 +1400,11 @@ export interface Settings {
   readonly netrcFile?: string;
 
   /**
+   * @schema settings#nix
+   */
+  readonly nix?: SettingsNix;
+
+  /**
    * Do not load environment variables from config files.
    *
    * @schema settings#no_env
@@ -2047,6 +2060,7 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'minimum_release_age_excludes': obj.minimumReleaseAgeExcludes?.map(y => y),
     'netrc': obj.netrc,
     'netrc_file': obj.netrcFile,
+    'nix': toJson_SettingsNix(obj.nix),
     'no_env': obj.noEnv,
     'no_hooks': obj.noHooks,
     'node': toJson_SettingsNode(obj.node),
@@ -2402,7 +2416,7 @@ export interface MiseTomlSchemaBootstrap {
   readonly tools?: { [key: string]: MiseTomlSchemaBootstrapTools };
 
   /**
-   * settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; which keys a plugin accepts is up to the plugin
+   * settings that mise bootstrap applies: the built-in git, host and macos, and each bootstrap settings plugin's, keyed by plugin name; which keys a plugin accepts is up to the plugin
    *
    * @schema MiseTomlSchemaBootstrap#settings
    */
@@ -2876,6 +2890,13 @@ export interface MiseTomlSchemaUpgradePrs {
   readonly branchPrefix?: string;
 
   /**
+   * author emails, such as a CI bot's, whose commits on top of mise's commit are fixups: mise keeps them while it has nothing new for the pull request and replaces them with its next update, instead of leaving the branch alone as it does for other commits. Matched without regard to case. A commit whose message ends with a `Mise-Upgrade-Fixup: <branch>` trailer is a fixup whoever made it
+   *
+   * @schema MiseTomlSchemaUpgradePrs#fixup_authors
+   */
+  readonly fixupAuthors?: string[];
+
+  /**
    * the groups, each opening its own pull request on the branch named after it
    *
    * @schema MiseTomlSchemaUpgradePrs#groups
@@ -2893,6 +2914,7 @@ export function toJson_MiseTomlSchemaUpgradePrs(obj: MiseTomlSchemaUpgradePrs | 
   const result = {
     'minimum_release_age': obj.minimumReleaseAge,
     'branch_prefix': obj.branchPrefix,
+    'fixup_authors': obj.fixupAuthors?.map(y => y),
     'groups': ((obj.groups) === undefined) ? undefined : (Object.entries(obj.groups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaUpgradePrsGroups(i[1]) }), {})),
   };
   // filter undefined values
@@ -4292,6 +4314,49 @@ export enum SettingsLogLevel {
   /** error */
   ERROR = "error",
 }
+
+/**
+ * @schema SettingsNix
+ */
+export interface SettingsNix {
+  /**
+   * Build Nix flake outputs and dev shell inputs that the signed cache lacks.
+   *
+   * @schema SettingsNix#local_builds
+   */
+  readonly localBuilds?: boolean;
+
+  /**
+   * Prefer the experimental Nix backend for registry tools that offer it on this platform.
+   *
+   * @schema SettingsNix#prefer
+   */
+  readonly prefer?: boolean;
+
+  /**
+   * Use a /nix/store set up for you with `mise nix store setup` for flake commands, with no relocation.
+   *
+   * @schema SettingsNix#system_store
+   */
+  readonly systemStore?: boolean;
+}
+
+/**
+ * Converts an object of type 'SettingsNix' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_SettingsNix(obj: SettingsNix | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'local_builds': obj.localBuilds,
+    'prefer': obj.prefer,
+    'system_store': obj.systemStore,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
  * @schema SettingsNode
@@ -7497,6 +7562,20 @@ export interface MiseTomlSchemaBootstrapUsers {
    * @schema MiseTomlSchemaBootstrapUsers#hidden
    */
   readonly hidden?: boolean;
+
+  /**
+   * the user's only sub-UID range in /etc/subuid, for rootless containers; Linux only
+   *
+   * @schema MiseTomlSchemaBootstrapUsers#subuids
+   */
+  readonly subuids?: MiseTomlSchemaBootstrapUsersSubuids;
+
+  /**
+   * the user's only sub-GID range in /etc/subgid, for rootless containers; Linux only
+   *
+   * @schema MiseTomlSchemaBootstrapUsers#subgids
+   */
+  readonly subgids?: MiseTomlSchemaBootstrapUsersSubgids;
 }
 
 /**
@@ -7520,6 +7599,8 @@ export function toJson_MiseTomlSchemaBootstrapUsers(obj: MiseTomlSchemaBootstrap
     'move_home': obj.moveHome,
     'remove_home': obj.removeHome,
     'hidden': obj.hidden,
+    'subuids': toJson_MiseTomlSchemaBootstrapUsersSubuids(obj.subuids),
+    'subgids': toJson_MiseTomlSchemaBootstrapUsersSubgids(obj.subgids),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7609,7 +7690,7 @@ export function toJson_MiseTomlSchemaBootstrapTools(obj: MiseTomlSchemaBootstrap
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; which keys a plugin accepts is up to the plugin
+ * settings that mise bootstrap applies: the built-in git, host and macos, and each bootstrap settings plugin's, keyed by plugin name; which keys a plugin accepts is up to the plugin
  *
  * @schema MiseTomlSchemaBootstrapSettings
  */
@@ -7620,6 +7701,13 @@ export interface MiseTomlSchemaBootstrapSettings {
    * @schema MiseTomlSchemaBootstrapSettings#macos
    */
   readonly macos?: MiseTomlSchemaBootstrapSettingsMacos;
+
+  /**
+   * the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`; `host` is built in, not a plugin
+   *
+   * @schema MiseTomlSchemaBootstrapSettings#host
+   */
+  readonly host?: MiseTomlSchemaBootstrapSettingsHost;
 
   /**
    * global Git configuration that `git config --global` writes, by section, such as user.email or url."git@github.com:".insteadOf; `git` is built in, not a plugin
@@ -7638,6 +7726,7 @@ export function toJson_MiseTomlSchemaBootstrapSettings(obj: MiseTomlSchemaBootst
   if (obj === undefined) { return undefined; }
   const result = {
     'macos': toJson_MiseTomlSchemaBootstrapSettingsMacos(obj.macos),
+    'host': toJson_MiseTomlSchemaBootstrapSettingsHost(obj.host),
     'git': ((obj.git) === undefined) ? undefined : (Object.entries(obj.git).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: ((i[1]) === undefined) ? undefined : (Object.entries(i[1]).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})) }), {})) }), {})),
   };
   // filter undefined values
@@ -7861,6 +7950,13 @@ export interface MiseTomlSchemaUpgradePrsGroups {
    * @schema MiseTomlSchemaUpgradePrsGroups#verify
    */
   readonly verify?: string;
+
+  /**
+   * turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; a breaking update that breaking = "separate" splits off waits for review
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#automerge
+   */
+  readonly automerge?: boolean;
 }
 
 /**
@@ -7883,6 +7979,7 @@ export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgrade
     'exclude_packages': obj.excludePackages?.map(y => y),
     'source_urls': obj.sourceUrls?.map(y => y),
     'verify': obj.verify,
+    'automerge': obj.automerge,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -9605,6 +9702,13 @@ export interface BootstrapAptSources {
    * @schema BootstrapAptSources#fingerprint
    */
   readonly fingerprint?: string[];
+
+  /**
+   * present (the default) or absent; absent removes the source file mise wrote for this entry, and a deleted entry leaves it in place
+   *
+   * @schema BootstrapAptSources#state
+   */
+  readonly state?: BootstrapAptSourcesState;
 }
 
 /**
@@ -9622,6 +9726,7 @@ export function toJson_BootstrapAptSources(obj: BootstrapAptSources | undefined)
     'architectures': obj.architectures,
     'key': obj.key,
     'fingerprint': obj.fingerprint?.map(y => y),
+    'state': obj.state,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -9680,6 +9785,80 @@ export enum MiseTomlSchemaBootstrapUsersState {
   /** absent */
   ABSENT = "absent",
 }
+
+/**
+ * the user's only sub-UID range in /etc/subuid, for rootless containers; Linux only
+ *
+ * @schema MiseTomlSchemaBootstrapUsersSubuids
+ */
+export interface MiseTomlSchemaBootstrapUsersSubuids {
+  /**
+   * first ID of the range
+   *
+   * @schema MiseTomlSchemaBootstrapUsersSubuids#start
+   */
+  readonly start: number;
+
+  /**
+   * number of IDs in the range
+   *
+   * @schema MiseTomlSchemaBootstrapUsersSubuids#count
+   */
+  readonly count: number;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapUsersSubuids' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapUsersSubuids(obj: MiseTomlSchemaBootstrapUsersSubuids | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'start': obj.start,
+    'count': obj.count,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * the user's only sub-GID range in /etc/subgid, for rootless containers; Linux only
+ *
+ * @schema MiseTomlSchemaBootstrapUsersSubgids
+ */
+export interface MiseTomlSchemaBootstrapUsersSubgids {
+  /**
+   * first ID of the range
+   *
+   * @schema MiseTomlSchemaBootstrapUsersSubgids#start
+   */
+  readonly start: number;
+
+  /**
+   * number of IDs in the range
+   *
+   * @schema MiseTomlSchemaBootstrapUsersSubgids#count
+   */
+  readonly count: number;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapUsersSubgids' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapUsersSubgids(obj: MiseTomlSchemaBootstrapUsersSubgids | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'start': obj.start,
+    'count': obj.count,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
  * the public keys that may log in as one user
@@ -9906,6 +10085,43 @@ export function toJson_MiseTomlSchemaBootstrapSettingsMacos(obj: MiseTomlSchemaB
     'power': ((obj.power) === undefined) ? undefined : (Object.entries(obj.power).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1]?.value }), {})),
     'expect': toJson_MiseTomlSchemaBootstrapSettingsMacosExpect(obj.expect),
     'spotlight': toJson_MiseTomlSchemaBootstrapSettingsMacosSpotlight(obj.spotlight),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`; `host` is built in, not a plugin
+ *
+ * @schema MiseTomlSchemaBootstrapSettingsHost
+ */
+export interface MiseTomlSchemaBootstrapSettingsHost {
+  /**
+   * the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsHost#hostname
+   */
+  readonly hostname?: string;
+
+  /**
+   * the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux and systemsetup on macOS; a Tera template
+   *
+   * @schema MiseTomlSchemaBootstrapSettingsHost#timezone
+   */
+  readonly timezone?: string;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapSettingsHost' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapSettingsHost(obj: MiseTomlSchemaBootstrapSettingsHost | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'hostname': obj.hostname,
+    'timezone': obj.timezone,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -11137,6 +11353,18 @@ export function toJson_MiseTomlSchemaBootstrapLinuxSystemdUnits(obj: MiseTomlSch
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
 }
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * present (the default) or absent; absent removes the source file mise wrote for this entry, and a deleted entry leaves it in place
+ *
+ * @schema BootstrapAptSourcesState
+ */
+export enum BootstrapAptSourcesState {
+  /** present */
+  PRESENT = "present",
+  /** absent */
+  ABSENT = "absent",
+}
 
 /**
  * "ensure" adds the declared keys and keeps the others; "exact" writes only the declared keys and removes every other one, after a backup
