@@ -354,6 +354,7 @@ const bootstrapAptSources: BootstrapAptSources = { ... }
 | <code><a href="#mise-projen.BootstrapAptSources.property.fingerprint">fingerprint</a></code> | <code>string[]</code> | full primary key fingerprint(s) the signing key must have; |
 | <code><a href="#mise-projen.BootstrapAptSources.property.key">key</a></code> | <code>string</code> | http(s) URL of the repository's signing key, armored or binary. |
 | <code><a href="#mise-projen.BootstrapAptSources.property.ppa">ppa</a></code> | <code>string</code> | Launchpad PPA as owner/archive, such as git-core/ppa; |
+| <code><a href="#mise-projen.BootstrapAptSources.property.state">state</a></code> | <code><a href="#mise-projen.BootstrapAptSourcesState">BootstrapAptSourcesState</a></code> | present (the default) or absent; |
 | <code><a href="#mise-projen.BootstrapAptSources.property.suites">suites</a></code> | <code>string</code> | suite(s), space-separated; |
 | <code><a href="#mise-projen.BootstrapAptSources.property.uris">uris</a></code> | <code>string</code> | repository URL(s), space-separated. |
 
@@ -422,6 +423,20 @@ public readonly ppa: string;
 Launchpad PPA as owner/archive, such as git-core/ppa;
 
 added on Ubuntu and Ubuntu-based releases only
+
+---
+
+##### `state`<sup>Optional</sup> <a name="state" id="mise-projen.BootstrapAptSources.property.state"></a>
+
+```typescript
+public readonly state: BootstrapAptSourcesState;
+```
+
+- *Type:* <a href="#mise-projen.BootstrapAptSourcesState">BootstrapAptSourcesState</a>
+
+present (the default) or absent;
+
+absent removes the source file mise wrote for this entry, and a deleted entry leaves it in place
 
 ---
 
@@ -1996,6 +2011,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | <code><a href="#mise-projen.MiseTomlSchema.property.monorepo">monorepo</a></code> | <code><a href="#mise-projen.Monorepo">Monorepo</a></code> | configuration for monorepo task discovery. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.monorepoRoot">monorepoRoot</a></code> | <code>boolean</code> | marks this config as a monorepo root for task path syntax. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.oci">oci</a></code> | <code><a href="#mise-projen.MiseTomlSchemaOci">MiseTomlSchemaOci</a></code> | [experimental] configuration for `mise oci build`. |
+| <code><a href="#mise-projen.MiseTomlSchema.property.packages">packages</a></code> | <code>{[ key: string ]: string}</code> | [experimental] native packages for this project, keyed by name or `provider:name` with provider-specific version requirements. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.plugins">plugins</a></code> | <code>{[ key: string ]: string}</code> | plugins to use. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.redactions">redactions</a></code> | <code>string[]</code> | env or vars keys to redact from logs. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.secrets">secrets</a></code> | <code><a href="#mise-projen.MiseTomlSchemaSecrets">MiseTomlSchemaSecrets</a></code> | [experimental] Sources for mise secrets: values resolved only when mise starts a task or `mise x` command that was granted them. |
@@ -2303,6 +2319,18 @@ public readonly oci: MiseTomlSchemaOci;
 
 ---
 
+##### `packages`<sup>Optional</sup> <a name="packages" id="mise-projen.MiseTomlSchema.property.packages"></a>
+
+```typescript
+public readonly packages: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+
+[experimental] native packages for this project, keyed by name or `provider:name` with provider-specific version requirements.
+
+---
+
 ##### `plugins`<sup>Optional</sup> <a name="plugins" id="mise-projen.MiseTomlSchema.property.plugins"></a>
 
 ```typescript
@@ -2533,7 +2561,7 @@ const miseTomlSchemaBootstrap: MiseTomlSchemaBootstrap = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.repos">repos</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRepos">MiseTomlSchemaBootstrapRepos</a>}</code> | git repositories to clone or update with `mise bootstrap repos apply`, keyed by target path. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.secrets">secrets</a></code> | <code>{[ key: string ]: any}</code> | sensitive bootstrap inputs read from environment variables, keyed by secret name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.services">services</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapServices">MiseTomlSchemaBootstrapServices</a>}</code> | System services and portable user services managed by mise bootstrap, keyed by service name. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.settings">settings</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings">MiseTomlSchemaBootstrapSettings</a></code> | settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.settings">settings</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings">MiseTomlSchemaBootstrapSettings</a></code> | settings that mise bootstrap applies: the built-in git, host and macos, and each bootstrap settings plugin's, keyed by plugin name; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.ssh">ssh</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh">MiseTomlSchemaBootstrapSsh</a></code> | SSH trust: the keys that may log in as each user, and the current user's client Host entries. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.tools">tools</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapTools">MiseTomlSchemaBootstrapTools</a>}</code> | tools that mise bootstrap installs as another account, keyed by account name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.user">user</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUser">MiseTomlSchemaBootstrapUser</a></code> | current-user bootstrap settings. |
@@ -2791,7 +2819,7 @@ public readonly settings: MiseTomlSchemaBootstrapSettings;
 
 - *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettings">MiseTomlSchemaBootstrapSettings</a>
 
-settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name;
+settings that mise bootstrap applies: the built-in git, host and macos, and each bootstrap settings plugin's, keyed by plugin name;
 
 which keys a plugin accepts is up to the plugin
 
@@ -7398,7 +7426,7 @@ how long to keep running the check before giving up, such as "15m".
 
 ### MiseTomlSchemaBootstrapSettings <a name="MiseTomlSchemaBootstrapSettings" id="mise-projen.MiseTomlSchemaBootstrapSettings"></a>
 
-settings that mise bootstrap applies: the built-in git and macos, and each bootstrap settings plugin's, keyed by plugin name;
+settings that mise bootstrap applies: the built-in git, host and macos, and each bootstrap settings plugin's, keyed by plugin name;
 
 which keys a plugin accepts is up to the plugin
 
@@ -7415,6 +7443,7 @@ const miseTomlSchemaBootstrapSettings: MiseTomlSchemaBootstrapSettings = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.git">git</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | global Git configuration that `git config --global` writes, by section, such as user.email or url."git@github.com:".insteadOf; `git` is built in, not a plugin. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.host">host</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost">MiseTomlSchemaBootstrapSettingsHost</a></code> | the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.macos">macos</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos">MiseTomlSchemaBootstrapSettingsMacos</a></code> | macOS preferences, written the way `defaults write` writes them; |
 
 ---
@@ -7431,6 +7460,20 @@ global Git configuration that `git config --global` writes, by section, such as 
 
 ---
 
+##### `host`<sup>Optional</sup> <a name="host" id="mise-projen.MiseTomlSchemaBootstrapSettings.property.host"></a>
+
+```typescript
+public readonly host: MiseTomlSchemaBootstrapSettingsHost;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost">MiseTomlSchemaBootstrapSettingsHost</a>
+
+the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`;
+
+`host` is built in, not a plugin
+
+---
+
 ##### `macos`<sup>Optional</sup> <a name="macos" id="mise-projen.MiseTomlSchemaBootstrapSettings.property.macos"></a>
 
 ```typescript
@@ -7442,6 +7485,55 @@ public readonly macos: MiseTomlSchemaBootstrapSettingsMacos;
 macOS preferences, written the way `defaults write` writes them;
 
 `macos` is built in, not a plugin
+
+---
+
+### MiseTomlSchemaBootstrapSettingsHost <a name="MiseTomlSchemaBootstrapSettingsHost" id="mise-projen.MiseTomlSchemaBootstrapSettingsHost"></a>
+
+the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`;
+
+`host` is built in, not a plugin
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapSettingsHost.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSettingsHost } from 'mise-projen'
+
+const miseTomlSchemaBootstrapSettingsHost: MiseTomlSchemaBootstrapSettingsHost = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.hostname">hostname</a></code> | <code>string</code> | the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.timezone">timezone</a></code> | <code>string</code> | the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux and systemsetup on macOS; |
+
+---
+
+##### `hostname`<sup>Optional</sup> <a name="hostname" id="mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.hostname"></a>
+
+```typescript
+public readonly hostname: string;
+```
+
+- *Type:* string
+
+the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone.
+
+---
+
+##### `timezone`<sup>Optional</sup> <a name="timezone" id="mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.timezone"></a>
+
+```typescript
+public readonly timezone: string;
+```
+
+- *Type:* string
+
+the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux and systemsetup on macOS;
+
+a Tera template
 
 ---
 
@@ -8211,6 +8303,8 @@ const miseTomlSchemaBootstrapUsers: MiseTomlSchemaBootstrapUsers = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.removeHome">removeHome</a></code> | <code>boolean</code> | remove the home directory when removing the user. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.shell">shell</a></code> | <code>string</code> | login shell; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersState">MiseTomlSchemaBootstrapUsersState</a></code> | whether the user should exist. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.subgids">subgids</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubgids">MiseTomlSchemaBootstrapUsersSubgids</a></code> | the user's only sub-GID range in /etc/subgid, for rootless containers; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.subuids">subuids</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubuids">MiseTomlSchemaBootstrapUsersSubuids</a></code> | the user's only sub-UID range in /etc/subuid, for rootless containers; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.system">system</a></code> | <code>boolean</code> | create a system user. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.uid">uid</a></code> | <code>number</code> | numeric user ID; |
 
@@ -8356,6 +8450,34 @@ whether the user should exist.
 
 ---
 
+##### `subgids`<sup>Optional</sup> <a name="subgids" id="mise-projen.MiseTomlSchemaBootstrapUsers.property.subgids"></a>
+
+```typescript
+public readonly subgids: MiseTomlSchemaBootstrapUsersSubgids;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubgids">MiseTomlSchemaBootstrapUsersSubgids</a>
+
+the user's only sub-GID range in /etc/subgid, for rootless containers;
+
+Linux only
+
+---
+
+##### `subuids`<sup>Optional</sup> <a name="subuids" id="mise-projen.MiseTomlSchemaBootstrapUsers.property.subuids"></a>
+
+```typescript
+public readonly subuids: MiseTomlSchemaBootstrapUsersSubuids;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubuids">MiseTomlSchemaBootstrapUsersSubuids</a>
+
+the user's only sub-UID range in /etc/subuid, for rootless containers;
+
+Linux only
+
+---
+
 ##### `system`<sup>Optional</sup> <a name="system" id="mise-projen.MiseTomlSchemaBootstrapUsers.property.system"></a>
 
 ```typescript
@@ -8379,6 +8501,100 @@ public readonly uid: number;
 numeric user ID;
 
 required to create a user on macOS
+
+---
+
+### MiseTomlSchemaBootstrapUsersSubgids <a name="MiseTomlSchemaBootstrapUsersSubgids" id="mise-projen.MiseTomlSchemaBootstrapUsersSubgids"></a>
+
+the user's only sub-GID range in /etc/subgid, for rootless containers;
+
+Linux only
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapUsersSubgids.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapUsersSubgids } from 'mise-projen'
+
+const miseTomlSchemaBootstrapUsersSubgids: MiseTomlSchemaBootstrapUsersSubgids = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubgids.property.count">count</a></code> | <code>number</code> | number of IDs in the range. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubgids.property.start">start</a></code> | <code>number</code> | first ID of the range. |
+
+---
+
+##### `count`<sup>Required</sup> <a name="count" id="mise-projen.MiseTomlSchemaBootstrapUsersSubgids.property.count"></a>
+
+```typescript
+public readonly count: number;
+```
+
+- *Type:* number
+
+number of IDs in the range.
+
+---
+
+##### `start`<sup>Required</sup> <a name="start" id="mise-projen.MiseTomlSchemaBootstrapUsersSubgids.property.start"></a>
+
+```typescript
+public readonly start: number;
+```
+
+- *Type:* number
+
+first ID of the range.
+
+---
+
+### MiseTomlSchemaBootstrapUsersSubuids <a name="MiseTomlSchemaBootstrapUsersSubuids" id="mise-projen.MiseTomlSchemaBootstrapUsersSubuids"></a>
+
+the user's only sub-UID range in /etc/subuid, for rootless containers;
+
+Linux only
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapUsersSubuids.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapUsersSubuids } from 'mise-projen'
+
+const miseTomlSchemaBootstrapUsersSubuids: MiseTomlSchemaBootstrapUsersSubuids = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubuids.property.count">count</a></code> | <code>number</code> | number of IDs in the range. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsersSubuids.property.start">start</a></code> | <code>number</code> | first ID of the range. |
+
+---
+
+##### `count`<sup>Required</sup> <a name="count" id="mise-projen.MiseTomlSchemaBootstrapUsersSubuids.property.count"></a>
+
+```typescript
+public readonly count: number;
+```
+
+- *Type:* number
+
+number of IDs in the range.
+
+---
+
+##### `start`<sup>Required</sup> <a name="start" id="mise-projen.MiseTomlSchemaBootstrapUsersSubuids.property.start"></a>
+
+```typescript
+public readonly start: number;
+```
+
+- *Type:* number
+
+first ID of the range.
 
 ---
 
@@ -9575,6 +9791,7 @@ const miseTomlSchemaUpgradePrs: MiseTomlSchemaUpgradePrs = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.branchPrefix">branchPrefix</a></code> | <code>string</code> | what each group's branch name starts with; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.fixupAuthors">fixupAuthors</a></code> | <code>string[]</code> | author emails, such as a CI bot's, whose commits on top of mise's commit are fixups: mise keeps them while it has nothing new for the pull request and replaces them with its next update, instead of leaving the branch alone as it does for other commits. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups">MiseTomlSchemaUpgradePrsGroups</a>}</code> | the groups, each opening its own pull request on the branch named after it. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own. |
 
@@ -9591,6 +9808,20 @@ public readonly branchPrefix: string;
 what each group's branch name starts with;
 
 the group's name follows it
+
+---
+
+##### `fixupAuthors`<sup>Optional</sup> <a name="fixupAuthors" id="mise-projen.MiseTomlSchemaUpgradePrs.property.fixupAuthors"></a>
+
+```typescript
+public readonly fixupAuthors: string[];
+```
+
+- *Type:* string[]
+
+author emails, such as a CI bot's, whose commits on top of mise's commit are fixups: mise keeps them while it has nothing new for the pull request and replaces them with its next update, instead of leaving the branch alone as it does for other commits.
+
+Matched without regard to case. A commit whose message ends with a `Mise-Upgrade-Fixup: <branch>` trailer is a fixup whoever made it
 
 ---
 
@@ -9637,6 +9868,7 @@ const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude">ageExclude</a></code> | <code>string[]</code> | packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automerge">automerge</a></code> | <code>boolean</code> | turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.breaking">breaking</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking">MiseTomlSchemaUpgradePrsGroupsBreaking</a></code> | "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bump">bump</a></code> | <code>boolean</code> | upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.dir">dir</a></code> | <code>string</code> | the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades; |
@@ -9660,6 +9892,20 @@ public readonly ageExclude: string[];
 - *Type:* string[]
 
 packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images.
+
+---
+
+##### `automerge`<sup>Optional</sup> <a name="automerge" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automerge"></a>
+
+```typescript
+public readonly automerge: boolean;
+```
+
+- *Type:* boolean
+
+turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase;
+
+a breaking update that breaking = "separate" splits off waits for review
 
 ---
 
@@ -10125,6 +10371,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.minimumReleaseAgeExcludes">minimumReleaseAgeExcludes</a></code> | <code>string[]</code> | Tools and backends that the configured and default `minimum_release_age` do not apply to. |
 | <code><a href="#mise-projen.Settings.property.netrc">netrc</a></code> | <code>boolean</code> | Use a netrc file for HTTP Basic authentication. |
 | <code><a href="#mise-projen.Settings.property.netrcFile">netrcFile</a></code> | <code>string</code> | Path of the netrc file to use instead of `~/.netrc` (`%USERPROFILE%\_netrc` on Windows). |
+| <code><a href="#mise-projen.Settings.property.nix">nix</a></code> | <code><a href="#mise-projen.SettingsNix">SettingsNix</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.node">node</a></code> | <code><a href="#mise-projen.SettingsNode">SettingsNode</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.noEnv">noEnv</a></code> | <code>boolean</code> | Do not load environment variables from config files. |
 | <code><a href="#mise-projen.Settings.property.noHooks">noHooks</a></code> | <code>boolean</code> | Do not execute hooks from config files. |
@@ -11422,6 +11669,16 @@ public readonly netrcFile: string;
 - *Type:* string
 
 Path of the netrc file to use instead of `~/.netrc` (`%USERPROFILE%\_netrc` on Windows).
+
+---
+
+##### `nix`<sup>Optional</sup> <a name="nix" id="mise-projen.Settings.property.nix"></a>
+
+```typescript
+public readonly nix: SettingsNix;
+```
+
+- *Type:* <a href="#mise-projen.SettingsNix">SettingsNix</a>
 
 ---
 
@@ -13810,6 +14067,62 @@ public readonly shorthandVendor: string;
 - *Type:* string
 
 Vendor used for a Java version without a vendor prefix, such as `java@21`.
+
+---
+
+### SettingsNix <a name="SettingsNix" id="mise-projen.SettingsNix"></a>
+
+#### Initializer <a name="Initializer" id="mise-projen.SettingsNix.Initializer"></a>
+
+```typescript
+import { SettingsNix } from 'mise-projen'
+
+const settingsNix: SettingsNix = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.SettingsNix.property.localBuilds">localBuilds</a></code> | <code>boolean</code> | Build Nix flake outputs and dev shell inputs that the signed cache lacks. |
+| <code><a href="#mise-projen.SettingsNix.property.prefer">prefer</a></code> | <code>boolean</code> | Prefer the experimental Nix backend for registry tools that offer it on this platform. |
+| <code><a href="#mise-projen.SettingsNix.property.systemStore">systemStore</a></code> | <code>boolean</code> | Use a /nix/store set up for you with `mise nix store setup` for flake commands, with no relocation. |
+
+---
+
+##### `localBuilds`<sup>Optional</sup> <a name="localBuilds" id="mise-projen.SettingsNix.property.localBuilds"></a>
+
+```typescript
+public readonly localBuilds: boolean;
+```
+
+- *Type:* boolean
+
+Build Nix flake outputs and dev shell inputs that the signed cache lacks.
+
+---
+
+##### `prefer`<sup>Optional</sup> <a name="prefer" id="mise-projen.SettingsNix.property.prefer"></a>
+
+```typescript
+public readonly prefer: boolean;
+```
+
+- *Type:* boolean
+
+Prefer the experimental Nix backend for registry tools that offer it on this platform.
+
+---
+
+##### `systemStore`<sup>Optional</sup> <a name="systemStore" id="mise-projen.SettingsNix.property.systemStore"></a>
+
+```typescript
+public readonly systemStore: boolean;
+```
+
+- *Type:* boolean
+
+Use a /nix/store set up for you with `mise nix store setup` for flake commands, with no relocation.
 
 ---
 
@@ -17205,6 +17518,35 @@ public readonly value: boolean | string;
 
 
 ## Enums <a name="Enums" id="Enums"></a>
+
+### BootstrapAptSourcesState <a name="BootstrapAptSourcesState" id="mise-projen.BootstrapAptSourcesState"></a>
+
+present (the default) or absent;
+
+absent removes the source file mise wrote for this entry, and a deleted entry leaves it in place
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.BootstrapAptSourcesState.PRESENT">PRESENT</a></code> | present. |
+| <code><a href="#mise-projen.BootstrapAptSourcesState.ABSENT">ABSENT</a></code> | absent. |
+
+---
+
+##### `PRESENT` <a name="PRESENT" id="mise-projen.BootstrapAptSourcesState.PRESENT"></a>
+
+present.
+
+---
+
+
+##### `ABSENT` <a name="ABSENT" id="mise-projen.BootstrapAptSourcesState.ABSENT"></a>
+
+absent.
+
+---
+
 
 ### BootstrapFilePhase <a name="BootstrapFilePhase" id="mise-projen.BootstrapFilePhase"></a>
 
