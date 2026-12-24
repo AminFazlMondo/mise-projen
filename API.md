@@ -1211,6 +1211,7 @@ const depsProvider: DepsProvider = { ... }
 | <code><a href="#mise-projen.DepsProvider.property.env">env</a></code> | <code>{[ key: string ]: string}</code> | Environment variables to set. |
 | <code><a href="#mise-projen.DepsProvider.property.outputs">outputs</a></code> | <code>string[]</code> | Files/directories that should be newer than sources. |
 | <code><a href="#mise-projen.DepsProvider.property.run">run</a></code> | <code>string</code> | Command to run when stale. |
+| <code><a href="#mise-projen.DepsProvider.property.skipIf">skipIf</a></code> | <code>string</code> | Shell command that decides whether the provider is fresh: if it exits 0, `run` is skipped; |
 | <code><a href="#mise-projen.DepsProvider.property.sources">sources</a></code> | <code>string[]</code> | Files/patterns to check for changes. |
 | <code><a href="#mise-projen.DepsProvider.property.timeout">timeout</a></code> | <code>string</code> | Timeout for the run command (e.g., "30s", "5m", "1h"). |
 | <code><a href="#mise-projen.DepsProvider.property.upgrade">upgrade</a></code> | <code>any</code> | Optional provider for mise deps upgrade, independent of installation. |
@@ -1298,6 +1299,20 @@ public readonly run: string;
 - *Type:* string
 
 Command to run when stale.
+
+---
+
+##### `skipIf`<sup>Optional</sup> <a name="skipIf" id="mise-projen.DepsProvider.property.skipIf"></a>
+
+```typescript
+public readonly skipIf: string;
+```
+
+- *Type:* string
+
+Shell command that decides whether the provider is fresh: if it exits 0, `run` is skipped;
+
+any other exit status runs it. Replaces the `sources` and `outputs` checks.
 
 ---
 
@@ -1995,6 +2010,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | <code><a href="#mise-projen.MiseTomlSchema.property.daemonProviders">daemonProviders</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaDaemonProviders">MiseTomlSchemaDaemonProviders</a>}</code> | [experimental] Shared servers owned by the user. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.daemons">daemons</a></code> | <code>{[ key: string ]: any}</code> | [experimental] Project daemons: custom pitchfork commands or managed presets. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.daemonsSettings">daemonsSettings</a></code> | <code><a href="#mise-projen.MiseTomlSchemaDaemonsSettings">MiseTomlSchemaDaemonsSettings</a></code> | [experimental] Project-wide daemon options. |
+| <code><a href="#mise-projen.MiseTomlSchema.property.daemonTemplates">daemonTemplates</a></code> | <code>{[ key: string ]: any}</code> | [experimental] Named sets of daemon keys. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.deps">deps</a></code> | <code><a href="#mise-projen.MiseTomlSchemaDeps">MiseTomlSchemaDeps</a></code> | [experimental] configure deps providers. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.doctor">doctor</a></code> | <code><a href="#mise-projen.Doctor">Doctor</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchema.property.dotenv">dotenv</a></code> | <code>any</code> | dotenv file(s) to load. |
@@ -2118,6 +2134,20 @@ public readonly daemonsSettings: MiseTomlSchemaDaemonsSettings;
 - *Type:* <a href="#mise-projen.MiseTomlSchemaDaemonsSettings">MiseTomlSchemaDaemonsSettings</a>
 
 [experimental] Project-wide daemon options.
+
+---
+
+##### `daemonTemplates`<sup>Optional</sup> <a name="daemonTemplates" id="mise-projen.MiseTomlSchema.property.daemonTemplates"></a>
+
+```typescript
+public readonly daemonTemplates: {[ key: string ]: any};
+```
+
+- *Type:* {[ key: string ]: any}
+
+[experimental] Named sets of daemon keys.
+
+A daemon inherits one with `extends` and sets only what differs.
 
 ---
 
@@ -2977,7 +3007,6 @@ const miseTomlSchemaBootstrapCompose: MiseTomlSchemaBootstrapCompose = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.projectDir">projectDir</a></code> | <code>string</code> | absolute directory containing the Compose project. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.buildValue">buildValue</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapComposeBuild">MiseTomlSchemaBootstrapComposeBuild</a></code> | auto lets Compose decide, always passes --build, never passes --no-build. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.command">command</a></code> | <code>string[]</code> | standalone Compose command. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.dependsOn">dependsOn</a></code> | <code>string[]</code> | bootstrap resource dependencies. |
@@ -2988,29 +3017,19 @@ const miseTomlSchemaBootstrapCompose: MiseTomlSchemaBootstrapCompose = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.files">files</a></code> | <code>string[]</code> | Compose file paths relative to project_dir unless absolute. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.oneshot">oneshot</a></code> | <code>string[]</code> | services that run once and count as converged after exiting with code 0; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.profiles">profiles</a></code> | <code>string[]</code> | Compose profiles to enable, passed with --profile. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.projectDir">projectDir</a></code> | <code>string</code> | absolute directory containing the Compose project. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.projectName">projectName</a></code> | <code>string</code> | optional Compose project name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.pull">pull</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapComposePull">MiseTomlSchemaBootstrapComposePull</a></code> | image pull policy passed to compose up as --pull. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.recreate">recreate</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapComposeRecreate">MiseTomlSchemaBootstrapComposeRecreate</a></code> | auto lets Compose decide, always passes --force-recreate, never passes --no-recreate. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.removeOrphans">removeOrphans</a></code> | <code>boolean</code> | remove containers for services that are no longer in the Compose model. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.renewAnonymousVolumes">renewAnonymousVolumes</a></code> | <code>boolean</code> | pass --renew-anon-volumes to compose up, recreating anonymous volumes. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.services">services</a></code> | <code>string[]</code> | services to manage; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapComposeState">MiseTomlSchemaBootstrapComposeState</a></code> | running (compose up), stopped (compose stop, keeping containers and data), or absent (compose down). |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.sudo">sudo</a></code> | <code>boolean</code> | run every Compose and engine command through sudo, for a project on the system Docker daemon. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.timeout">timeout</a></code> | <code>number</code> | Compose shutdown timeout in seconds. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.wait">wait</a></code> | <code>boolean</code> | pass --wait to compose up, so it waits for services to be running and healthy. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.waitTimeout">waitTimeout</a></code> | <code>number</code> | wait timeout in seconds. |
-
----
-
-##### `projectDir`<sup>Required</sup> <a name="projectDir" id="mise-projen.MiseTomlSchemaBootstrapCompose.property.projectDir"></a>
-
-```typescript
-public readonly projectDir: string;
-```
-
-- *Type:* string
-
-absolute directory containing the Compose project.
 
 ---
 
@@ -3136,6 +3155,18 @@ Compose profiles to enable, passed with --profile.
 
 ---
 
+##### `projectDir`<sup>Optional</sup> <a name="projectDir" id="mise-projen.MiseTomlSchemaBootstrapCompose.property.projectDir"></a>
+
+```typescript
+public readonly projectDir: string;
+```
+
+- *Type:* string
+
+absolute directory containing the Compose project.
+
+---
+
 ##### `projectName`<sup>Optional</sup> <a name="projectName" id="mise-projen.MiseTomlSchemaBootstrapCompose.property.projectName"></a>
 
 ```typescript
@@ -3207,6 +3238,18 @@ public readonly services: string[];
 services to manage;
 
 defaults to every service the files and profiles enable
+
+---
+
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapCompose.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
 
 ---
 
@@ -3289,12 +3332,14 @@ const miseTomlSchemaBootstrapDirectories: MiseTomlSchemaBootstrapDirectories = {
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.group">group</a></code> | <code>string</code> | group that should own the directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.mode">mode</a></code> | <code>string</code> | octal permissions such as "0755"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.notify">notify</a></code> | <code>string[]</code> | system services declared in [bootstrap.services] to reload or restart when mise changes this directory. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.onChange">onChange</a></code> | <code>string[]</code> | command or commands to run after mise changes this directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.owner">owner</a></code> | <code>string</code> | user that should own the directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.permissions">permissions</a></code> | <code>string</code> | the same as mode, under the name [dotfiles] uses; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.phase">phase</a></code> | <code><a href="#mise-projen.BootstrapFilePhase">BootstrapFilePhase</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.recursive">recursive</a></code> | <code>boolean</code> | with state = "absent", delete the directory and everything in it. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.replace">replace</a></code> | <code>boolean</code> | replace a path of another type at the target, such as a file. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectoriesState">MiseTomlSchemaBootstrapDirectoriesState</a></code> | present creates the directory with any missing parents; |
 
 ---
@@ -3336,6 +3381,20 @@ public readonly notify: string[];
 - *Type:* string[]
 
 system services declared in [bootstrap.services] to reload or restart when mise changes this directory.
+
+---
+
+##### `onChange`<sup>Optional</sup> <a name="onChange" id="mise-projen.MiseTomlSchemaBootstrapDirectories.property.onChange"></a>
+
+```typescript
+public readonly onChange: string[];
+```
+
+- *Type:* string[]
+
+command or commands to run after mise changes this directory;
+
+a command that has not succeeded runs again on the next apply
 
 ---
 
@@ -3415,6 +3474,18 @@ replace a path of another type at the target, such as a file.
 
 ---
 
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapDirectories.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
+
+---
+
 ##### `state`<sup>Optional</sup> <a name="state" id="mise-projen.MiseTomlSchemaBootstrapDirectories.property.state"></a>
 
 ```typescript
@@ -3481,12 +3552,14 @@ const miseTomlSchemaBootstrapFiles: MiseTomlSchemaBootstrapFiles = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.id">id</a></code> | <code>string</code> | names the block's marker comments, as in "# >>> mise:<id> >>>"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.mode">mode</a></code> | <code>string</code> | octal permissions such as "0640"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.notify">notify</a></code> | <code>string[]</code> | system services declared in [bootstrap.services] to reload or restart when mise changes this file. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.onChange">onChange</a></code> | <code>string[]</code> | command or commands to run after mise changes this file; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.owner">owner</a></code> | <code>string</code> | user that should own the file; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.permissions">permissions</a></code> | <code>string</code> | the same as mode, under the name [dotfiles] uses; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.phase">phase</a></code> | <code><a href="#mise-projen.BootstrapFilePhase">BootstrapFilePhase</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.removeEmpty">removeEmpty</a></code> | <code>boolean</code> | remove the target when the template renders to empty or whitespace-only content; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.replace">replace</a></code> | <code>boolean</code> | replace a path of another type at the target, such as an empty directory; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.source">source</a></code> | <code>string</code> | file to copy the content from; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFilesState">MiseTomlSchemaBootstrapFilesState</a></code> | present creates or updates the file; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.template">template</a></code> | <code>boolean</code> | render source or content with mise's template engine; |
@@ -3575,6 +3648,20 @@ system services declared in [bootstrap.services] to reload or restart when mise 
 
 ---
 
+##### `onChange`<sup>Optional</sup> <a name="onChange" id="mise-projen.MiseTomlSchemaBootstrapFiles.property.onChange"></a>
+
+```typescript
+public readonly onChange: string[];
+```
+
+- *Type:* string[]
+
+command or commands to run after mise changes this file;
+
+a command that has not succeeded runs again on the next apply
+
+---
+
 ##### `os`<sup>Optional</sup> <a name="os" id="mise-projen.MiseTomlSchemaBootstrapFiles.property.os"></a>
 
 ```typescript
@@ -3652,6 +3739,18 @@ public readonly replace: boolean;
 replace a path of another type at the target, such as an empty directory;
 
 requires source or content
+
+---
+
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapFiles.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
 
 ---
 
@@ -4132,6 +4231,7 @@ const miseTomlSchemaBootstrapLinuxSystemdUnits: MiseTomlSchemaBootstrapLinuxSyst
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.restart">restart</a></code> | <code>string</code> | write Restart in the [Service] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.restartSec">restartSec</a></code> | <code>string</code> | write RestartSec in the [Service] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen">MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen</a></code> | hold a restart or stop of the active unit until a check passes; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.standardError">standardError</a></code> | <code>string</code> | write StandardError in the [Service] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.standardOutput">standardOutput</a></code> | <code>string</code> | write StandardOutput in the [Service] section. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.start">start</a></code> | <code>boolean</code> | restart the unit after writing it; |
@@ -4482,6 +4582,18 @@ public readonly restartWhen: MiseTomlSchemaBootstrapLinuxSystemdUnitsRestartWhen
 hold a restart or stop of the active unit until a check passes;
 
 services only
+
+---
+
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapLinuxSystemdUnits.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
 
 ---
 
@@ -5135,7 +5247,6 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.program">program</a></code> | <code>string</code> | program path for ProgramArguments[0]. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.abandonProcessGroup">abandonProcessGroup</a></code> | <code>boolean</code> | write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.args">args</a></code> | <code>string[]</code> | additional ProgramArguments entries. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | environment variables for EnvironmentVariables. |
@@ -5148,9 +5259,11 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.lowPriorityIo">lowPriorityIo</a></code> | <code>boolean</code> | write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.nice">nice</a></code> | <code>number</code> | write Nice, the niceness of the process, from -20 to 20. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType">MiseTomlSchemaBootstrapMacosLaunchdAgentsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.program">program</a></code> | <code>string</code> | program path for ProgramArguments[0]. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.queueDirectories">queueDirectories</a></code> | <code>string[]</code> | write QueueDirectories (absolute paths; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen">MiseTomlSchemaBootstrapMacosLaunchdAgentsRestartWhen</a></code> | hold a reload of the loaded job until a check passes. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.runAtLoad">runAtLoad</a></code> | <code>boolean</code> | write RunAtLoad. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.softResourceLimits">softResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.startCalendarInterval">startCalendarInterval</a></code> | <code><a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]</code> | write one or more StartCalendarInterval schedules. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.startInterval">startInterval</a></code> | <code>number</code> | write StartInterval in seconds. |
@@ -5159,18 +5272,6 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.stdoutPath">stdoutPath</a></code> | <code>string</code> | write StandardOutPath. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.throttleInterval">throttleInterval</a></code> | <code>number</code> | write ThrottleInterval in seconds. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.workingDirectory">workingDirectory</a></code> | <code>string</code> | write WorkingDirectory. |
-
----
-
-##### `program`<sup>Required</sup> <a name="program" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.program"></a>
-
-```typescript
-public readonly program: string;
-```
-
-- *Type:* string
-
-program path for ProgramArguments[0].
 
 ---
 
@@ -5320,6 +5421,18 @@ write ProcessType, the scheduling band launchd runs the job in.
 
 ---
 
+##### `program`<sup>Optional</sup> <a name="program" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.program"></a>
+
+```typescript
+public readonly program: string;
+```
+
+- *Type:* string
+
+program path for ProgramArguments[0].
+
+---
+
 ##### `queueDirectories`<sup>Optional</sup> <a name="queueDirectories" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.queueDirectories"></a>
 
 ```typescript
@@ -5355,6 +5468,18 @@ public readonly runAtLoad: boolean;
 - *Type:* boolean
 
 write RunAtLoad.
+
+---
+
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
 
 ---
 
@@ -5543,7 +5668,6 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.program">program</a></code> | <code>string</code> | program path for ProgramArguments[0]. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.abandonProcessGroup">abandonProcessGroup</a></code> | <code>boolean</code> | write AbandonProcessGroup, so processes the job started in the background keep running after it exits instead of being killed with its process group. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.args">args</a></code> | <code>string[]</code> | additional ProgramArguments entries. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | environment variables for EnvironmentVariables. |
@@ -5557,10 +5681,12 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.lowPriorityIo">lowPriorityIo</a></code> | <code>boolean</code> | write LowPriorityIO, so the job's disk I/O is throttled like background work without lowering its CPU priority. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.nice">nice</a></code> | <code>number</code> | write Nice, the niceness of the process, from -20 to 20. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.processType">processType</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType">MiseTomlSchemaBootstrapMacosLaunchdDaemonsProcessType</a></code> | write ProcessType, the scheduling band launchd runs the job in. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.program">program</a></code> | <code>string</code> | program path for ProgramArguments[0]. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.queueDirectories">queueDirectories</a></code> | <code>string[]</code> | write QueueDirectories (absolute paths; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.requiresPaths">requiresPaths</a></code> | <code>string[]</code> | absolute paths that must all exist before mise installs and loads the daemon; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen">MiseTomlSchemaBootstrapMacosLaunchdDaemonsRestartWhen</a></code> | hold a reload of the loaded job until a check passes. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.runAtLoad">runAtLoad</a></code> | <code>boolean</code> | write RunAtLoad. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.softResourceLimits">softResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write SoftResourceLimits, the resource limits the program starts with and may raise up to the hard limits. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startCalendarInterval">startCalendarInterval</a></code> | <code><a href="#mise-projen.LaunchdCalendarInterval">LaunchdCalendarInterval</a>[]</code> | write one or more StartCalendarInterval schedules. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.startInterval">startInterval</a></code> | <code>number</code> | write StartInterval in seconds. |
@@ -5570,18 +5696,6 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.throttleInterval">throttleInterval</a></code> | <code>number</code> | write ThrottleInterval in seconds. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.user">user</a></code> | <code>string</code> | write UserName, the account the daemon runs as; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.workingDirectory">workingDirectory</a></code> | <code>string</code> | write WorkingDirectory. |
-
----
-
-##### `program`<sup>Required</sup> <a name="program" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.program"></a>
-
-```typescript
-public readonly program: string;
-```
-
-- *Type:* string
-
-program path for ProgramArguments[0].
 
 ---
 
@@ -5745,6 +5859,18 @@ write ProcessType, the scheduling band launchd runs the job in.
 
 ---
 
+##### `program`<sup>Optional</sup> <a name="program" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.program"></a>
+
+```typescript
+public readonly program: string;
+```
+
+- *Type:* string
+
+program path for ProgramArguments[0].
+
+---
+
 ##### `queueDirectories`<sup>Optional</sup> <a name="queueDirectories" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.queueDirectories"></a>
 
 ```typescript
@@ -5794,6 +5920,18 @@ public readonly runAtLoad: boolean;
 - *Type:* boolean
 
 write RunAtLoad.
+
+---
+
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
 
 ---
 
@@ -7029,26 +7167,15 @@ const miseTomlSchemaBootstrapRepos: MiseTomlSchemaBootstrapRepos = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.url">url</a></code> | <code>string</code> | git repository URL. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.bare">bare</a></code> | <code>boolean</code> | clone with `--bare`, so the path is the repository itself with no working tree; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.config">config</a></code> | <code>string[]</code> | git config for the new repository as `key=value`, or a list of them, passed to `git clone --config`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.depth">depth</a></code> | <code>number</code> | shallow clone depth passed to `git clone --depth`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.filter">filter</a></code> | <code>string</code> | partial clone filter passed to `git clone --filter`, such as `blob:none`; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.optional">optional</a></code> | <code>boolean</code> | when git cannot clone or update this repository, warn and go on with the run instead of stopping it. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.ref">ref</a></code> | <code>string</code> | optional branch, tag, or full commit SHA to check out. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.submodules">submodules</a></code> | <code>boolean</code> | clone with `--recurse-submodules`; |
-
----
-
-##### `url`<sup>Required</sup> <a name="url" id="mise-projen.MiseTomlSchemaBootstrapRepos.property.url"></a>
-
-```typescript
-public readonly url: string;
-```
-
-- *Type:* string
-
-git repository URL.
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRepos.property.url">url</a></code> | <code>string</code> | git repository URL. |
 
 ---
 
@@ -7132,6 +7259,18 @@ optional branch, tag, or full commit SHA to check out.
 
 ---
 
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapRepos.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
+
+---
+
 ##### `submodules`<sup>Optional</sup> <a name="submodules" id="mise-projen.MiseTomlSchemaBootstrapRepos.property.submodules"></a>
 
 ```typescript
@@ -7143,6 +7282,18 @@ public readonly submodules: boolean;
 clone with `--recurse-submodules`;
 
 applies to the first clone only
+
+---
+
+##### `url`<sup>Optional</sup> <a name="url" id="mise-projen.MiseTomlSchemaBootstrapRepos.property.url"></a>
+
+```typescript
+public readonly url: string;
+```
+
+- *Type:* string
+
+git repository URL.
 
 ---
 
@@ -7173,6 +7324,7 @@ const miseTomlSchemaBootstrapServices: MiseTomlSchemaBootstrapServices = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.restart">restart</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestart">MiseTomlSchemaBootstrapServicesRestart</a></code> | when to restart the process after it exits: on-failure, always, or never; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen">MiseTomlSchemaBootstrapServicesRestartWhen</a></code> | hold a restart or stop of the running service until a check passes. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.scope">scope</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesScope">MiseTomlSchemaBootstrapServicesScope</a></code> | Defaults to system; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesState">MiseTomlSchemaBootstrapServicesState</a></code> | running or stopped; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.workingDirectory">workingDirectory</a></code> | <code>string</code> | directory to run the process in, with ~ expanded; |
 
@@ -7320,6 +7472,18 @@ public readonly scope: MiseTomlSchemaBootstrapServicesScope;
 Defaults to system;
 
 builtin implies user
+
+---
+
+##### `skip`<sup>Optional</sup> <a name="skip" id="mise-projen.MiseTomlSchemaBootstrapServices.property.skip"></a>
+
+```typescript
+public readonly skip: boolean;
+```
+
+- *Type:* boolean
+
+leave this entry out, even if a lower config declares it: mise does nothing to what it names.
 
 ---
 
@@ -9790,10 +9954,24 @@ const miseTomlSchemaUpgradePrs: MiseTomlSchemaUpgradePrs = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automerge">automerge</a></code> | <code>boolean</code> | turn on GitHub auto-merge for the pull request of every group that does not set its own automerge. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.branchPrefix">branchPrefix</a></code> | <code>string</code> | what each group's branch name starts with; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of each group's commit message, which is also its pull request's title: a Tera template with `summary` (what mise changed, starting in lowercase, such as "update node to 26.15.0"), `group` (the group's name) and `breaking` (true in a breaking update's own pull request). |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.fixupAuthors">fixupAuthors</a></code> | <code>string[]</code> | author emails, such as a CI bot's, whose commits on top of mise's commit are fixups: mise keeps them while it has nothing new for the pull request and replaces them with its next update, instead of leaving the branch alone as it does for other commits. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups">MiseTomlSchemaUpgradePrsGroups</a>}</code> | the groups, each opening its own pull request on the branch named after it. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own. |
+
+---
+
+##### `automerge`<sup>Optional</sup> <a name="automerge" id="mise-projen.MiseTomlSchemaUpgradePrs.property.automerge"></a>
+
+```typescript
+public readonly automerge: boolean;
+```
+
+- *Type:* boolean
+
+turn on GitHub auto-merge for the pull request of every group that does not set its own automerge.
 
 ---
 
@@ -9808,6 +9986,18 @@ public readonly branchPrefix: string;
 what each group's branch name starts with;
 
 the group's name follows it
+
+---
+
+##### `commitMessage`<sup>Optional</sup> <a name="commitMessage" id="mise-projen.MiseTomlSchemaUpgradePrs.property.commitMessage"></a>
+
+```typescript
+public readonly commitMessage: string;
+```
+
+- *Type:* string
+
+the first line of each group's commit message, which is also its pull request's title: a Tera template with `summary` (what mise changed, starting in lowercase, such as "update node to 26.15.0"), `group` (the group's name) and `breaking` (true in a breaking update's own pull request).
 
 ---
 
@@ -9871,6 +10061,7 @@ const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automerge">automerge</a></code> | <code>boolean</code> | turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.breaking">breaking</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking">MiseTomlSchemaUpgradePrsGroupsBreaking</a></code> | "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bump">bump</a></code> | <code>boolean</code> | upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of this group's commit message and its pull request's title; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.dir">dir</a></code> | <code>string</code> | the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages">excludePackages</a></code> | <code>string[]</code> | GitHub Actions and Docker images this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, or image:tag); |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePaths">excludePaths</a></code> | <code>string[]</code> | project-relative files or directories the docker provider skips. |
@@ -9905,7 +10096,7 @@ public readonly automerge: boolean;
 
 turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase;
 
-a breaking update that breaking = "separate" splits off waits for review
+a breaking update that breaking = "separate" splits off waits for review; overrides upgrade_prs.automerge
 
 ---
 
@@ -9932,6 +10123,20 @@ public readonly bump: boolean;
 - *Type:* boolean
 
 upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do.
+
+---
+
+##### `commitMessage`<sup>Optional</sup> <a name="commitMessage" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.commitMessage"></a>
+
+```typescript
+public readonly commitMessage: string;
+```
+
+- *Type:* string
+
+the first line of this group's commit message and its pull request's title;
+
+overrides upgrade_prs.commit_message
 
 ---
 
@@ -10278,7 +10483,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.aqua">aqua</a></code> | <code><a href="#mise-projen.SettingsAqua">SettingsAqua</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.arch">arch</a></code> | <code>string</code> | Architecture of the precompiled binaries mise downloads. |
 | <code><a href="#mise-projen.Settings.property.asdfCompat">asdfCompat</a></code> | <code>boolean</code> | Write `.tool-versions` files that asdf can read, with exact versions. |
-| <code><a href="#mise-projen.Settings.property.autoEnv">autoEnv</a></code> | <code>boolean</code> | Automatically enable platform config environments (unix, {os}, {os}-{arch}). |
+| <code><a href="#mise-projen.Settings.property.autoEnv">autoEnv</a></code> | <code>boolean</code> | Automatically enable platform config environments (unix, {os}, Linux distro family, wsl, {os}-{arch}). |
 | <code><a href="#mise-projen.Settings.property.autoInstall">autoInstall</a></code> | <code>boolean</code> | Install missing tools automatically when a command needs them. |
 | <code><a href="#mise-projen.Settings.property.autoInstallDisableTools">autoInstallDisableTools</a></code> | <code>string[]</code> | Tools that automatic installs skip, such as `node`. |
 | <code><a href="#mise-projen.Settings.property.autoUpdate">autoUpdate</a></code> | <code>boolean</code> | [deprecated] Old name for `self_update.auto`. |
@@ -10294,6 +10499,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.debug">debug</a></code> | <code>boolean</code> | Set the log level to debug. |
 | <code><a href="#mise-projen.Settings.property.defaultConfigFilename">defaultConfigFilename</a></code> | <code>string</code> | Extra project config filename mise reads, and the name it gives new config files. |
 | <code><a href="#mise-projen.Settings.property.defaultToolVersionsFilename">defaultToolVersionsFilename</a></code> | <code>string</code> | Extra filename mise reads as a `.tool-versions` file. |
+| <code><a href="#mise-projen.Settings.property.deps">deps</a></code> | <code><a href="#mise-projen.SettingsDeps">SettingsDeps</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.disableBackends">disableBackends</a></code> | <code>string[]</code> | Backends mise ignores when resolving and installing tools, such as `asdf` or `pypi`. |
 | <code><a href="#mise-projen.Settings.property.disableDefaultRegistry">disableDefaultRegistry</a></code> | <code>boolean</code> | Stop mapping short names such as `php` to the asdf and vfox plugins listed in the registry. |
 | <code><a href="#mise-projen.Settings.property.disableHints">disableHints</a></code> | <code>string[]</code> | Hints to stop showing, by ID; |
@@ -10572,7 +10778,7 @@ public readonly autoEnv: boolean;
 
 - *Type:* boolean
 
-Automatically enable platform config environments (unix, {os}, {os}-{arch}).
+Automatically enable platform config environments (unix, {os}, Linux distro family, wsl, {os}-{arch}).
 
 ---
 
@@ -10751,6 +10957,16 @@ public readonly defaultToolVersionsFilename: string;
 - *Type:* string
 
 Extra filename mise reads as a `.tool-versions` file.
+
+---
+
+##### `deps`<sup>Optional</sup> <a name="deps" id="mise-projen.Settings.property.deps"></a>
+
+```typescript
+public readonly deps: SettingsDeps;
+```
+
+- *Type:* <a href="#mise-projen.SettingsDeps">SettingsDeps</a>
 
 ---
 
@@ -12963,6 +13179,36 @@ public readonly channel: string;
 - *Type:* string
 
 Channel for `conda:` tools that do not set their own.
+
+---
+
+### SettingsDeps <a name="SettingsDeps" id="mise-projen.SettingsDeps"></a>
+
+#### Initializer <a name="Initializer" id="mise-projen.SettingsDeps.Initializer"></a>
+
+```typescript
+import { SettingsDeps } from 'mise-projen'
+
+const settingsDeps: SettingsDeps = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.SettingsDeps.property.auto">auto</a></code> | <code>boolean</code> | Run stale `[deps]` providers that have `auto = true` before `mise run` and `mise exec`. |
+
+---
+
+##### `auto`<sup>Optional</sup> <a name="auto" id="mise-projen.SettingsDeps.property.auto"></a>
+
+```typescript
+public readonly auto: boolean;
+```
+
+- *Type:* boolean
+
+Run stale `[deps]` providers that have `auto = true` before `mise run` and `mise exec`.
 
 ---
 
@@ -15822,6 +16068,7 @@ const settingsSystemPackages: SettingsSystemPackages = { ... }
 | <code><a href="#mise-projen.SettingsSystemPackages.property.elevateWith">elevateWith</a></code> | <code>string</code> | Command mise uses to get root instead of `sudo`, such as `run0` or `doas`. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.managers">managers</a></code> | <code>string[]</code> | Package managers that mise may use for `[bootstrap.packages]` and missing plugin dependencies. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.ostree">ostree</a></code> | <code><a href="#mise-projen.SettingsSystemPackagesOstree">SettingsSystemPackagesOstree</a></code> | What mise does with `dnf:` packages on an image-based Fedora host such as Silverblue or Bazzite. |
+| <code><a href="#mise-projen.SettingsSystemPackages.property.pacmanFullUpgrade">pacmanFullUpgrade</a></code> | <code>boolean</code> | Upgrade the whole system with `pacman -Syu` wherever `[bootstrap.packages]` would refresh the pacman databases. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.pacmanKeepFiles">pacmanKeepFiles</a></code> | <code>string[]</code> | Files of package names that `bootstrap packages prune` keeps for `pacman` and `aur`. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.prefer">prefer</a></code> | <code>string[]</code> | Package managers, in order, that an unprefixed `[bootstrap.packages]` key may use. |
 | <code><a href="#mise-projen.SettingsSystemPackages.property.sudo">sudo</a></code> | <code>boolean</code> | Let mise run `sudo` for steps that need root, such as system packages and `mise install --system`. |
@@ -15861,6 +16108,18 @@ public readonly ostree: SettingsSystemPackagesOstree;
 - *Type:* <a href="#mise-projen.SettingsSystemPackagesOstree">SettingsSystemPackagesOstree</a>
 
 What mise does with `dnf:` packages on an image-based Fedora host such as Silverblue or Bazzite.
+
+---
+
+##### `pacmanFullUpgrade`<sup>Optional</sup> <a name="pacmanFullUpgrade" id="mise-projen.SettingsSystemPackages.property.pacmanFullUpgrade"></a>
+
+```typescript
+public readonly pacmanFullUpgrade: boolean;
+```
+
+- *Type:* boolean
+
+Upgrade the whole system with `pacman -Syu` wherever `[bootstrap.packages]` would refresh the pacman databases.
 
 ---
 
@@ -16677,6 +16936,7 @@ const taskConfig: TaskConfig = { ... }
 | <code><a href="#mise-projen.TaskConfig.property.globalPassThroughEnv">globalPassThroughEnv</a></code> | <code>string[]</code> | [experimental] ambient environment variable names preserved under environment denial without affecting task cache keys. |
 | <code><a href="#mise-projen.TaskConfig.property.includes">includes</a></code> | <code>string[]</code> | files/directories to include searching for tasks. |
 | <code><a href="#mise-projen.TaskConfig.property.inputGroups">inputGroups</a></code> | <code>{[ key: string ]: string[]}</code> | [experimental] reusable config-root-relative source groups referenced with. |
+| <code><a href="#mise-projen.TaskConfig.property.projectToolsOnly">projectToolsOnly</a></code> | <code>boolean</code> | give tasks only the tools that project config and the task declare, leaving out those declared only in global or system config. |
 | <code><a href="#mise-projen.TaskConfig.property.rustCache">rustCache</a></code> | <code>any</code> | deprecated no-op; |
 | <code><a href="#mise-projen.TaskConfig.property.shell">shell</a></code> | <code>string</code> | default shell to run tasks with in this config scope, or "mise" for the built-in shell. |
 
@@ -16791,6 +17051,18 @@ public readonly inputGroups: {[ key: string ]: string[]};
 - *Type:* {[ key: string ]: string[]}
 
 [experimental] reusable config-root-relative source groups referenced with.
+
+---
+
+##### `projectToolsOnly`<sup>Optional</sup> <a name="projectToolsOnly" id="mise-projen.TaskConfig.property.projectToolsOnly"></a>
+
+```typescript
+public readonly projectToolsOnly: boolean;
+```
+
+- *Type:* boolean
+
+give tasks only the tools that project config and the task declare, leaving out those declared only in global or system config.
 
 ---
 
