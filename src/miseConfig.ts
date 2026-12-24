@@ -270,6 +270,13 @@ export interface MiseTomlSchema {
   readonly daemonProviders?: { [key: string]: MiseTomlSchemaDaemonProviders };
 
   /**
+   * [experimental] Named sets of daemon keys. A daemon inherits one with `extends` and sets only what differs.
+   *
+   * @schema MiseTomlSchema#daemon_templates
+   */
+  readonly daemonTemplates?: { [key: string]: any };
+
+  /**
    * [experimental] Project-wide daemon options.
    *
    * @schema MiseTomlSchema#daemons_settings
@@ -330,6 +337,7 @@ export function toJson_MiseTomlSchema(obj: MiseTomlSchema | undefined): Record<s
     'doctor': toJson_Doctor(obj.doctor),
     'daemons': ((obj.daemons) === undefined) ? undefined : (Object.entries(obj.daemons).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'daemon_providers': ((obj.daemonProviders) === undefined) ? undefined : (Object.entries(obj.daemonProviders).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaDaemonProviders(i[1]) }), {})),
+    'daemon_templates': ((obj.daemonTemplates) === undefined) ? undefined : (Object.entries(obj.daemonTemplates).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'daemons_settings': toJson_MiseTomlSchemaDaemonsSettings(obj.daemonsSettings),
     'daemon_groups': ((obj.daemonGroups) === undefined) ? undefined : (Object.entries(obj.daemonGroups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
   };
@@ -777,7 +785,7 @@ export interface Settings {
   readonly asdfCompat?: boolean;
 
   /**
-   * Automatically enable platform config environments (unix, {os}, {os}-{arch}).
+   * Automatically enable platform config environments (unix, {os}, Linux distro family, wsl, {os}-{arch}).
    *
    * @schema settings#auto_env
    */
@@ -883,6 +891,11 @@ export interface Settings {
    * @schema settings#default_tool_versions_filename
    */
   readonly defaultToolVersionsFilename?: string;
+
+  /**
+   * @schema settings#deps
+   */
+  readonly deps?: SettingsDeps;
 
   /**
    * Backends mise ignores when resolving and installing tools, such as `asdf` or `pypi`.
@@ -1983,6 +1996,7 @@ export function toJson_Settings(obj: Settings | undefined): Record<string, any> 
     'debug': obj.debug,
     'default_config_filename': obj.defaultConfigFilename,
     'default_tool_versions_filename': obj.defaultToolVersionsFilename,
+    'deps': toJson_SettingsDeps(obj.deps),
     'disable_backends': obj.disableBackends?.map(y => y),
     'disable_default_registry': obj.disableDefaultRegistry,
     'disable_hints': obj.disableHints?.map(y => y),
@@ -2560,6 +2574,13 @@ export interface TaskConfig {
   readonly dir?: string;
 
   /**
+   * give tasks only the tools that project config and the task declare, leaving out those declared only in global or system config
+   *
+   * @schema task_config#project_tools_only
+   */
+  readonly projectToolsOnly?: boolean;
+
+  /**
    * default shell to run tasks with in this config scope, or "mise" for the built-in shell
    *
    * @schema task_config#shell
@@ -2633,6 +2654,7 @@ export function toJson_TaskConfig(obj: TaskConfig | undefined): Record<string, a
   const result = {
     'cascade': obj.cascade,
     'dir': obj.dir,
+    'project_tools_only': obj.projectToolsOnly,
     'shell': obj.shell,
     'cache': toJson_TaskConfigCache(obj.cache),
     'rust_cache': obj.rustCache,
@@ -2890,11 +2912,25 @@ export interface MiseTomlSchemaUpgradePrs {
   readonly branchPrefix?: string;
 
   /**
+   * the first line of each group's commit message, which is also its pull request's title: a Tera template with `summary` (what mise changed, starting in lowercase, such as "update node to 26.15.0"), `group` (the group's name) and `breaking` (true in a breaking update's own pull request)
+   *
+   * @schema MiseTomlSchemaUpgradePrs#commit_message
+   */
+  readonly commitMessage?: string;
+
+  /**
    * author emails, such as a CI bot's, whose commits on top of mise's commit are fixups: mise keeps them while it has nothing new for the pull request and replaces them with its next update, instead of leaving the branch alone as it does for other commits. Matched without regard to case. A commit whose message ends with a `Mise-Upgrade-Fixup: <branch>` trailer is a fixup whoever made it
    *
    * @schema MiseTomlSchemaUpgradePrs#fixup_authors
    */
   readonly fixupAuthors?: string[];
+
+  /**
+   * turn on GitHub auto-merge for the pull request of every group that does not set its own automerge
+   *
+   * @schema MiseTomlSchemaUpgradePrs#automerge
+   */
+  readonly automerge?: boolean;
 
   /**
    * the groups, each opening its own pull request on the branch named after it
@@ -2914,7 +2950,9 @@ export function toJson_MiseTomlSchemaUpgradePrs(obj: MiseTomlSchemaUpgradePrs | 
   const result = {
     'minimum_release_age': obj.minimumReleaseAge,
     'branch_prefix': obj.branchPrefix,
+    'commit_message': obj.commitMessage,
     'fixup_authors': obj.fixupAuthors?.map(y => y),
+    'automerge': obj.automerge,
     'groups': ((obj.groups) === undefined) ? undefined : (Object.entries(obj.groups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaUpgradePrsGroups(i[1]) }), {})),
   };
   // filter undefined values
@@ -3201,6 +3239,14 @@ export interface DepsProvider {
   readonly run?: string;
 
   /**
+   * Shell command that decides whether the provider is fresh: if it exits 0, `run` is
+   * skipped; any other exit status runs it. Replaces the `sources` and `outputs` checks.
+   *
+   * @schema deps_provider#skip_if
+   */
+  readonly skipIf?: string;
+
+  /**
    * Files/patterns to check for changes
    *
    * @schema deps_provider#sources
@@ -3261,6 +3307,7 @@ export function toJson_DepsProvider(obj: DepsProvider | undefined): Record<strin
     'upgrade': obj.upgrade,
     'auto': obj.auto,
     'run': obj.run,
+    'skip_if': obj.skipIf,
     'sources': obj.sources?.map(y => y),
     'outputs': obj.outputs?.map(y => y),
     'env': ((obj.env) === undefined) ? undefined : (Object.entries(obj.env).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
@@ -3543,6 +3590,33 @@ export function toJson_SettingsConda(obj: SettingsConda | undefined): Record<str
   if (obj === undefined) { return undefined; }
   const result = {
     'channel': obj.channel,
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * @schema SettingsDeps
+ */
+export interface SettingsDeps {
+  /**
+   * Run stale `[deps]` providers that have `auto = true` before `mise run` and `mise exec`.
+   *
+   * @schema SettingsDeps#auto
+   */
+  readonly auto?: boolean;
+}
+
+/**
+ * Converts an object of type 'SettingsDeps' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_SettingsDeps(obj: SettingsDeps | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'auto': obj.auto,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -5593,6 +5667,13 @@ export interface SettingsSystemPackages {
   readonly ostree?: SettingsSystemPackagesOstree;
 
   /**
+   * Upgrade the whole system with `pacman -Syu` wherever `[bootstrap.packages]` would refresh the pacman databases.
+   *
+   * @schema SettingsSystemPackages#pacman_full_upgrade
+   */
+  readonly pacmanFullUpgrade?: boolean;
+
+  /**
    * Files of package names that `bootstrap packages prune` keeps for `pacman` and `aur`.
    *
    * @schema SettingsSystemPackages#pacman_keep_files
@@ -5625,6 +5706,7 @@ export function toJson_SettingsSystemPackages(obj: SettingsSystemPackages | unde
     'elevate_with': obj.elevateWith,
     'managers': obj.managers?.map(y => y),
     'ostree': obj.ostree,
+    'pacman_full_upgrade': obj.pacmanFullUpgrade,
     'pacman_keep_files': obj.pacmanKeepFiles?.map(y => y),
     'prefer': obj.prefer?.map(y => y),
     'sudo': obj.sudo,
@@ -6110,6 +6192,13 @@ export enum MiseTomlSchemaDotfileGroupsManifest {
  */
 export interface MiseTomlSchemaBootstrapFiles {
   /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapFiles#skip
+   */
+  readonly skip?: boolean;
+
+  /**
    * @schema MiseTomlSchemaBootstrapFiles#phase
    */
   readonly phase?: BootstrapFilePhase;
@@ -6199,6 +6288,13 @@ export interface MiseTomlSchemaBootstrapFiles {
   readonly notify?: string[];
 
   /**
+   * command or commands to run after mise changes this file; a command that has not succeeded runs again on the next apply
+   *
+   * @schema MiseTomlSchemaBootstrapFiles#on_change
+   */
+  readonly onChange?: string[];
+
+  /**
    * OS or OS/arch selectors; entries on other platforms are skipped
    *
    * @schema MiseTomlSchemaBootstrapFiles#os
@@ -6221,6 +6317,7 @@ export interface MiseTomlSchemaBootstrapFiles {
 export function toJson_MiseTomlSchemaBootstrapFiles(obj: MiseTomlSchemaBootstrapFiles | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'skip': obj.skip,
     'phase': obj.phase,
     'source': obj.source,
     'content': obj.content,
@@ -6234,6 +6331,7 @@ export function toJson_MiseTomlSchemaBootstrapFiles(obj: MiseTomlSchemaBootstrap
     'state': obj.state,
     'replace': obj.replace,
     'notify': obj.notify?.map(y => y),
+    'on_change': obj.onChange?.map(y => y),
     'os': obj.os?.map(y => y),
     'permissions': obj.permissions,
   };
@@ -6248,6 +6346,13 @@ export function toJson_MiseTomlSchemaBootstrapFiles(obj: MiseTomlSchemaBootstrap
  * @schema MiseTomlSchemaBootstrapDirectories
  */
 export interface MiseTomlSchemaBootstrapDirectories {
+  /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapDirectories#skip
+   */
+  readonly skip?: boolean;
+
   /**
    * @schema MiseTomlSchemaBootstrapDirectories#phase
    */
@@ -6303,6 +6408,13 @@ export interface MiseTomlSchemaBootstrapDirectories {
   readonly notify?: string[];
 
   /**
+   * command or commands to run after mise changes this directory; a command that has not succeeded runs again on the next apply
+   *
+   * @schema MiseTomlSchemaBootstrapDirectories#on_change
+   */
+  readonly onChange?: string[];
+
+  /**
    * OS or OS/arch selectors; entries on other platforms are skipped
    *
    * @schema MiseTomlSchemaBootstrapDirectories#os
@@ -6325,6 +6437,7 @@ export interface MiseTomlSchemaBootstrapDirectories {
 export function toJson_MiseTomlSchemaBootstrapDirectories(obj: MiseTomlSchemaBootstrapDirectories | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'skip': obj.skip,
     'phase': obj.phase,
     'owner': obj.owner,
     'group': obj.group,
@@ -6333,6 +6446,7 @@ export function toJson_MiseTomlSchemaBootstrapDirectories(obj: MiseTomlSchemaBoo
     'recursive': obj.recursive,
     'replace': obj.replace,
     'notify': obj.notify?.map(y => y),
+    'on_change': obj.onChange?.map(y => y),
     'os': obj.os?.map(y => y),
     'permissions': obj.permissions,
   };
@@ -6459,6 +6573,13 @@ export function toJson_MiseTomlSchemaBootstrapRemote(obj: MiseTomlSchemaBootstra
  */
 export interface MiseTomlSchemaBootstrapServices {
   /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapServices#skip
+   */
+  readonly skip?: boolean;
+
+  /**
    * running or stopped; absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the unit (system services and existing user units only)
    *
    * @schema MiseTomlSchemaBootstrapServices#state
@@ -6559,6 +6680,7 @@ export interface MiseTomlSchemaBootstrapServices {
 export function toJson_MiseTomlSchemaBootstrapServices(obj: MiseTomlSchemaBootstrapServices | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'skip': obj.skip,
     'state': obj.state,
     'enabled': obj.enabled,
     'masked': obj.masked,
@@ -6585,11 +6707,18 @@ export function toJson_MiseTomlSchemaBootstrapServices(obj: MiseTomlSchemaBootst
  */
 export interface MiseTomlSchemaBootstrapCompose {
   /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapCompose#skip
+   */
+  readonly skip?: boolean;
+
+  /**
    * absolute directory containing the Compose project
    *
    * @schema MiseTomlSchemaBootstrapCompose#project_dir
    */
-  readonly projectDir: string;
+  readonly projectDir?: string;
 
   /**
    * Compose file paths relative to project_dir unless absolute
@@ -6747,6 +6876,7 @@ export interface MiseTomlSchemaBootstrapCompose {
 export function toJson_MiseTomlSchemaBootstrapCompose(obj: MiseTomlSchemaBootstrapCompose | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'skip': obj.skip,
     'project_dir': obj.projectDir,
     'files': obj.files?.map(y => y),
     'env_files': obj.envFiles?.map(y => y),
@@ -6891,11 +7021,18 @@ export function toJson_MiseTomlSchemaBootstrapRepeat(obj: MiseTomlSchemaBootstra
  */
 export interface MiseTomlSchemaBootstrapRepos {
   /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapRepos#skip
+   */
+  readonly skip?: boolean;
+
+  /**
    * git repository URL
    *
    * @schema MiseTomlSchemaBootstrapRepos#url
    */
-  readonly url: string;
+  readonly url?: string;
 
   /**
    * optional branch, tag, or full commit SHA to check out
@@ -6955,6 +7092,7 @@ export interface MiseTomlSchemaBootstrapRepos {
 export function toJson_MiseTomlSchemaBootstrapRepos(obj: MiseTomlSchemaBootstrapRepos | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'skip': obj.skip,
     'url': obj.url,
     'ref': obj.ref,
     'filter': obj.filter,
@@ -7952,7 +8090,14 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly verify?: string;
 
   /**
-   * turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; a breaking update that breaking = "separate" splits off waits for review
+   * the first line of this group's commit message and its pull request's title; overrides upgrade_prs.commit_message
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#commit_message
+   */
+  readonly commitMessage?: string;
+
+  /**
+   * turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; a breaking update that breaking = "separate" splits off waits for review; overrides upgrade_prs.automerge
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#automerge
    */
@@ -7979,6 +8124,7 @@ export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgrade
     'exclude_packages': obj.excludePackages?.map(y => y),
     'source_urls': obj.sourceUrls?.map(y => y),
     'verify': obj.verify,
+    'commit_message': obj.commitMessage,
     'automerge': obj.automerge,
   };
   // filter undefined values
@@ -10421,11 +10567,18 @@ export enum MiseTomlSchemaBootstrapMacosFirewallApps {
  */
 export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
   /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#skip
+   */
+  readonly skip?: boolean;
+
+  /**
    * program path for ProgramArguments[0]
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#program
    */
-  readonly program: string;
+  readonly program?: string;
 
   /**
    * additional ProgramArguments entries
@@ -10597,6 +10750,7 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
 export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(obj: MiseTomlSchemaBootstrapMacosLaunchdAgents | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'skip': obj.skip,
     'program': obj.program,
     'args': obj.args?.map(y => y),
     'run_at_load': obj.runAtLoad,
@@ -10655,11 +10809,18 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
   readonly requiresPaths?: string[];
 
   /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#skip
+   */
+  readonly skip?: boolean;
+
+  /**
    * program path for ProgramArguments[0]
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#program
    */
-  readonly program: string;
+  readonly program?: string;
 
   /**
    * additional ProgramArguments entries
@@ -10834,6 +10995,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(obj: MiseTomlS
     'user': obj.user,
     'group': obj.group,
     'requires_paths': obj.requiresPaths?.map(y => y),
+    'skip': obj.skip,
     'program': obj.program,
     'args': obj.args?.map(y => y),
     'run_at_load': obj.runAtLoad,
@@ -11019,6 +11181,13 @@ export function toJson_MiseTomlSchemaBootstrapLinuxFirewallRules(obj: MiseTomlSc
  * @schema MiseTomlSchemaBootstrapLinuxSystemdUnits
  */
 export interface MiseTomlSchemaBootstrapLinuxSystemdUnits {
+  /**
+   * leave this entry out, even if a lower config declares it: mise does nothing to what it names
+   *
+   * @schema MiseTomlSchemaBootstrapLinuxSystemdUnits#skip
+   */
+  readonly skip?: boolean;
+
   /**
    * write Description in the [Unit] section
    *
@@ -11308,6 +11477,7 @@ export interface MiseTomlSchemaBootstrapLinuxSystemdUnits {
 export function toJson_MiseTomlSchemaBootstrapLinuxSystemdUnits(obj: MiseTomlSchemaBootstrapLinuxSystemdUnits | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'skip': obj.skip,
     'description': obj.description,
     'after': obj.after?.map(y => y),
     'wants': obj.wants?.map(y => y),
