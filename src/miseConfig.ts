@@ -209,7 +209,7 @@ export interface MiseTomlSchema {
   readonly taskTemplates?: { [key: string]: any };
 
   /**
-   * [experimental] agent skills from a GitHub repository or a local directory, linked with `mise skills sync` and keyed by the name each is linked under
+   * [experimental] agent skills from a git repository, an installed npm package or a local directory, linked with `mise skills sync` and keyed by the name each is linked under
    *
    * @schema MiseTomlSchema#skills
    */
@@ -1560,7 +1560,7 @@ export interface Settings {
   readonly prompt?: boolean;
 
   /**
-   * Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried.
+   * Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried, except for a GitHub workflow artifact that mise.lock pins.
    *
    * @schema settings#provenance_api_failures_fatal
    */
@@ -2319,7 +2319,7 @@ export interface MiseTomlSchemaBootstrap {
    *
    * @schema MiseTomlSchemaBootstrap#plugins
    */
-  readonly plugins?: { [key: string]: string };
+  readonly plugins?: { [key: string]: any };
 
   /**
    * system packages to install with `mise bootstrap packages apply`, keyed by "manager:package", or by a bare package name that mise installs with one manager chosen from system_packages.prefer (e.g. "apt:libssl-dev", "brew:postgresql@17", "dnf:openssl-devel", "pacman:base-devel")
@@ -2700,20 +2700,20 @@ export function toJson_ToolConfig(obj: ToolConfig | undefined): Record<string, a
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * A skill directory, in a GitHub, GitHub Enterprise or other git repository, or on this machine.
+ * A skill directory, in a GitHub, GitHub Enterprise or other git repository, in an npm package the project has installed, or elsewhere on this machine.
  *
  * @schema MiseTomlSchemaSkills
  */
 export interface MiseTomlSchemaSkills {
   /**
-   * the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; or the skill's directory as `path:dir`, relative to the config root
+   * the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; the npm package that ships it, as `node_modules:package`, found in the project's `node_modules`; or the skill's directory as `path:dir`, relative to the config root
    *
    * @schema MiseTomlSchemaSkills#source
    */
   readonly source: string;
 
   /**
-   * the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name
+   * the skill's directory in the repository or package, the one that holds SKILL.md, or `.` for its root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name
    *
    * @schema MiseTomlSchemaSkills#path
    */
@@ -3095,6 +3095,13 @@ export interface MiseTomlSchemaDaemonsSettings {
    * @schema MiseTomlSchemaDaemonsSettings#namespace_per_worktree
    */
   readonly namespacePerWorktree?: boolean;
+
+  /**
+   * Project component of this project's proxy hostnames, shared with other projects that set the same label, so their daemons are served as one project. Daemon IDs still use the namespace. Needs pitchfork 2.41.0 or later.
+   *
+   * @schema MiseTomlSchemaDaemonsSettings#label
+   */
+  readonly label?: string;
 }
 
 /**
@@ -3107,6 +3114,7 @@ export function toJson_MiseTomlSchemaDaemonsSettings(obj: MiseTomlSchemaDaemonsS
   const result = {
     'namespace': obj.namespace,
     'namespace_per_worktree': obj.namespacePerWorktree,
+    'label': obj.label,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});

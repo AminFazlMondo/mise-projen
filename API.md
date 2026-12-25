@@ -2033,7 +2033,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | <code><a href="#mise-projen.MiseTomlSchema.property.secrets">secrets</a></code> | <code><a href="#mise-projen.MiseTomlSchemaSecrets">MiseTomlSchemaSecrets</a></code> | [experimental] Sources for mise secrets: values resolved only when mise starts a task or `mise x` command that was granted them. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.settings">settings</a></code> | <code><a href="#mise-projen.Settings">Settings</a></code> | mise settings. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.shellAlias">shellAlias</a></code> | <code>{[ key: string ]: string}</code> | shell aliases. |
-| <code><a href="#mise-projen.MiseTomlSchema.property.skills">skills</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}</code> | [experimental] agent skills from a GitHub repository or a local directory, linked with `mise skills sync` and keyed by the name each is linked under. |
+| <code><a href="#mise-projen.MiseTomlSchema.property.skills">skills</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}</code> | [experimental] agent skills from a git repository, an installed npm package or a local directory, linked with `mise skills sync` and keyed by the name each is linked under. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.taskConfig">taskConfig</a></code> | <code><a href="#mise-projen.TaskConfig">TaskConfig</a></code> | configuration for task execution and management. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.tasks">tasks</a></code> | <code>{[ key: string ]: any}</code> | task runner tasks. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.taskTemplates">taskTemplates</a></code> | <code>{[ key: string ]: any}</code> | task templates that can be extended by tasks via extends. |
@@ -2431,7 +2431,7 @@ public readonly skills: {[ key: string ]: MiseTomlSchemaSkills};
 
 - *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaSkills">MiseTomlSchemaSkills</a>}
 
-[experimental] agent skills from a GitHub repository or a local directory, linked with `mise skills sync` and keyed by the name each is linked under.
+[experimental] agent skills from a git repository, an installed npm package or a local directory, linked with `mise skills sync` and keyed by the name each is linked under.
 
 ---
 
@@ -2585,7 +2585,7 @@ const miseTomlSchemaBootstrap: MiseTomlSchemaBootstrap = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.macos">macos</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos">MiseTomlSchemaBootstrapMacos</a></code> | macOS-specific bootstrap config. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.miseShellActivate">miseShellActivate</a></code> | <code><a href="#mise-projen.BootstrapMiseShellActivate">BootstrapMiseShellActivate</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.packages">packages</a></code> | <code>{[ key: string ]: any}</code> | system packages to install with `mise bootstrap packages apply`, keyed by "manager:package", or by a bare package name that mise installs with one manager chosen from system_packages.prefer (e.g. "apt:libssl-dev", "brew:postgresql@17", "dnf:openssl-devel", "pacman:base-devel"). |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.plugins">plugins</a></code> | <code>{[ key: string ]: string}</code> | package manager plugins to install with `mise bootstrap plugins apply`, keyed by manager name. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.plugins">plugins</a></code> | <code>{[ key: string ]: any}</code> | package manager plugins to install with `mise bootstrap plugins apply`, keyed by manager name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.remote">remote</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote">MiseTomlSchemaBootstrapRemote</a></code> | OpenSSH targets used by `mise bootstrap remote`. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.repeat">repeat</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRepeat">MiseTomlSchemaBootstrapRepeat</a>}</code> | entries declared once and applied once per item, such as one LaunchDaemon, directory and user per CI runner, keyed by a name for the block; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.repos">repos</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapRepos">MiseTomlSchemaBootstrapRepos</a>}</code> | git repositories to clone or update with `mise bootstrap repos apply`, keyed by target path. |
@@ -2770,10 +2770,10 @@ system packages to install with `mise bootstrap packages apply`, keyed by "manag
 ##### `plugins`<sup>Optional</sup> <a name="plugins" id="mise-projen.MiseTomlSchemaBootstrap.property.plugins"></a>
 
 ```typescript
-public readonly plugins: {[ key: string ]: string};
+public readonly plugins: {[ key: string ]: any};
 ```
 
-- *Type:* {[ key: string ]: string}
+- *Type:* {[ key: string ]: any}
 
 package manager plugins to install with `mise bootstrap plugins apply`, keyed by manager name.
 
@@ -8907,8 +8907,23 @@ const miseTomlSchemaDaemonsSettings: MiseTomlSchemaDaemonsSettings = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaDaemonsSettings.property.label">label</a></code> | <code>string</code> | Project component of this project's proxy hostnames, shared with other projects that set the same label, so their daemons are served as one project. |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonsSettings.property.namespace">namespace</a></code> | <code>string</code> | Fixed pitchfork namespace for this project, replacing the hashed default so other projects can refer to its daemons by qualified ID. |
 | <code><a href="#mise-projen.MiseTomlSchemaDaemonsSettings.property.namespacePerWorktree">namespacePerWorktree</a></code> | <code>boolean</code> | Append a worktree-specific suffix to an explicit namespace when the project root is a linked git worktree. |
+
+---
+
+##### `label`<sup>Optional</sup> <a name="label" id="mise-projen.MiseTomlSchemaDaemonsSettings.property.label"></a>
+
+```typescript
+public readonly label: string;
+```
+
+- *Type:* string
+
+Project component of this project's proxy hostnames, shared with other projects that set the same label, so their daemons are served as one project.
+
+Daemon IDs still use the namespace. Needs pitchfork 2.41.0 or later.
 
 ---
 
@@ -9798,7 +9813,7 @@ defaults to FNOX_PROFILE, then "default"
 
 ### MiseTomlSchemaSkills <a name="MiseTomlSchemaSkills" id="mise-projen.MiseTomlSchemaSkills"></a>
 
-A skill directory, in a GitHub, GitHub Enterprise or other git repository, or on this machine.
+A skill directory, in a GitHub, GitHub Enterprise or other git repository, in an npm package the project has installed, or elsewhere on this machine.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaSkills.Initializer"></a>
 
@@ -9812,13 +9827,13 @@ const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; or the skill's directory as `path:dir`, relative to the config root. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; the npm package that ships it, as `node_modules:package`, found in the project's `node_modules`; or the skill's directory as `path:dir`, relative to the config root. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.dirs">dirs</a></code> | <code>string[]</code> | the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.exclude">exclude</a></code> | <code>string[]</code> | globs, relative to the skill's directory, of files to leave out of the skill mise links, such as `scripts/**`; |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatter">frontmatter</a></code> | <code>any</code> | keys to set in the YAML frontmatter of the fetched skill's SKILL.md, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatterRemove">frontmatterRemove</a></code> | <code>string[]</code> | keys to remove from the YAML frontmatter of the fetched skill's SKILL.md. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.patches">patches</a></code> | <code>string[]</code> | patch files to apply, in order, to the skill mise fetched, relative to the config root; |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository or package, the one that holds SKILL.md, or `.` for its root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.version">version</a></code> | <code>string</code> | a release to follow instead of a `ref`: `latest`, or a version or version prefix such as `2`, matched against the repository's GitHub releases as for a `github:` tool. |
 
@@ -9832,7 +9847,7 @@ public readonly source: string;
 
 - *Type:* string
 
-the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; or the skill's directory as `path:dir`, relative to the config root.
+the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; the npm package that ships it, as `node_modules:package`, found in the project's `node_modules`; or the skill's directory as `path:dir`, relative to the config root.
 
 ---
 
@@ -9908,7 +9923,7 @@ public readonly path: string;
 
 - *Type:* string
 
-the skill's directory in the repository, the one that holds SKILL.md, or `.` for the repository's root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name.
+the skill's directory in the repository or package, the one that holds SKILL.md, or `.` for its root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name.
 
 ---
 
@@ -10600,7 +10615,7 @@ const settings: Settings = { ... }
 | <code><a href="#mise-projen.Settings.property.prereleases">prereleases</a></code> | <code>boolean</code> | Include prereleases in `mise ls-remote`, `latest` and prefix matching for every tool. |
 | <code><a href="#mise-projen.Settings.property.profile">profile</a></code> | <code>string</code> | Older name for the `env` setting; |
 | <code><a href="#mise-projen.Settings.property.prompt">prompt</a></code> | <code>boolean</code> | Allow mise to ask interactive questions. |
-| <code><a href="#mise-projen.Settings.property.provenanceApiFailuresFatal">provenanceApiFailuresFatal</a></code> | <code>boolean</code> | Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried. |
+| <code><a href="#mise-projen.Settings.property.provenanceApiFailuresFatal">provenanceApiFailuresFatal</a></code> | <code>boolean</code> | Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried, except for a GitHub workflow artifact that mise.lock pins. |
 | <code><a href="#mise-projen.Settings.property.prune">prune</a></code> | <code><a href="#mise-projen.SettingsPrune">SettingsPrune</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.pypi">pypi</a></code> | <code><a href="#mise-projen.SettingsPypi">SettingsPypi</a></code> | *No description.* |
 | <code><a href="#mise-projen.Settings.property.python">python</a></code> | <code><a href="#mise-projen.SettingsPython">SettingsPython</a></code> | *No description.* |
@@ -12164,7 +12179,7 @@ public readonly provenanceApiFailuresFatal: boolean;
 
 - *Type:* boolean
 
-Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried.
+Fail an install when a provenance API, such as GitHub's attestation API, cannot be reached or queried, except for a GitHub workflow artifact that mise.lock pins.
 
 ---
 
