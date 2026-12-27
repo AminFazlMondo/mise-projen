@@ -251,6 +251,13 @@ export interface MiseTomlSchema {
   readonly upgradePrs?: MiseTomlSchemaUpgradePrs;
 
   /**
+   * [experimental] the flake development shell this project's environment includes, below the project's tools and [env]. `mise activate`, `mise exec`, `mise run` and `mise env` use it; `mise install` prepares it. Only for project config
+   *
+   * @schema MiseTomlSchema#flake
+   */
+  readonly flake?: MiseTomlSchemaFlake;
+
+  /**
    * @schema MiseTomlSchema#doctor
    */
   readonly doctor?: Doctor;
@@ -334,6 +341,7 @@ export function toJson_MiseTomlSchema(obj: MiseTomlSchema | undefined): Record<s
     'vars': toJson_Vars(obj.vars),
     'watch_files': obj.watchFiles?.map(y => y),
     'upgrade_prs': toJson_MiseTomlSchemaUpgradePrs(obj.upgradePrs),
+    'flake': toJson_MiseTomlSchemaFlake(obj.flake),
     'doctor': toJson_Doctor(obj.doctor),
     'daemons': ((obj.daemons) === undefined) ? undefined : (Object.entries(obj.daemons).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'daemon_providers': ((obj.daemonProviders) === undefined) ? undefined : (Object.entries(obj.daemonProviders).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaDaemonProviders(i[1]) }), {})),
@@ -2194,6 +2202,13 @@ export interface MiseTomlSchemaDotfileGroups {
   readonly depends?: string[];
 
   /**
+   * `mise bootstrap` applies this group and its entries after it installs [tools] instead of before, for files that need one of the tools; `mise dot apply` treats it like any other. What depends on it waits too
+   *
+   * @schema MiseTomlSchemaDotfileGroups#requires_tools
+   */
+  readonly requiresTools?: boolean;
+
+  /**
    * how the tree is deployed
    *
    * @schema MiseTomlSchemaDotfileGroups#mode
@@ -2247,6 +2262,7 @@ export function toJson_MiseTomlSchemaDotfileGroups(obj: MiseTomlSchemaDotfileGro
     'root': obj.root,
     'target': obj.target,
     'depends': obj.depends?.map(y => y),
+    'requires_tools': obj.requiresTools,
     'mode': obj.mode,
     'exclude': obj.exclude?.map(y => y),
     'dot_prefix': obj.dotPrefix,
@@ -2748,14 +2764,14 @@ export interface MiseTomlSchemaSkills {
   readonly patches?: string[];
 
   /**
-   * keys to set in the YAML frontmatter of the fetched skill's SKILL.md, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's
+   * keys to set in the YAML frontmatter of the SKILL.md mise links, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's
    *
    * @schema MiseTomlSchemaSkills#frontmatter
    */
   readonly frontmatter?: any;
 
   /**
-   * keys to remove from the YAML frontmatter of the fetched skill's SKILL.md
+   * keys to remove from the YAML frontmatter of the SKILL.md mise links
    *
    * @schema MiseTomlSchemaSkills#frontmatter_remove
    */
@@ -2954,6 +2970,35 @@ export function toJson_MiseTomlSchemaUpgradePrs(obj: MiseTomlSchemaUpgradePrs | 
     'fixup_authors': obj.fixupAuthors?.map(y => y),
     'automerge': obj.automerge,
     'groups': ((obj.groups) === undefined) ? undefined : (Object.entries(obj.groups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaUpgradePrsGroups(i[1]) }), {})),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
+ * [experimental] the flake development shell this project's environment includes, below the project's tools and [env]. `mise activate`, `mise exec`, `mise run` and `mise env` use it; `mise install` prepares it. Only for project config
+ *
+ * @schema MiseTomlSchemaFlake
+ */
+export interface MiseTomlSchemaFlake {
+  /**
+   * which development shell to load: the name of one in the flake of this directory, such as "default"; a flake directory with an optional #name, such as "./nix#ci"; or false for none, which turns off one that a config further up selects
+   *
+   * @schema MiseTomlSchemaFlake#shell
+   */
+  readonly shell: any;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaFlake' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaFlake(obj: MiseTomlSchemaFlake | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'shell': obj.shell,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -10617,6 +10662,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdAgents {
   readonly keepAliveOnFailure?: boolean;
 
   /**
+   * write KeepAlive = { Crashed = true }, so launchd relaunches the job only after a crash signal such as SIGSEGV or SIGABRT, not after an exit with an error; cannot be combined with keep_alive
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#keep_alive_crashed
+   */
+  readonly keepAliveCrashed?: boolean;
+
+  /**
    * write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` and `~/` are expanded): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive
    *
    * @schema MiseTomlSchemaBootstrapMacosLaunchdAgents#keep_alive_path_state
@@ -10764,6 +10816,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdAgents(obj: MiseTomlSc
     'run_at_load': obj.runAtLoad,
     'keep_alive': obj.keepAlive,
     'keep_alive_on_failure': obj.keepAliveOnFailure,
+    'keep_alive_crashed': obj.keepAliveCrashed,
     'keep_alive_path_state': ((obj.keepAlivePathState) === undefined) ? undefined : (Object.entries(obj.keepAlivePathState).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'start_interval': obj.startInterval,
     'throttle_interval': obj.throttleInterval,
@@ -10857,6 +10910,13 @@ export interface MiseTomlSchemaBootstrapMacosLaunchdDaemons {
    * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#keep_alive_on_failure
    */
   readonly keepAliveOnFailure?: boolean;
+
+  /**
+   * write KeepAlive = { Crashed = true }, so launchd relaunches the job only after a crash signal such as SIGSEGV or SIGABRT, not after an exit with an error; cannot be combined with keep_alive
+   *
+   * @schema MiseTomlSchemaBootstrapMacosLaunchdDaemons#keep_alive_crashed
+   */
+  readonly keepAliveCrashed?: boolean;
 
   /**
    * write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` is not expanded for a daemon): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive
@@ -11009,6 +11069,7 @@ export function toJson_MiseTomlSchemaBootstrapMacosLaunchdDaemons(obj: MiseTomlS
     'run_at_load': obj.runAtLoad,
     'keep_alive': obj.keepAlive,
     'keep_alive_on_failure': obj.keepAliveOnFailure,
+    'keep_alive_crashed': obj.keepAliveCrashed,
     'keep_alive_path_state': ((obj.keepAlivePathState) === undefined) ? undefined : (Object.entries(obj.keepAlivePathState).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'start_interval': obj.startInterval,
     'throttle_interval': obj.throttleInterval,

@@ -2020,6 +2020,7 @@ const miseTomlSchema: MiseTomlSchema = { ... }
 | <code><a href="#mise-projen.MiseTomlSchema.property.envFile">envFile</a></code> | <code>any</code> | dotenv file(s) to load. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.envPath">envPath</a></code> | <code>any</code> | PATH entries to add. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.experimentalMonorepoRoot">experimentalMonorepoRoot</a></code> | <code>boolean</code> | deprecated alias of monorepo_root. |
+| <code><a href="#mise-projen.MiseTomlSchema.property.flake">flake</a></code> | <code><a href="#mise-projen.MiseTomlSchemaFlake">MiseTomlSchemaFlake</a></code> | [experimental] the flake development shell this project's environment includes, below the project's tools and [env]. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.history">history</a></code> | <code><a href="#mise-projen.MiseTomlSchemaHistory">MiseTomlSchemaHistory</a></code> | dotfiles history: what is never captured, reload commands, and the setup repository (https://mise.jdx.dev/dotfiles/history.html). |
 | <code><a href="#mise-projen.MiseTomlSchema.property.hooks">hooks</a></code> | <code><a href="#mise-projen.Hooks">Hooks</a></code> | hooks to run on events like cd, enter, leave. |
 | <code><a href="#mise-projen.MiseTomlSchema.property.include">include</a></code> | <code>any</code> | config files merged into this one, ranking just below it: a local path (relative to this file), git::<url>//<path>.toml?ref=<ref> oci::<registry>/<repo>[:tag\|@sha256:<digest>] (the artifact holds a mise.toml) or zip::<http(s) url> (a zip archive with a mise.toml at its root). Paranoid mode requires a commit sha or digest for remote includes (so it rejects zip::) and rejects local ones; otherwise a branch or tag is refreshed after fetch_remote_versions_cache. |
@@ -2262,6 +2263,20 @@ public readonly experimentalMonorepoRoot: boolean;
 - *Type:* boolean
 
 deprecated alias of monorepo_root.
+
+---
+
+##### `flake`<sup>Optional</sup> <a name="flake" id="mise-projen.MiseTomlSchema.property.flake"></a>
+
+```typescript
+public readonly flake: MiseTomlSchemaFlake;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaFlake">MiseTomlSchemaFlake</a>
+
+[experimental] the flake development shell this project's environment includes, below the project's tools and [env].
+
+`mise activate`, `mise exec`, `mise run` and `mise env` use it; `mise install` prepares it. Only for project config
 
 ---
 
@@ -5252,6 +5267,7 @@ const miseTomlSchemaBootstrapMacosLaunchdAgents: MiseTomlSchemaBootstrapMacosLau
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | environment variables for EnvironmentVariables. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.hardResourceLimits">hardResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write HardResourceLimits, the ceilings the program cannot raise its soft limits above. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAlive">keepAlive</a></code> | <code>boolean</code> | write KeepAlive. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAliveCrashed">keepAliveCrashed</a></code> | <code>boolean</code> | write KeepAlive = { Crashed = true }, so launchd relaunches the job only after a crash signal such as SIGSEGV or SIGABRT, not after an exit with an error; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAlivePathState">keepAlivePathState</a></code> | <code>{[ key: string ]: boolean}</code> | write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` and `~/` are expanded): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
@@ -5332,6 +5348,20 @@ public readonly keepAlive: boolean;
 - *Type:* boolean
 
 write KeepAlive.
+
+---
+
+##### `keepAliveCrashed`<sup>Optional</sup> <a name="keepAliveCrashed" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdAgents.property.keepAliveCrashed"></a>
+
+```typescript
+public readonly keepAliveCrashed: boolean;
+```
+
+- *Type:* boolean
+
+write KeepAlive = { Crashed = true }, so launchd relaunches the job only after a crash signal such as SIGSEGV or SIGABRT, not after an exit with an error;
+
+cannot be combined with keep_alive
 
 ---
 
@@ -5674,6 +5704,7 @@ const miseTomlSchemaBootstrapMacosLaunchdDaemons: MiseTomlSchemaBootstrapMacosLa
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.group">group</a></code> | <code>string</code> | write GroupName, the group the daemon runs as; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.hardResourceLimits">hardResourceLimits</a></code> | <code><a href="#mise-projen.LaunchdResourceLimits">LaunchdResourceLimits</a></code> | write HardResourceLimits, the ceilings the program cannot raise its soft limits above. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAlive">keepAlive</a></code> | <code>boolean</code> | write KeepAlive. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAliveCrashed">keepAliveCrashed</a></code> | <code>boolean</code> | write KeepAlive = { Crashed = true }, so launchd relaunches the job only after a crash signal such as SIGSEGV or SIGABRT, not after an exit with an error; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAliveOnFailure">keepAliveOnFailure</a></code> | <code>boolean</code> | write KeepAlive = { SuccessfulExit = false }, so launchd relaunches the job only after a failure; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAlivePathState">keepAlivePathState</a></code> | <code>{[ key: string ]: boolean}</code> | write KeepAlive = { PathState = { ... } }, keyed by absolute path (`~` is not expanded for a daemon): `true` keeps the job running while the path exists, `false` while it does not; cannot be combined with keep_alive. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.kickstart">kickstart</a></code> | <code>boolean</code> | run `launchctl kickstart` after loading the job. |
@@ -5770,6 +5801,20 @@ public readonly keepAlive: boolean;
 - *Type:* boolean
 
 write KeepAlive.
+
+---
+
+##### `keepAliveCrashed`<sup>Optional</sup> <a name="keepAliveCrashed" id="mise-projen.MiseTomlSchemaBootstrapMacosLaunchdDaemons.property.keepAliveCrashed"></a>
+
+```typescript
+public readonly keepAliveCrashed: boolean;
+```
+
+- *Type:* boolean
+
+write KeepAlive = { Crashed = true }, so launchd relaunches the job only after a crash signal such as SIGSEGV or SIGABRT, not after an exit with an error;
+
+cannot be combined with keep_alive
 
 ---
 
@@ -9204,6 +9249,7 @@ const miseTomlSchemaDotfileGroups: MiseTomlSchemaDotfileGroups = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.manifest">manifest</a></code> | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroupsManifest">MiseTomlSchemaDotfileGroupsManifest</a></code> | source manifest used to select managed files from the tree. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.mode">mode</a></code> | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroupsMode">MiseTomlSchemaDotfileGroupsMode</a></code> | how the tree is deployed. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.relative">relative</a></code> | <code>boolean</code> | link by a path relative to the link's directory; |
+| <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.requiresTools">requiresTools</a></code> | <code>boolean</code> | `mise bootstrap` applies this group and its entries after it installs [tools] instead of before, for files that need one of the tools; |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.root">root</a></code> | <code>string</code> | the directory tree the group deploys, by default the directory named after the group; |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.target">target</a></code> | <code>string</code> | target directory, absolute or starting with ~/; |
 
@@ -9297,6 +9343,20 @@ overrides the dotfiles.relative_symlinks setting (ignored on Windows)
 
 ---
 
+##### `requiresTools`<sup>Optional</sup> <a name="requiresTools" id="mise-projen.MiseTomlSchemaDotfileGroups.property.requiresTools"></a>
+
+```typescript
+public readonly requiresTools: boolean;
+```
+
+- *Type:* boolean
+
+`mise bootstrap` applies this group and its entries after it installs [tools] instead of before, for files that need one of the tools;
+
+`mise dot apply` treats it like any other. What depends on it waits too
+
+---
+
 ##### `root`<sup>Optional</sup> <a name="root" id="mise-projen.MiseTomlSchemaDotfileGroups.property.root"></a>
 
 ```typescript
@@ -9322,6 +9382,42 @@ public readonly target: string;
 target directory, absolute or starting with ~/;
 
 a Tera template with the context variant targets get, such as "{{ env.HOME }}"
+
+---
+
+### MiseTomlSchemaFlake <a name="MiseTomlSchemaFlake" id="mise-projen.MiseTomlSchemaFlake"></a>
+
+[experimental] the flake development shell this project's environment includes, below the project's tools and [env].
+
+`mise activate`, `mise exec`, `mise run` and `mise env` use it; `mise install` prepares it. Only for project config
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaFlake.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaFlake } from 'mise-projen'
+
+const miseTomlSchemaFlake: MiseTomlSchemaFlake = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaFlake.property.shell">shell</a></code> | <code>any</code> | which development shell to load: the name of one in the flake of this directory, such as "default"; |
+
+---
+
+##### `shell`<sup>Required</sup> <a name="shell" id="mise-projen.MiseTomlSchemaFlake.property.shell"></a>
+
+```typescript
+public readonly shell: any;
+```
+
+- *Type:* any
+
+which development shell to load: the name of one in the flake of this directory, such as "default";
+
+a flake directory with an optional #name, such as "./nix#ci"; or false for none, which turns off one that a config further up selects
 
 ---
 
@@ -9830,8 +9926,8 @@ const miseTomlSchemaSkills: MiseTomlSchemaSkills = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.source">source</a></code> | <code>string</code> | the repository that holds the skill, as `github:owner/repo` (`github:host/owner/repo` for a host in `github.enterprise_hosts`), or `git::<url>` for any repository git can clone, such as `git::ssh://git@host/org/repo.git`; the npm package that ships it, as `node_modules:package`, found in the project's `node_modules`; or the skill's directory as `path:dir`, relative to the config root. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.dirs">dirs</a></code> | <code>string[]</code> | the directories `mise skills sync` links the skill into, from those of the `skills.dirs` setting (`skills.global_dirs` for a global skill); every one of them when omitted. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.exclude">exclude</a></code> | <code>string[]</code> | globs, relative to the skill's directory, of files to leave out of the skill mise links, such as `scripts/**`; |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatter">frontmatter</a></code> | <code>any</code> | keys to set in the YAML frontmatter of the fetched skill's SKILL.md, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's. |
-| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatterRemove">frontmatterRemove</a></code> | <code>string[]</code> | keys to remove from the YAML frontmatter of the fetched skill's SKILL.md. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatter">frontmatter</a></code> | <code>any</code> | keys to set in the YAML frontmatter of the SKILL.md mise links, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's. |
+| <code><a href="#mise-projen.MiseTomlSchemaSkills.property.frontmatterRemove">frontmatterRemove</a></code> | <code>string[]</code> | keys to remove from the YAML frontmatter of the SKILL.md mise links. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.patches">patches</a></code> | <code>string[]</code> | patch files to apply, in order, to the skill mise fetched, relative to the config root; |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.path">path</a></code> | <code>string</code> | the skill's directory in the repository or package, the one that holds SKILL.md, or `.` for its root; `skills/<name>` when omitted. A directory followed by `/*`, such as `skills/*`, declares every skill in it, each linked under its directory's name. |
 | <code><a href="#mise-projen.MiseTomlSchemaSkills.property.ref">ref</a></code> | <code>string</code> | a branch, tag or commit; |
@@ -9885,7 +9981,7 @@ public readonly frontmatter: any;
 
 - *Type:* any
 
-keys to set in the YAML frontmatter of the fetched skill's SKILL.md, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's.
+keys to set in the YAML frontmatter of the SKILL.md mise links, after `patches`; a table merges into the table of the same name, and any other value replaces upstream's.
 
 ---
 
@@ -9897,7 +9993,7 @@ public readonly frontmatterRemove: string[];
 
 - *Type:* string[]
 
-keys to remove from the YAML frontmatter of the fetched skill's SKILL.md.
+keys to remove from the YAML frontmatter of the SKILL.md mise links.
 
 ---
 
