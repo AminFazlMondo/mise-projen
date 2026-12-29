@@ -1407,7 +1407,8 @@ const doctorChecks: DoctorChecks = { ... }
 | <code><a href="#mise-projen.DoctorChecks.property.hint">hint</a></code> | <code>string</code> | Remediation guidance displayed on failure; |
 | <code><a href="#mise-projen.DoctorChecks.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
 | <code><a href="#mise-projen.DoctorChecks.property.shell">shell</a></code> | <code>string</code> | Shell command, including the command flag, as in tasks. |
-| <code><a href="#mise-projen.DoctorChecks.property.timeout">timeout</a></code> | <code>string</code> | Positive command timeout, such as 5s. |
+| <code><a href="#mise-projen.DoctorChecks.property.skipIf">skipIf</a></code> | <code>string</code> | Shell command that decides whether the check applies: if it exits 0, the check is reported as skipped and run does not run; |
+| <code><a href="#mise-projen.DoctorChecks.property.timeout">timeout</a></code> | <code>string</code> | Positive timeout for run, and separately for skip_if, such as 5s. |
 
 ---
 
@@ -1435,7 +1436,7 @@ public readonly depends: string[];
 
 Names of checks that must pass first.
 
-If one does not pass, this check is reported as blocked and its command does not run.
+If one fails, errors or is blocked, this check is reported as blocked; if one is skipped, this check is skipped too. Its commands do not run in either case.
 
 ---
 
@@ -1505,6 +1506,20 @@ Shell command, including the command flag, as in tasks.
 
 ---
 
+##### `skipIf`<sup>Optional</sup> <a name="skipIf" id="mise-projen.DoctorChecks.property.skipIf"></a>
+
+```typescript
+public readonly skipIf: string;
+```
+
+- *Type:* string
+
+Shell command that decides whether the check applies: if it exits 0, the check is reported as skipped and run does not run;
+
+any other exit status runs it.
+
+---
+
 ##### `timeout`<sup>Optional</sup> <a name="timeout" id="mise-projen.DoctorChecks.property.timeout"></a>
 
 ```typescript
@@ -1514,7 +1529,7 @@ public readonly timeout: string;
 - *Type:* string
 - *Default:* 10s.
 
-Positive command timeout, such as 5s.
+Positive timeout for run, and separately for skip_if, such as 5s.
 
 Defaults to 10s.
 
@@ -9025,6 +9040,7 @@ const miseTomlSchemaDeps: MiseTomlSchemaDeps = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.githubActions">githubActions</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.gitSubmodule">gitSubmodule</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.go">go</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.nix">nix</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.npm">npm</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.pip">pip</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.pnpm">pnpm</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
@@ -9160,6 +9176,16 @@ public readonly gitSubmodule: DepsProvider;
 
 ```typescript
 public readonly go: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `nix`<sup>Optional</sup> <a name="nix" id="mise-projen.MiseTomlSchemaDeps.property.nix"></a>
+
+```typescript
+public readonly nix: DepsProvider;
 ```
 
 - *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
@@ -10066,11 +10092,14 @@ const miseTomlSchemaUpgradePrs: MiseTomlSchemaUpgradePrs = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automerge">automerge</a></code> | <code>boolean</code> | turn on GitHub auto-merge for the pull request of every group that does not set its own automerge. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, in every group that has automerge and does not set its own automerge_breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.branchPrefix">branchPrefix</a></code> | <code>string</code> | what each group's branch name starts with; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of each group's commit message, which is also its pull request's title: a Tera template with `summary` (what mise changed, starting in lowercase, such as "update node to 26.15.0"), `group` (the group's name) and `breaking` (true in a breaking update's own pull request). |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.dashboard">dashboard</a></code> | <code>boolean</code> | keep one issue in the repository that lists, for each group, its open pull requests, the releases waiting for minimum_release_age, the pull requests someone closed that are not opened again, and whether its last run failed; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.fixupAuthors">fixupAuthors</a></code> | <code>string[]</code> | author emails, such as a CI bot's, whose commits on top of mise's commit are fixups: mise keeps them while it has nothing new for the pull request and replaces them with its next update, instead of leaving the branch alone as it does for other commits. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups">MiseTomlSchemaUpgradePrsGroups</a>}</code> | the groups, each opening its own pull request on the branch named after it. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.releaseNotes">releaseNotes</a></code> | <code>boolean</code> | comment the release notes of the new versions on each pull request, copied from the GitHub releases of the tools and packages it updates; |
 
 ---
 
@@ -10083,6 +10112,20 @@ public readonly automerge: boolean;
 - *Type:* boolean
 
 turn on GitHub auto-merge for the pull request of every group that does not set its own automerge.
+
+---
+
+##### `automergeBreaking`<sup>Optional</sup> <a name="automergeBreaking" id="mise-projen.MiseTomlSchemaUpgradePrs.property.automergeBreaking"></a>
+
+```typescript
+public readonly automergeBreaking: boolean;
+```
+
+- *Type:* boolean
+
+also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, in every group that has automerge and does not set its own automerge_breaking;
+
+without it those wait for review
 
 ---
 
@@ -10109,6 +10152,20 @@ public readonly commitMessage: string;
 - *Type:* string
 
 the first line of each group's commit message, which is also its pull request's title: a Tera template with `summary` (what mise changed, starting in lowercase, such as "update node to 26.15.0"), `group` (the group's name) and `breaking` (true in a breaking update's own pull request).
+
+---
+
+##### `dashboard`<sup>Optional</sup> <a name="dashboard" id="mise-projen.MiseTomlSchemaUpgradePrs.property.dashboard"></a>
+
+```typescript
+public readonly dashboard: boolean;
+```
+
+- *Type:* boolean
+
+keep one issue in the repository that lists, for each group, its open pull requests, the releases waiting for minimum_release_age, the pull requests someone closed that are not opened again, and whether its last run failed;
+
+needs a token with write access to Issues
 
 ---
 
@@ -10150,11 +10207,25 @@ only upgrade to releases older than this duration (7d) or published before this 
 
 ---
 
+##### `releaseNotes`<sup>Optional</sup> <a name="releaseNotes" id="mise-projen.MiseTomlSchemaUpgradePrs.property.releaseNotes"></a>
+
+```typescript
+public readonly releaseNotes: boolean;
+```
+
+- *Type:* boolean
+
+comment the release notes of the new versions on each pull request, copied from the GitHub releases of the tools and packages it updates;
+
+set to false to leave them out
+
+---
+
 ### MiseTomlSchemaUpgradePrsGroups <a name="MiseTomlSchemaUpgradePrsGroups" id="mise-projen.MiseTomlSchemaUpgradePrsGroups"></a>
 
 one pull request: the tools and the dependency provider packages it takes, and how it upgrades them;
 
-any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
+any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, git-submodule, nix, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.Initializer"></a>
 
@@ -10168,13 +10239,14 @@ const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude">ageExclude</a></code> | <code>string[]</code> | packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude">ageExclude</a></code> | <code>string[]</code> | packages exempt from minimum_release_age: crates, GitHub Actions repositories, Docker images or git submodules. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automerge">automerge</a></code> | <code>boolean</code> | turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, when the group has automerge; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.breaking">breaking</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking">MiseTomlSchemaUpgradePrsGroupsBreaking</a></code> | "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bump">bump</a></code> | <code>boolean</code> | upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of this group's commit message and its pull request's title; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.dir">dir</a></code> | <code>string</code> | the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades; |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages">excludePackages</a></code> | <code>string[]</code> | GitHub Actions and Docker images this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, or image:tag); |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages">excludePackages</a></code> | <code>string[]</code> | GitHub Actions, Docker images, git submodules and Nix flake inputs this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, image:tag, submodule, or input); |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePaths">excludePaths</a></code> | <code>string[]</code> | project-relative files or directories the docker provider skips. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludeTools">excludeTools</a></code> | <code>string[]</code> | globs of tools this group leaves to a later group. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date; |
@@ -10193,7 +10265,7 @@ public readonly ageExclude: string[];
 
 - *Type:* string[]
 
-packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images.
+packages exempt from minimum_release_age: crates, GitHub Actions repositories, Docker images or git submodules.
 
 ---
 
@@ -10207,7 +10279,21 @@ public readonly automerge: boolean;
 
 turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase;
 
-a breaking update that breaking = "separate" splits off waits for review; overrides upgrade_prs.automerge
+a breaking update that breaking = "separate" splits off waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
+
+---
+
+##### `automergeBreaking`<sup>Optional</sup> <a name="automergeBreaking" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automergeBreaking"></a>
+
+```typescript
+public readonly automergeBreaking: boolean;
+```
+
+- *Type:* boolean
+
+also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, when the group has automerge;
+
+overrides upgrade_prs.automerge_breaking
 
 ---
 
@@ -10273,7 +10359,7 @@ public readonly excludePackages: string[];
 
 - *Type:* string[]
 
-GitHub Actions and Docker images this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, or image:tag);
+GitHub Actions, Docker images, git submodules and Nix flake inputs this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, image:tag, submodule, or input);
 
 they do not go to a later group, and an excluded action is left alone by every group in the same directory
 

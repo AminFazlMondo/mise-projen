@@ -576,6 +576,11 @@ export interface MiseTomlSchemaDeps {
    * @schema MiseTomlSchemaDeps#docker
    */
   readonly docker?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#nix
+   */
+  readonly nix?: DepsProvider;
 }
 
 /**
@@ -605,6 +610,7 @@ export function toJson_MiseTomlSchemaDeps(obj: MiseTomlSchemaDeps | undefined): 
     'cargo': toJson_DepsProvider(obj.cargo),
     'github-actions': toJson_DepsProvider(obj.githubActions),
     'docker': toJson_DepsProvider(obj.docker),
+    'nix': toJson_DepsProvider(obj.nix),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -2949,6 +2955,27 @@ export interface MiseTomlSchemaUpgradePrs {
   readonly automerge?: boolean;
 
   /**
+   * also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, in every group that has automerge and does not set its own automerge_breaking; without it those wait for review
+   *
+   * @schema MiseTomlSchemaUpgradePrs#automerge_breaking
+   */
+  readonly automergeBreaking?: boolean;
+
+  /**
+   * comment the release notes of the new versions on each pull request, copied from the GitHub releases of the tools and packages it updates; set to false to leave them out
+   *
+   * @schema MiseTomlSchemaUpgradePrs#release_notes
+   */
+  readonly releaseNotes?: boolean;
+
+  /**
+   * keep one issue in the repository that lists, for each group, its open pull requests, the releases waiting for minimum_release_age, the pull requests someone closed that are not opened again, and whether its last run failed; needs a token with write access to Issues
+   *
+   * @schema MiseTomlSchemaUpgradePrs#dashboard
+   */
+  readonly dashboard?: boolean;
+
+  /**
    * the groups, each opening its own pull request on the branch named after it
    *
    * @schema MiseTomlSchemaUpgradePrs#groups
@@ -2969,6 +2996,9 @@ export function toJson_MiseTomlSchemaUpgradePrs(obj: MiseTomlSchemaUpgradePrs | 
     'commit_message': obj.commitMessage,
     'fixup_authors': obj.fixupAuthors?.map(y => y),
     'automerge': obj.automerge,
+    'automerge_breaking': obj.automergeBreaking,
+    'release_notes': obj.releaseNotes,
+    'dashboard': obj.dashboard,
     'groups': ((obj.groups) === undefined) ? undefined : (Object.entries(obj.groups).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaUpgradePrsGroups(i[1]) }), {})),
   };
   // filter undefined values
@@ -8053,7 +8083,7 @@ export function toJson_TaskConfigCache(obj: TaskConfigCache | undefined): Record
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * one pull request: the tools and the dependency provider packages it takes, and how it upgrades them; any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
+ * one pull request: the tools and the dependency provider packages it takes, and how it upgrades them; any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, git-submodule, nix, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
  *
  * @schema MiseTomlSchemaUpgradePrsGroups
  */
@@ -8108,7 +8138,7 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly minimumReleaseAge?: string;
 
   /**
-   * packages exempt from minimum_release_age: crates, GitHub Actions repositories or Docker images
+   * packages exempt from minimum_release_age: crates, GitHub Actions repositories, Docker images or git submodules
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#age_exclude
    */
@@ -8122,7 +8152,7 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly excludePaths?: string[];
 
   /**
-   * GitHub Actions and Docker images this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, or image:tag); they do not go to a later group, and an excluded action is left alone by every group in the same directory
+   * GitHub Actions, Docker images, git submodules and Nix flake inputs this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, image:tag, submodule, or input); they do not go to a later group, and an excluded action is left alone by every group in the same directory
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#exclude_packages
    */
@@ -8150,11 +8180,18 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly commitMessage?: string;
 
   /**
-   * turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; a breaking update that breaking = "separate" splits off waits for review; overrides upgrade_prs.automerge
+   * turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; a breaking update that breaking = "separate" splits off waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#automerge
    */
   readonly automerge?: boolean;
+
+  /**
+   * also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, when the group has automerge; overrides upgrade_prs.automerge_breaking
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#automerge_breaking
+   */
+  readonly automergeBreaking?: boolean;
 }
 
 /**
@@ -8179,6 +8216,7 @@ export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgrade
     'verify': obj.verify,
     'commit_message': obj.commitMessage,
     'automerge': obj.automerge,
+    'automerge_breaking': obj.automergeBreaking,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -8199,6 +8237,13 @@ export interface DoctorChecks {
   readonly run: string;
 
   /**
+   * Shell command that decides whether the check applies: if it exits 0, the check is reported as skipped and run does not run; any other exit status runs it.
+   *
+   * @schema DoctorChecks#skip_if
+   */
+  readonly skipIf?: string;
+
+  /**
    * Human-readable requirement checked by the command.
    *
    * @schema DoctorChecks#description
@@ -8213,7 +8258,7 @@ export interface DoctorChecks {
   readonly hint?: string;
 
   /**
-   * Positive command timeout, such as 5s. Defaults to 10s.
+   * Positive timeout for run, and separately for skip_if, such as 5s. Defaults to 10s.
    *
    * @default 10s.
    * @schema DoctorChecks#timeout
@@ -8242,7 +8287,7 @@ export interface DoctorChecks {
   readonly os?: string[];
 
   /**
-   * Names of checks that must pass first. If one does not pass, this check is reported as blocked and its command does not run.
+   * Names of checks that must pass first. If one fails, errors or is blocked, this check is reported as blocked; if one is skipped, this check is skipped too. Its commands do not run in either case.
    *
    * @schema DoctorChecks#depends
    */
@@ -8258,6 +8303,7 @@ export function toJson_DoctorChecks(obj: DoctorChecks | undefined): Record<strin
   if (obj === undefined) { return undefined; }
   const result = {
     'run': obj.run,
+    'skip_if': obj.skipIf,
     'description': obj.description,
     'hint': obj.hint,
     'timeout': obj.timeout,
