@@ -8184,6 +8184,7 @@ const miseTomlSchemaBootstrapSsh: MiseTomlSchemaBootstrapSsh = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh.property.authorizedKeys">authorizedKeys</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshAuthorizedKeys">MiseTomlSchemaBootstrapSshAuthorizedKeys</a>}</code> | the public keys that may log in as each user, keyed by user name; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh.property.config">config</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig">MiseTomlSchemaBootstrapSshConfig</a>}</code> | Host entries mise keeps in a marked region of the current user's ~/.ssh/config, keyed by the Host pattern, such as "*" or "ci-* !ci-old". |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh.property.hardwareKeys">hardwareKeys</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys">MiseTomlSchemaBootstrapSshHardwareKeys</a>}</code> | an SSH key each user holds in this machine's hardware, keyed by user name: the Secure Enclave on macOS, the TPM on Linux; |
 
 ---
 
@@ -8210,6 +8211,20 @@ public readonly config: {[ key: string ]: MiseTomlSchemaBootstrapSshConfig};
 - *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig">MiseTomlSchemaBootstrapSshConfig</a>}
 
 Host entries mise keeps in a marked region of the current user's ~/.ssh/config, keyed by the Host pattern, such as "*" or "ci-* !ci-old".
+
+---
+
+##### `hardwareKeys`<sup>Optional</sup> <a name="hardwareKeys" id="mise-projen.MiseTomlSchemaBootstrapSsh.property.hardwareKeys"></a>
+
+```typescript
+public readonly hardwareKeys: {[ key: string ]: MiseTomlSchemaBootstrapSshHardwareKeys};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys">MiseTomlSchemaBootstrapSshHardwareKeys</a>}
+
+an SSH key each user holds in this machine's hardware, keyed by user name: the Secure Enclave on macOS, the TPM on Linux;
+
+created when missing, never replaced or deleted
 
 ---
 
@@ -8310,6 +8325,7 @@ const miseTomlSchemaBootstrapSshConfig: MiseTomlSchemaBootstrapSshConfig = { ...
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.identityFile">identityFile</a></code> | <code>string</code> | IdentityFile: the key to offer; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.port">port</a></code> | <code>number</code> | Port: the port to connect to. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.securityKeyProvider">securityKeyProvider</a></code> | <code>string</code> | SecurityKeyProvider: the library that reaches a security key; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshConfig.property.user">user</a></code> | <code>string</code> | User: the user to log in as. |
 
 ---
@@ -8390,6 +8406,20 @@ Port: the port to connect to.
 
 ---
 
+##### `securityKeyProvider`<sup>Optional</sup> <a name="securityKeyProvider" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.securityKeyProvider"></a>
+
+```typescript
+public readonly securityKeyProvider: string;
+```
+
+- *Type:* string
+
+SecurityKeyProvider: the library that reaches a security key;
+
+/usr/lib/ssh-keychain.dylib is the Mac's Secure Enclave
+
+---
+
 ##### `user`<sup>Optional</sup> <a name="user" id="mise-projen.MiseTomlSchemaBootstrapSshConfig.property.user"></a>
 
 ```typescript
@@ -8399,6 +8429,53 @@ public readonly user: string;
 - *Type:* string
 
 User: the user to log in as.
+
+---
+
+### MiseTomlSchemaBootstrapSshHardwareKeys <a name="MiseTomlSchemaBootstrapSshHardwareKeys" id="mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys"></a>
+
+an SSH key one user holds in this machine's hardware.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapSshHardwareKeys } from 'mise-projen'
+
+const miseTomlSchemaBootstrapSshHardwareKeys: MiseTomlSchemaBootstrapSshHardwareKeys = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys.property.name">name</a></code> | <code>string</code> | file name of the key in the user's ~/.ssh; the public key is this name with .pub. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
+
+---
+
+##### `name`<sup>Optional</sup> <a name="name" id="mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+file name of the key in the user's ~/.ssh; the public key is this name with .pub.
+
+---
+
+##### `os`<sup>Optional</sup> <a name="os" id="mise-projen.MiseTomlSchemaBootstrapSshHardwareKeys.property.os"></a>
+
+```typescript
+public readonly os: string[];
+```
+
+- *Type:* string[]
+
+OS or OS/arch selectors;
+
+entries on other platforms are skipped
 
 ---
 
@@ -8523,6 +8600,7 @@ const miseTomlSchemaBootstrapUsers: MiseTomlSchemaBootstrapUsers = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.groups">groups</a></code> | <code>string[]</code> | supplementary groups. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.hidden">hidden</a></code> | <code>boolean</code> | hide the user from the macOS login window and user lists (IsHidden); |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.home">home</a></code> | <code>string</code> | home directory; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.linger">linger</a></code> | <code>boolean</code> | keep the user's systemd user manager running from boot, without a login session; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.moveHome">moveHome</a></code> | <code>boolean</code> | move the existing home directory to home. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.removeHome">removeHome</a></code> | <code>boolean</code> | remove the home directory when removing the user. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.shell">shell</a></code> | <code>string</code> | login shell; |
@@ -8621,6 +8699,20 @@ public readonly home: string;
 home directory;
 
 an absolute path without '..', ':', CR or LF
+
+---
+
+##### `linger`<sup>Optional</sup> <a name="linger" id="mise-projen.MiseTomlSchemaBootstrapUsers.property.linger"></a>
+
+```typescript
+public readonly linger: boolean;
+```
+
+- *Type:* boolean
+
+keep the user's systemd user manager running from boot, without a login session;
+
+Linux only
 
 ---
 
@@ -9040,11 +9132,17 @@ const miseTomlSchemaDeps: MiseTomlSchemaDeps = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.githubActions">githubActions</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.gitSubmodule">gitSubmodule</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.go">go</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.gradle">gradle</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.helm">helm</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.kubernetes">kubernetes</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.maven">maven</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.nix">nix</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.npm">npm</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.nuget">nuget</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.pip">pip</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.pnpm">pnpm</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.poetry">poetry</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.terraform">terraform</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.uv">uv</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.yarn">yarn</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 
@@ -9182,6 +9280,46 @@ public readonly go: DepsProvider;
 
 ---
 
+##### `gradle`<sup>Optional</sup> <a name="gradle" id="mise-projen.MiseTomlSchemaDeps.property.gradle"></a>
+
+```typescript
+public readonly gradle: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `helm`<sup>Optional</sup> <a name="helm" id="mise-projen.MiseTomlSchemaDeps.property.helm"></a>
+
+```typescript
+public readonly helm: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `kubernetes`<sup>Optional</sup> <a name="kubernetes" id="mise-projen.MiseTomlSchemaDeps.property.kubernetes"></a>
+
+```typescript
+public readonly kubernetes: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `maven`<sup>Optional</sup> <a name="maven" id="mise-projen.MiseTomlSchemaDeps.property.maven"></a>
+
+```typescript
+public readonly maven: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
 ##### `nix`<sup>Optional</sup> <a name="nix" id="mise-projen.MiseTomlSchemaDeps.property.nix"></a>
 
 ```typescript
@@ -9196,6 +9334,16 @@ public readonly nix: DepsProvider;
 
 ```typescript
 public readonly npm: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `nuget`<sup>Optional</sup> <a name="nuget" id="mise-projen.MiseTomlSchemaDeps.property.nuget"></a>
+
+```typescript
+public readonly nuget: DepsProvider;
 ```
 
 - *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
@@ -9226,6 +9374,16 @@ public readonly pnpm: DepsProvider;
 
 ```typescript
 public readonly poetry: DepsProvider;
+```
+
+- *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `terraform`<sup>Optional</sup> <a name="terraform" id="mise-projen.MiseTomlSchemaDeps.property.terraform"></a>
+
+```typescript
+public readonly terraform: DepsProvider;
 ```
 
 - *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
@@ -9271,7 +9429,7 @@ const miseTomlSchemaDotfileGroups: MiseTomlSchemaDotfileGroups = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.depends">depends</a></code> | <code>string[]</code> | dotfile groups (by name) and whole-file entries (by target path) mise writes before it deploys this group and its entries. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.dotPrefix">dotPrefix</a></code> | <code>boolean</code> | deploy each source path component named "dot-<name>" as ".<name>", like GNU Stow's --dotfiles. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.entries">entries</a></code> | <code>{[ key: string ]: any}</code> | entries for parts of the tree, written like [dotfiles] entries and applied only while the group is selected. |
-| <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.exclude">exclude</a></code> | <code>string[]</code> | glob patterns of source paths to skip, as for [dotfiles] exclude. |
+| <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.exclude">exclude</a></code> | <code>string[]</code> | glob patterns of source paths to skip, as for [dotfiles] exclude, in addition to the dotfiles.exclude setting. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.manifest">manifest</a></code> | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroupsManifest">MiseTomlSchemaDotfileGroupsManifest</a></code> | source manifest used to select managed files from the tree. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.mode">mode</a></code> | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroupsMode">MiseTomlSchemaDotfileGroupsMode</a></code> | how the tree is deployed. |
 | <code><a href="#mise-projen.MiseTomlSchemaDotfileGroups.property.relative">relative</a></code> | <code>boolean</code> | link by a path relative to the link's directory; |
@@ -9327,7 +9485,7 @@ public readonly exclude: string[];
 
 - *Type:* string[]
 
-glob patterns of source paths to skip, as for [dotfiles] exclude.
+glob patterns of source paths to skip, as for [dotfiles] exclude, in addition to the dotfiles.exclude setting.
 
 ---
 
@@ -10091,11 +10249,12 @@ const miseTomlSchemaUpgradePrs: MiseTomlSchemaUpgradePrs = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automerge">automerge</a></code> | <code>boolean</code> | turn on GitHub auto-merge for the pull request of every group that does not set its own automerge. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automerge">automerge</a></code> | <code>boolean</code> | turn on auto-merge for the pull request of every group that does not set its own automerge. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, in every group that has automerge and does not set its own automerge_breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.branchPrefix">branchPrefix</a></code> | <code>string</code> | what each group's branch name starts with; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of each group's commit message, which is also its pull request's title: a Tera template with `summary` (what mise changed, starting in lowercase, such as "update node to 26.15.0"), `group` (the group's name) and `breaking` (true in a breaking update's own pull request). |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.dashboard">dashboard</a></code> | <code>boolean</code> | keep one issue in the repository that lists, for each group, its open pull requests, the releases waiting for minimum_release_age, the pull requests someone closed that are not opened again, and whether its last run failed; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.extends">extends</a></code> | <code>string</code> | a shared file to take `[upgrade_prs]` from, which this table adds to and overrides: a `git::` URL of a TOML file that holds only `[upgrade_prs]`, such as "git::https://github.com/org/shared.git//upgrade-prs.toml", with `?ref=` for a branch, a tag or a commit other than the default branch. A group here comes before the shared ones, or changes the keys it sets in the shared group of its name. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.fixupAuthors">fixupAuthors</a></code> | <code>string[]</code> | author emails, such as a CI bot's, whose commits on top of mise's commit are fixups: mise keeps them while it has nothing new for the pull request and replaces them with its next update, instead of leaving the branch alone as it does for other commits. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups">MiseTomlSchemaUpgradePrsGroups</a>}</code> | the groups, each opening its own pull request on the branch named after it. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own. |
@@ -10111,7 +10270,7 @@ public readonly automerge: boolean;
 
 - *Type:* boolean
 
-turn on GitHub auto-merge for the pull request of every group that does not set its own automerge.
+turn on auto-merge for the pull request of every group that does not set its own automerge.
 
 ---
 
@@ -10166,6 +10325,18 @@ public readonly dashboard: boolean;
 keep one issue in the repository that lists, for each group, its open pull requests, the releases waiting for minimum_release_age, the pull requests someone closed that are not opened again, and whether its last run failed;
 
 needs a token with write access to Issues
+
+---
+
+##### `extends`<sup>Optional</sup> <a name="extends" id="mise-projen.MiseTomlSchemaUpgradePrs.property.extends"></a>
+
+```typescript
+public readonly extends: string;
+```
+
+- *Type:* string
+
+a shared file to take `[upgrade_prs]` from, which this table adds to and overrides: a `git::` URL of a TOML file that holds only `[upgrade_prs]`, such as "git::https://github.com/org/shared.git//upgrade-prs.toml", with `?ref=` for a branch, a tag or a commit other than the default branch. A group here comes before the shared ones, or changes the keys it sets in the shared group of its name.
 
 ---
 
@@ -10225,7 +10396,7 @@ set to false to leave them out
 
 one pull request: the tools and the dependency provider packages it takes, and how it upgrades them;
 
-any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, git-submodule, nix, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
+any other key names a dependency provider (cargo, npm, bundler, go, poetry, uv, composer, nuget, maven, gradle, github-actions, docker, kubernetes, helm, git-submodule, nix, terraform, pip, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.Initializer"></a>
 
@@ -10239,15 +10410,17 @@ const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude">ageExclude</a></code> | <code>string[]</code> | packages exempt from minimum_release_age: crates, GitHub Actions repositories, Docker images or git submodules. |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automerge">automerge</a></code> | <code>boolean</code> | turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude">ageExclude</a></code> | <code>string[]</code> | packages exempt from minimum_release_age: crates, npm, Composer, NuGet, Maven and Gradle packages, Go modules, GitHub Actions repositories, Docker images, Helm charts, git submodules, or Terraform providers and modules. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.allowedVersions">allowedVersions</a></code> | <code>{[ key: string ]: string}</code> | the versions this group may take of cargo or npm packages, by a glob of package names: a range as Cargo or npm writes one, such as typescript = "<7". |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automerge">automerge</a></code> | <code>boolean</code> | turn on auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase, or on GitLab as the project is set up; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, when the group has automerge; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.breaking">breaking</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking">MiseTomlSchemaUpgradePrsGroupsBreaking</a></code> | "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bump">bump</a></code> | <code>boolean</code> | upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of this group's commit message and its pull request's title; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.dir">dir</a></code> | <code>string</code> | the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades; |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages">excludePackages</a></code> | <code>string[]</code> | GitHub Actions, Docker images, git submodules and Nix flake inputs this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, image:tag, submodule, or input); |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePaths">excludePaths</a></code> | <code>string[]</code> | project-relative files or directories the docker provider skips. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.enabled">enabled</a></code> | <code>boolean</code> | false leaves the group out, such as one a shared file declares; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages">excludePackages</a></code> | <code>string[]</code> | packages this group leaves as they are: globs of cargo, npm, go, bundler, composer, nuget, maven, gradle, poetry, uv, pip and `plan` provider packages, or the exact name of an action, reusable workflow, image, image:tag, chart, submodule, flake input, or Terraform provider or module; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePaths">excludePaths</a></code> | <code>string[]</code> | project-relative files or directories the nuget, maven, gradle, docker, kubernetes, helm, terraform and pip providers skip. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludeTools">excludeTools</a></code> | <code>string[]</code> | globs of tools this group leaves to a later group. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.pin">pin</a></code> | <code>boolean</code> | write the exact version each tool resolves to, as `mise upgrade --bump --pin` does; |
@@ -10265,7 +10438,21 @@ public readonly ageExclude: string[];
 
 - *Type:* string[]
 
-packages exempt from minimum_release_age: crates, GitHub Actions repositories, Docker images or git submodules.
+packages exempt from minimum_release_age: crates, npm, Composer, NuGet, Maven and Gradle packages, Go modules, GitHub Actions repositories, Docker images, Helm charts, git submodules, or Terraform providers and modules.
+
+---
+
+##### `allowedVersions`<sup>Optional</sup> <a name="allowedVersions" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.allowedVersions"></a>
+
+```typescript
+public readonly allowedVersions: {[ key: string ]: string};
+```
+
+- *Type:* {[ key: string ]: string}
+
+the versions this group may take of cargo or npm packages, by a glob of package names: a range as Cargo or npm writes one, such as typescript = "<7".
+
+Newer releases within the range still arrive. Only for groups that take no other provider
 
 ---
 
@@ -10277,7 +10464,7 @@ public readonly automerge: boolean;
 
 - *Type:* boolean
 
-turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase;
+turn on auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase, or on GitLab as the project is set up;
 
 a breaking update that breaking = "separate" splits off waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
 
@@ -10351,6 +10538,20 @@ its tools are those that config declares
 
 ---
 
+##### `enabled`<sup>Optional</sup> <a name="enabled" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.enabled"></a>
+
+```typescript
+public readonly enabled: boolean;
+```
+
+- *Type:* boolean
+
+false leaves the group out, such as one a shared file declares;
+
+what it would take goes to a later group
+
+---
+
 ##### `excludePackages`<sup>Optional</sup> <a name="excludePackages" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages"></a>
 
 ```typescript
@@ -10359,9 +10560,9 @@ public readonly excludePackages: string[];
 
 - *Type:* string[]
 
-GitHub Actions, Docker images, git submodules and Nix flake inputs this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, image:tag, submodule, or input);
+packages this group leaves as they are: globs of cargo, npm, go, bundler, composer, nuget, maven, gradle, poetry, uv, pip and `plan` provider packages, or the exact name of an action, reusable workflow, image, image:tag, chart, submodule, flake input, or Terraform provider or module;
 
-they do not go to a later group, and an excluded action is left alone by every group in the same directory
+they do not go to a later group, and an excluded action is left alone by every group in the same directory. An update that would still move one, because another package needs a newer release of it, fails. Custom `run` providers update everything, so a group that takes one cannot set it
 
 ---
 
@@ -10373,7 +10574,7 @@ public readonly excludePaths: string[];
 
 - *Type:* string[]
 
-project-relative files or directories the docker provider skips.
+project-relative files or directories the nuget, maven, gradle, docker, kubernetes, helm, terraform and pip providers skip.
 
 ---
 
@@ -13424,6 +13625,7 @@ const settingsDotfiles: SettingsDotfiles = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsDotfiles.property.defaultMode">defaultMode</a></code> | <code><a href="#mise-projen.SettingsDotfilesDefaultMode">SettingsDotfilesDefaultMode</a></code> | Mode for `[dotfiles]` entries that do not set `mode`. |
+| <code><a href="#mise-projen.SettingsDotfiles.property.exclude">exclude</a></code> | <code>string[]</code> | Glob patterns of source paths to skip in every dotfiles directory mise deploys. |
 | <code><a href="#mise-projen.SettingsDotfiles.property.relativeSymlinks">relativeSymlinks</a></code> | <code>boolean</code> | Create dotfile symlinks with relative targets instead of absolute ones. |
 | <code><a href="#mise-projen.SettingsDotfiles.property.root">root</a></code> | <code>string</code> | Directory that holds dotfile sources for entries without a `source`. |
 | <code><a href="#mise-projen.SettingsDotfiles.property.windowsSymlinks">windowsSymlinks</a></code> | <code>boolean</code> | On Windows, deploy dotfile files as symbolic links instead of copies. |
@@ -13439,6 +13641,18 @@ public readonly defaultMode: SettingsDotfilesDefaultMode;
 - *Type:* <a href="#mise-projen.SettingsDotfilesDefaultMode">SettingsDotfilesDefaultMode</a>
 
 Mode for `[dotfiles]` entries that do not set `mode`.
+
+---
+
+##### `exclude`<sup>Optional</sup> <a name="exclude" id="mise-projen.SettingsDotfiles.property.exclude"></a>
+
+```typescript
+public readonly exclude: string[];
+```
+
+- *Type:* string[]
+
+Glob patterns of source paths to skip in every dotfiles directory mise deploys.
 
 ---
 
@@ -14153,6 +14367,7 @@ const settingsHistory: SettingsHistory = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsHistory.property.allowPlaintextHistory">allowPlaintextHistory</a></code> | <code>boolean</code> | Allow publishing or applying history that holds plaintext copies of files now marked for encryption, or publishing versions that look like they contain secrets. |
+| <code><a href="#mise-projen.SettingsHistory.property.allowSecretPaths">allowSecretPaths</a></code> | <code>string[]</code> | Path globs skipped by the secret scan of saved versions. |
 | <code><a href="#mise-projen.SettingsHistory.property.allowSecretValues">allowSecretValues</a></code> | <code>string[]</code> | Values the secret scan of saved versions accepts, such as a known placeholder. |
 | <code><a href="#mise-projen.SettingsHistory.property.describeCommand">describeCommand</a></code> | <code>string</code> | Command, such as an AI agent, that writes the description of each checkpoint the history watcher saves. |
 | <code><a href="#mise-projen.SettingsHistory.property.enabled">enabled</a></code> | <code>boolean</code> | Record Git checkpoints of tracked files around bootstrap operations and on explicit saves. |
@@ -14174,6 +14389,18 @@ public readonly allowPlaintextHistory: boolean;
 - *Type:* boolean
 
 Allow publishing or applying history that holds plaintext copies of files now marked for encryption, or publishing versions that look like they contain secrets.
+
+---
+
+##### `allowSecretPaths`<sup>Optional</sup> <a name="allowSecretPaths" id="mise-projen.SettingsHistory.property.allowSecretPaths"></a>
+
+```typescript
+public readonly allowSecretPaths: string[];
+```
+
+- *Type:* string[]
+
+Path globs skipped by the secret scan of saved versions.
 
 ---
 
@@ -16994,6 +17221,7 @@ const settingsUpgrade: SettingsUpgrade = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsUpgrade.property.autoPrune">autoPrune</a></code> | <code>boolean</code> | Remove the version that `mise upgrade` replaced once `upgrade.prune_after` has passed. |
+| <code><a href="#mise-projen.SettingsUpgrade.property.prForge">prForge</a></code> | <code><a href="#mise-projen.SettingsUpgradePrForge">SettingsUpgradePrForge</a></code> | [experimental] Kind of server that `mise upgrade --pr` opens pull requests on, when it is a self-hosted one. |
 | <code><a href="#mise-projen.SettingsUpgrade.property.pruneAfter">pruneAfter</a></code> | <code>string</code> | Grace period before mise removes a version that `mise upgrade` replaced. |
 
 ---
@@ -17007,6 +17235,18 @@ public readonly autoPrune: boolean;
 - *Type:* boolean
 
 Remove the version that `mise upgrade` replaced once `upgrade.prune_after` has passed.
+
+---
+
+##### `prForge`<sup>Optional</sup> <a name="prForge" id="mise-projen.SettingsUpgrade.property.prForge"></a>
+
+```typescript
+public readonly prForge: SettingsUpgradePrForge;
+```
+
+- *Type:* <a href="#mise-projen.SettingsUpgradePrForge">SettingsUpgradePrForge</a>
+
+[experimental] Kind of server that `mise upgrade --pr` opens pull requests on, when it is a self-hosted one.
 
 ---
 
@@ -20234,6 +20474,41 @@ quiet.
 ##### `SILENT` <a name="SILENT" id="mise-projen.SettingsTaskOutput.SILENT"></a>
 
 silent.
+
+---
+
+
+### SettingsUpgradePrForge <a name="SettingsUpgradePrForge" id="mise-projen.SettingsUpgradePrForge"></a>
+
+[experimental] Kind of server that `mise upgrade --pr` opens pull requests on, when it is a self-hosted one.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.SettingsUpgradePrForge.GITHUB">GITHUB</a></code> | github. |
+| <code><a href="#mise-projen.SettingsUpgradePrForge.GITLAB">GITLAB</a></code> | gitlab. |
+| <code><a href="#mise-projen.SettingsUpgradePrForge.FORGEJO">FORGEJO</a></code> | forgejo. |
+
+---
+
+##### `GITHUB` <a name="GITHUB" id="mise-projen.SettingsUpgradePrForge.GITHUB"></a>
+
+github.
+
+---
+
+
+##### `GITLAB` <a name="GITLAB" id="mise-projen.SettingsUpgradePrForge.GITLAB"></a>
+
+gitlab.
+
+---
+
+
+##### `FORGEJO` <a name="FORGEJO" id="mise-projen.SettingsUpgradePrForge.FORGEJO"></a>
+
+forgejo.
 
 ---
 

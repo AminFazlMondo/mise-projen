@@ -568,6 +568,21 @@ export interface MiseTomlSchemaDeps {
   readonly cargo?: DepsProvider;
 
   /**
+   * @schema MiseTomlSchemaDeps#nuget
+   */
+  readonly nuget?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#maven
+   */
+  readonly maven?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#gradle
+   */
+  readonly gradle?: DepsProvider;
+
+  /**
    * @schema MiseTomlSchemaDeps#github-actions
    */
   readonly githubActions?: DepsProvider;
@@ -578,9 +593,24 @@ export interface MiseTomlSchemaDeps {
   readonly docker?: DepsProvider;
 
   /**
+   * @schema MiseTomlSchemaDeps#kubernetes
+   */
+  readonly kubernetes?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#helm
+   */
+  readonly helm?: DepsProvider;
+
+  /**
    * @schema MiseTomlSchemaDeps#nix
    */
   readonly nix?: DepsProvider;
+
+  /**
+   * @schema MiseTomlSchemaDeps#terraform
+   */
+  readonly terraform?: DepsProvider;
 }
 
 /**
@@ -608,9 +638,15 @@ export function toJson_MiseTomlSchemaDeps(obj: MiseTomlSchemaDeps | undefined): 
     'flutter': toJson_DepsProvider(obj.flutter),
     'git-submodule': toJson_DepsProvider(obj.gitSubmodule),
     'cargo': toJson_DepsProvider(obj.cargo),
+    'nuget': toJson_DepsProvider(obj.nuget),
+    'maven': toJson_DepsProvider(obj.maven),
+    'gradle': toJson_DepsProvider(obj.gradle),
     'github-actions': toJson_DepsProvider(obj.githubActions),
     'docker': toJson_DepsProvider(obj.docker),
+    'kubernetes': toJson_DepsProvider(obj.kubernetes),
+    'helm': toJson_DepsProvider(obj.helm),
     'nix': toJson_DepsProvider(obj.nix),
+    'terraform': toJson_DepsProvider(obj.terraform),
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -2222,7 +2258,7 @@ export interface MiseTomlSchemaDotfileGroups {
   readonly mode?: MiseTomlSchemaDotfileGroupsMode;
 
   /**
-   * glob patterns of source paths to skip, as for [dotfiles] exclude
+   * glob patterns of source paths to skip, as for [dotfiles] exclude, in addition to the dotfiles.exclude setting
    *
    * @schema MiseTomlSchemaDotfileGroups#exclude
    */
@@ -2920,6 +2956,13 @@ export function toJson_Vars(obj: Vars | undefined): Record<string, any> | undefi
  */
 export interface MiseTomlSchemaUpgradePrs {
   /**
+   * a shared file to take `[upgrade_prs]` from, which this table adds to and overrides: a `git::` URL of a TOML file that holds only `[upgrade_prs]`, such as "git::https://github.com/org/shared.git//upgrade-prs.toml", with `?ref=` for a branch, a tag or a commit other than the default branch. A group here comes before the shared ones, or changes the keys it sets in the shared group of its name
+   *
+   * @schema MiseTomlSchemaUpgradePrs#extends
+   */
+  readonly extends?: string;
+
+  /**
    * only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own
    *
    * @schema MiseTomlSchemaUpgradePrs#minimum_release_age
@@ -2948,7 +2991,7 @@ export interface MiseTomlSchemaUpgradePrs {
   readonly fixupAuthors?: string[];
 
   /**
-   * turn on GitHub auto-merge for the pull request of every group that does not set its own automerge
+   * turn on auto-merge for the pull request of every group that does not set its own automerge
    *
    * @schema MiseTomlSchemaUpgradePrs#automerge
    */
@@ -2991,6 +3034,7 @@ export interface MiseTomlSchemaUpgradePrs {
 export function toJson_MiseTomlSchemaUpgradePrs(obj: MiseTomlSchemaUpgradePrs | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'extends': obj.extends,
     'minimum_release_age': obj.minimumReleaseAge,
     'branch_prefix': obj.branchPrefix,
     'commit_message': obj.commitMessage,
@@ -3718,6 +3762,13 @@ export interface SettingsDotfiles {
   readonly defaultMode?: SettingsDotfilesDefaultMode;
 
   /**
+   * Glob patterns of source paths to skip in every dotfiles directory mise deploys.
+   *
+   * @schema SettingsDotfiles#exclude
+   */
+  readonly exclude?: string[];
+
+  /**
    * Create dotfile symlinks with relative targets instead of absolute ones.
    *
    * @schema SettingsDotfiles#relative_symlinks
@@ -3748,6 +3799,7 @@ export function toJson_SettingsDotfiles(obj: SettingsDotfiles | undefined): Reco
   if (obj === undefined) { return undefined; }
   const result = {
     'default_mode': obj.defaultMode,
+    'exclude': obj.exclude?.map(y => y),
     'relative_symlinks': obj.relativeSymlinks,
     'root': obj.root,
     'windows_symlinks': obj.windowsSymlinks,
@@ -4230,6 +4282,13 @@ export interface SettingsHistory {
   readonly allowPlaintextHistory?: boolean;
 
   /**
+   * Path globs skipped by the secret scan of saved versions.
+   *
+   * @schema SettingsHistory#allow_secret_paths
+   */
+  readonly allowSecretPaths?: string[];
+
+  /**
    * Values the secret scan of saved versions accepts, such as a known placeholder.
    *
    * @schema SettingsHistory#allow_secret_values
@@ -4300,6 +4359,7 @@ export function toJson_SettingsHistory(obj: SettingsHistory | undefined): Record
   if (obj === undefined) { return undefined; }
   const result = {
     'allow_plaintext_history': obj.allowPlaintextHistory,
+    'allow_secret_paths': obj.allowSecretPaths?.map(y => y),
     'allow_secret_values': obj.allowSecretValues?.map(y => y),
     'describe_command': obj.describeCommand,
     'enabled': obj.enabled,
@@ -6135,6 +6195,13 @@ export interface SettingsUpgrade {
   readonly autoPrune?: boolean;
 
   /**
+   * [experimental] Kind of server that `mise upgrade --pr` opens pull requests on, when it is a self-hosted one.
+   *
+   * @schema SettingsUpgrade#pr_forge
+   */
+  readonly prForge?: SettingsUpgradePrForge;
+
+  /**
    * Grace period before mise removes a version that `mise upgrade` replaced.
    *
    * @schema SettingsUpgrade#prune_after
@@ -6151,6 +6218,7 @@ export function toJson_SettingsUpgrade(obj: SettingsUpgrade | undefined): Record
   if (obj === undefined) { return undefined; }
   const result = {
     'auto_prune': obj.autoPrune,
+    'pr_forge': obj.prForge,
     'prune_after': obj.pruneAfter,
   };
   // filter undefined values
@@ -7797,6 +7865,13 @@ export interface MiseTomlSchemaBootstrapUsers {
    * @schema MiseTomlSchemaBootstrapUsers#subgids
    */
   readonly subgids?: MiseTomlSchemaBootstrapUsersSubgids;
+
+  /**
+   * keep the user's systemd user manager running from boot, without a login session; Linux only
+   *
+   * @schema MiseTomlSchemaBootstrapUsers#linger
+   */
+  readonly linger?: boolean;
 }
 
 /**
@@ -7822,6 +7897,7 @@ export function toJson_MiseTomlSchemaBootstrapUsers(obj: MiseTomlSchemaBootstrap
     'hidden': obj.hidden,
     'subuids': toJson_MiseTomlSchemaBootstrapUsersSubuids(obj.subuids),
     'subgids': toJson_MiseTomlSchemaBootstrapUsersSubgids(obj.subgids),
+    'linger': obj.linger,
   };
   // filter undefined values
   return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
@@ -7842,6 +7918,13 @@ export interface MiseTomlSchemaBootstrapSsh {
   readonly authorizedKeys?: { [key: string]: MiseTomlSchemaBootstrapSshAuthorizedKeys };
 
   /**
+   * an SSH key each user holds in this machine's hardware, keyed by user name: the Secure Enclave on macOS, the TPM on Linux; created when missing, never replaced or deleted
+   *
+   * @schema MiseTomlSchemaBootstrapSsh#hardware_keys
+   */
+  readonly hardwareKeys?: { [key: string]: MiseTomlSchemaBootstrapSshHardwareKeys };
+
+  /**
    * Host entries mise keeps in a marked region of the current user's ~/.ssh/config, keyed by the Host pattern, such as "*" or "ci-* !ci-old"
    *
    * @schema MiseTomlSchemaBootstrapSsh#config
@@ -7858,6 +7941,7 @@ export function toJson_MiseTomlSchemaBootstrapSsh(obj: MiseTomlSchemaBootstrapSs
   if (obj === undefined) { return undefined; }
   const result = {
     'authorized_keys': ((obj.authorizedKeys) === undefined) ? undefined : (Object.entries(obj.authorizedKeys).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapSshAuthorizedKeys(i[1]) }), {})),
+    'hardware_keys': ((obj.hardwareKeys) === undefined) ? undefined : (Object.entries(obj.hardwareKeys).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapSshHardwareKeys(i[1]) }), {})),
     'config': ((obj.config) === undefined) ? undefined : (Object.entries(obj.config).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapSshConfig(i[1]) }), {})),
   };
   // filter undefined values
@@ -8083,11 +8167,18 @@ export function toJson_TaskConfigCache(obj: TaskConfigCache | undefined): Record
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * one pull request: the tools and the dependency provider packages it takes, and how it upgrades them; any other key names a dependency provider (cargo, npm, bundler, go, uv, github-actions, docker, git-submodule, nix, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
+ * one pull request: the tools and the dependency provider packages it takes, and how it upgrades them; any other key names a dependency provider (cargo, npm, bundler, go, poetry, uv, composer, nuget, maven, gradle, github-actions, docker, kubernetes, helm, git-submodule, nix, terraform, pip, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
  *
  * @schema MiseTomlSchemaUpgradePrsGroups
  */
 export interface MiseTomlSchemaUpgradePrsGroups {
+  /**
+   * false leaves the group out, such as one a shared file declares; what it would take goes to a later group
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#enabled
+   */
+  readonly enabled?: boolean;
+
   /**
    * globs of the tools this group upgrades, as named in [tools]; a tool goes to the first group with bump or pin that matches it and to the first without, and the one with bump then only changes its requirement
    *
@@ -8138,25 +8229,32 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly minimumReleaseAge?: string;
 
   /**
-   * packages exempt from minimum_release_age: crates, GitHub Actions repositories, Docker images or git submodules
+   * packages exempt from minimum_release_age: crates, npm, Composer, NuGet, Maven and Gradle packages, Go modules, GitHub Actions repositories, Docker images, Helm charts, git submodules, or Terraform providers and modules
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#age_exclude
    */
   readonly ageExclude?: string[];
 
   /**
-   * project-relative files or directories the docker provider skips
+   * project-relative files or directories the nuget, maven, gradle, docker, kubernetes, helm, terraform and pip providers skip
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#exclude_paths
    */
   readonly excludePaths?: string[];
 
   /**
-   * GitHub Actions, Docker images, git submodules and Nix flake inputs this group leaves as they are, named as `mise deps upgrade --exclude-package` takes them (an action, reusable workflow, image, image:tag, submodule, or input); they do not go to a later group, and an excluded action is left alone by every group in the same directory
+   * packages this group leaves as they are: globs of cargo, npm, go, bundler, composer, nuget, maven, gradle, poetry, uv, pip and `plan` provider packages, or the exact name of an action, reusable workflow, image, image:tag, chart, submodule, flake input, or Terraform provider or module; they do not go to a later group, and an excluded action is left alone by every group in the same directory. An update that would still move one, because another package needs a newer release of it, fails. Custom `run` providers update everything, so a group that takes one cannot set it
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#exclude_packages
    */
   readonly excludePackages?: string[];
+
+  /**
+   * the versions this group may take of cargo or npm packages, by a glob of package names: a range as Cargo or npm writes one, such as typescript = "<7". Newer releases within the range still arrive. Only for groups that take no other provider
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#allowed_versions
+   */
+  readonly allowedVersions?: { [key: string]: string };
 
   /**
    * globs of the source repository URLs this group's packages come from, such as "https://github.com/jdx/*"; a package must match one as well as its provider's globs. Only cargo packages have one, read from each crate's `repository` with `cargo metadata`
@@ -8180,7 +8278,7 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly commitMessage?: string;
 
   /**
-   * turn on GitHub auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase; a breaking update that breaking = "separate" splits off waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
+   * turn on auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase, or on GitLab as the project is set up; a breaking update that breaking = "separate" splits off waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#automerge
    */
@@ -8202,6 +8300,7 @@ export interface MiseTomlSchemaUpgradePrsGroups {
 export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgradePrsGroups | undefined): Record<string, any> | undefined {
   if (obj === undefined) { return undefined; }
   const result = {
+    'enabled': obj.enabled,
     'tools': obj.tools?.map(y => y),
     'exclude_tools': obj.excludeTools?.map(y => y),
     'bump': obj.bump,
@@ -8212,6 +8311,7 @@ export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgrade
     'age_exclude': obj.ageExclude?.map(y => y),
     'exclude_paths': obj.excludePaths?.map(y => y),
     'exclude_packages': obj.excludePackages?.map(y => y),
+    'allowed_versions': ((obj.allowedVersions) === undefined) ? undefined : (Object.entries(obj.allowedVersions).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'source_urls': obj.sourceUrls?.map(y => y),
     'verify': obj.verify,
     'commit_message': obj.commitMessage,
@@ -8729,6 +8829,20 @@ export class SettingsToolUpdateGlobalAuto {
   private constructor(value: boolean | string) {
     this.value = value;
   }
+}
+
+/**
+ * [experimental] Kind of server that `mise upgrade --pr` opens pull requests on, when it is a self-hosted one.
+ *
+ * @schema SettingsUpgradePrForge
+ */
+export enum SettingsUpgradePrForge {
+  /** github */
+  GITHUB = "github",
+  /** gitlab */
+  GITLAB = "gitlab",
+  /** forgejo */
+  FORGEJO = "forgejo",
 }
 
 /**
@@ -10159,6 +10273,43 @@ export function toJson_MiseTomlSchemaBootstrapSshAuthorizedKeys(obj: MiseTomlSch
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * an SSH key one user holds in this machine's hardware
+ *
+ * @schema MiseTomlSchemaBootstrapSshHardwareKeys
+ */
+export interface MiseTomlSchemaBootstrapSshHardwareKeys {
+  /**
+   * file name of the key in the user's ~/.ssh; the public key is this name with .pub
+   *
+   * @schema MiseTomlSchemaBootstrapSshHardwareKeys#name
+   */
+  readonly name?: string;
+
+  /**
+   * OS or OS/arch selectors; entries on other platforms are skipped
+   *
+   * @schema MiseTomlSchemaBootstrapSshHardwareKeys#os
+   */
+  readonly os?: string[];
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapSshHardwareKeys' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapSshHardwareKeys(obj: MiseTomlSchemaBootstrapSshHardwareKeys | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'name': obj.name,
+    'os': obj.os?.map(y => y),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * one Host entry in ~/.ssh/config
  *
  * @schema MiseTomlSchemaBootstrapSshConfig
@@ -10207,6 +10358,13 @@ export interface MiseTomlSchemaBootstrapSshConfig {
   readonly identitiesOnly?: boolean;
 
   /**
+   * SecurityKeyProvider: the library that reaches a security key; /usr/lib/ssh-keychain.dylib is the Mac's Secure Enclave
+   *
+   * @schema MiseTomlSchemaBootstrapSshConfig#security_key_provider
+   */
+  readonly securityKeyProvider?: string;
+
+  /**
    * OS or OS/arch selectors; entries on other platforms are skipped
    *
    * @schema MiseTomlSchemaBootstrapSshConfig#os
@@ -10228,6 +10386,7 @@ export function toJson_MiseTomlSchemaBootstrapSshConfig(obj: MiseTomlSchemaBoots
     'identity_agent': obj.identityAgent,
     'identity_file': obj.identityFile,
     'identities_only': obj.identitiesOnly,
+    'security_key_provider': obj.securityKeyProvider,
     'os': obj.os?.map(y => y),
   };
   // filter undefined values
