@@ -3053,6 +3053,7 @@ const miseTomlSchemaBootstrapCompose: MiseTomlSchemaBootstrapCompose = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.recreate">recreate</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapComposeRecreate">MiseTomlSchemaBootstrapComposeRecreate</a></code> | auto lets Compose decide, always passes --force-recreate, never passes --no-recreate. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.removeOrphans">removeOrphans</a></code> | <code>boolean</code> | remove containers for services that are no longer in the Compose model. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.renewAnonymousVolumes">renewAnonymousVolumes</a></code> | <code>boolean</code> | pass --renew-anon-volumes to compose up, recreating anonymous volumes. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.secrets">secrets</a></code> | <code>string[]</code> | names of [bootstrap.secrets] inputs that mise sets in the environment of this project's Compose commands, each in the variable its `env` names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.services">services</a></code> | <code>string[]</code> | services to manage; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.skip">skip</a></code> | <code>boolean</code> | leave this entry out, even if a lower config declares it: mise does nothing to what it names. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapCompose.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapComposeState">MiseTomlSchemaBootstrapComposeState</a></code> | running (compose up), stopped (compose stop, keeping containers and data), or absent (compose down). |
@@ -3257,6 +3258,18 @@ pass --renew-anon-volumes to compose up, recreating anonymous volumes.
 
 ---
 
+##### `secrets`<sup>Optional</sup> <a name="secrets" id="mise-projen.MiseTomlSchemaBootstrapCompose.property.secrets"></a>
+
+```typescript
+public readonly secrets: string[];
+```
+
+- *Type:* string[]
+
+names of [bootstrap.secrets] inputs that mise sets in the environment of this project's Compose commands, each in the variable its `env` names.
+
+---
+
 ##### `services`<sup>Optional</sup> <a name="services" id="mise-projen.MiseTomlSchemaBootstrapCompose.property.services"></a>
 
 ```typescript
@@ -3362,7 +3375,7 @@ const miseTomlSchemaBootstrapDirectories: MiseTomlSchemaBootstrapDirectories = {
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.group">group</a></code> | <code>string</code> | group that should own the directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.mode">mode</a></code> | <code>string</code> | octal permissions such as "0755"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.notify">notify</a></code> | <code>string[]</code> | system services declared in [bootstrap.services] to reload or restart when mise changes this directory. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.onChange">onChange</a></code> | <code>string[]</code> | command or commands to run after mise changes this directory; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.onChange">onChange</a></code> | <code>any</code> | command or commands to run after mise changes this directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.owner">owner</a></code> | <code>string</code> | user that should own the directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.permissions">permissions</a></code> | <code>string</code> | the same as mode, under the name [dotfiles] uses; |
@@ -3417,10 +3430,10 @@ system services declared in [bootstrap.services] to reload or restart when mise 
 ##### `onChange`<sup>Optional</sup> <a name="onChange" id="mise-projen.MiseTomlSchemaBootstrapDirectories.property.onChange"></a>
 
 ```typescript
-public readonly onChange: string[];
+public readonly onChange: any;
 ```
 
-- *Type:* string[]
+- *Type:* any
 
 command or commands to run after mise changes this directory;
 
@@ -3582,7 +3595,7 @@ const miseTomlSchemaBootstrapFiles: MiseTomlSchemaBootstrapFiles = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.id">id</a></code> | <code>string</code> | names the block's marker comments, as in "# >>> mise:<id> >>>"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.mode">mode</a></code> | <code>string</code> | octal permissions such as "0640"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.notify">notify</a></code> | <code>string[]</code> | system services declared in [bootstrap.services] to reload or restart when mise changes this file. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.onChange">onChange</a></code> | <code>string[]</code> | command or commands to run after mise changes this file; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.onChange">onChange</a></code> | <code>any</code> | command or commands to run after mise changes this file; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.owner">owner</a></code> | <code>string</code> | user that should own the file; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.permissions">permissions</a></code> | <code>string</code> | the same as mode, under the name [dotfiles] uses; |
@@ -3681,10 +3694,10 @@ system services declared in [bootstrap.services] to reload or restart when mise 
 ##### `onChange`<sup>Optional</sup> <a name="onChange" id="mise-projen.MiseTomlSchemaBootstrapFiles.property.onChange"></a>
 
 ```typescript
-public readonly onChange: string[];
+public readonly onChange: any;
 ```
 
-- *Type:* string[]
+- *Type:* any
 
 command or commands to run after mise changes this file;
 
@@ -6249,6 +6262,7 @@ const miseTomlSchemaBootstrapRemote: MiseTomlSchemaBootstrapRemote = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.miseEnv">miseEnv</a></code> | <code>string[]</code> | default ordered config environments loaded by remote bootstrap. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.rollout">rollout</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteRollout">MiseTomlSchemaBootstrapRemoteRollout</a></code> | apply to the selected hosts in batches, one host at a time by default, and stop the rollout when a host fails its apply or its health check. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.source">source</a></code> | <code>string</code> | local project directory sent to inventory hosts. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.sshConfig">sshConfig</a></code> | <code>string</code> | OpenSSH client config file passed with `-F`, read instead of `~/.ssh/config` and the system-wide file. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemote.property.vars">vars</a></code> | <code>any</code> | default values for `{{ bootstrap.host.vars }}` on the hosts declared in this file; a host's own `vars` replace them key by key. |
 
 ---
@@ -6373,6 +6387,18 @@ local project directory sent to inventory hosts.
 
 ---
 
+##### `sshConfig`<sup>Optional</sup> <a name="sshConfig" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.sshConfig"></a>
+
+```typescript
+public readonly sshConfig: string;
+```
+
+- *Type:* string
+
+OpenSSH client config file passed with `-F`, read instead of `~/.ssh/config` and the system-wide file.
+
+---
+
 ##### `vars`<sup>Optional</sup> <a name="vars" id="mise-projen.MiseTomlSchemaBootstrapRemote.property.vars"></a>
 
 ```typescript
@@ -6494,6 +6520,7 @@ const miseTomlSchemaBootstrapRemoteHosts: MiseTomlSchemaBootstrapRemoteHosts = {
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.port">port</a></code> | <code>number</code> | SSH port. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.remoteMise">remoteMise</a></code> | <code>string</code> | existing mise executable name or path on the host. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.source">source</a></code> | <code>string</code> | host-specific local project directory to send. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.sshConfig">sshConfig</a></code> | <code>string</code> | OpenSSH client config file for this host, replacing `[bootstrap.remote] ssh_config`. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.sshOptions">sshOptions</a></code> | <code>string[]</code> | OpenSSH options passed with `-o`. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.tags">tags</a></code> | <code>string[]</code> | inventory selection tags. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.user">user</a></code> | <code>string</code> | SSH user. |
@@ -6654,6 +6681,18 @@ public readonly source: string;
 - *Type:* string
 
 host-specific local project directory to send.
+
+---
+
+##### `sshConfig`<sup>Optional</sup> <a name="sshConfig" id="mise-projen.MiseTomlSchemaBootstrapRemoteHosts.property.sshConfig"></a>
+
+```typescript
+public readonly sshConfig: string;
+```
+
+- *Type:* string
+
+OpenSSH client config file for this host, replacing `[bootstrap.remote] ssh_config`.
 
 ---
 
@@ -9143,6 +9182,7 @@ const miseTomlSchemaDeps: MiseTomlSchemaDeps = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.pnpm">pnpm</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.poetry">poetry</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.terraform">terraform</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaDeps.property.upgradeProviders">upgradeProviders</a></code> | <code>string[]</code> | Providers `mise deps upgrade` runs when it names none, such as "npm" or "github-actions", instead of the detected ones. |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.uv">uv</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaDeps.property.yarn">yarn</a></code> | <code><a href="#mise-projen.DepsProvider">DepsProvider</a></code> | *No description.* |
 
@@ -9387,6 +9427,18 @@ public readonly terraform: DepsProvider;
 ```
 
 - *Type:* <a href="#mise-projen.DepsProvider">DepsProvider</a>
+
+---
+
+##### `upgradeProviders`<sup>Optional</sup> <a name="upgradeProviders" id="mise-projen.MiseTomlSchemaDeps.property.upgradeProviders"></a>
+
+```typescript
+public readonly upgradeProviders: string[];
+```
+
+- *Type:* string[]
+
+Providers `mise deps upgrade` runs when it names none, such as "npm" or "github-actions", instead of the detected ones.
 
 ---
 
@@ -10250,7 +10302,7 @@ const miseTomlSchemaUpgradePrs: MiseTomlSchemaUpgradePrs = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automerge">automerge</a></code> | <code>boolean</code> | turn on auto-merge for the pull request of every group that does not set its own automerge. |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, in every group that has automerge and does not set its own automerge_breaking; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for pull requests with an update its provider calls breaking, in every group that has automerge and does not set its own automerge_breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.branchPrefix">branchPrefix</a></code> | <code>string</code> | what each group's branch name starts with; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of each group's commit message, which is also its pull request's title: a Tera template with `summary` (what mise changed, starting in lowercase, such as "update node to 26.15.0"), `group` (the group's name) and `breaking` (true in a breaking update's own pull request). |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.dashboard">dashboard</a></code> | <code>boolean</code> | keep one issue in the repository that lists, for each group, its open pull requests, the releases waiting for minimum_release_age, the pull requests someone closed that are not opened again, and whether its last run failed; |
@@ -10259,6 +10311,8 @@ const miseTomlSchemaUpgradePrs: MiseTomlSchemaUpgradePrs = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups">MiseTomlSchemaUpgradePrsGroups</a>}</code> | the groups, each opening its own pull request on the branch named after it. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date, in every group that does not set its own. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.releaseNotes">releaseNotes</a></code> | <code>boolean</code> | comment the release notes of the new versions on each pull request, copied from the GitHub releases of the tools and packages it updates; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.schedule">schedule</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule">MiseTomlSchemaUpgradePrsSchedule</a>[]</code> | the days, in UTC, on which `mise upgrade --pr` runs the regular updates of every group that does not set its own schedule: "daily", a day such as "monday", or a list of days. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrs.property.security">security</a></code> | <code>boolean</code> | on the days a group's schedule leaves out, open a pull request with only the updates that fix a known vulnerability; |
 
 ---
 
@@ -10282,7 +10336,7 @@ public readonly automergeBreaking: boolean;
 
 - *Type:* boolean
 
-also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, in every group that has automerge and does not set its own automerge_breaking;
+also turn on auto-merge for pull requests with an update its provider calls breaking, in every group that has automerge and does not set its own automerge_breaking;
 
 without it those wait for review
 
@@ -10392,6 +10446,34 @@ set to false to leave them out
 
 ---
 
+##### `schedule`<sup>Optional</sup> <a name="schedule" id="mise-projen.MiseTomlSchemaUpgradePrs.property.schedule"></a>
+
+```typescript
+public readonly schedule: MiseTomlSchemaUpgradePrsSchedule[];
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule">MiseTomlSchemaUpgradePrsSchedule</a>[]
+
+the days, in UTC, on which `mise upgrade --pr` runs the regular updates of every group that does not set its own schedule: "daily", a day such as "monday", or a list of days.
+
+On the other days a group takes only security fixes. An empty list leaves only those. A group that --group names runs on any day
+
+---
+
+##### `security`<sup>Optional</sup> <a name="security" id="mise-projen.MiseTomlSchemaUpgradePrs.property.security"></a>
+
+```typescript
+public readonly security: boolean;
+```
+
+- *Type:* boolean
+
+on the days a group's schedule leaves out, open a pull request with only the updates that fix a known vulnerability;
+
+set to false to do nothing on those days
+
+---
+
 ### MiseTomlSchemaUpgradePrsGroups <a name="MiseTomlSchemaUpgradePrsGroups" id="mise-projen.MiseTomlSchemaUpgradePrsGroups"></a>
 
 one pull request: the tools and the dependency provider packages it takes, and how it upgrades them;
@@ -10413,9 +10495,10 @@ const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.ageExclude">ageExclude</a></code> | <code>string[]</code> | packages exempt from minimum_release_age: crates, npm, Composer, NuGet, Maven and Gradle packages, Go modules, GitHub Actions repositories, Docker images, Helm charts, git submodules, or Terraform providers and modules. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.allowedVersions">allowedVersions</a></code> | <code>{[ key: string ]: string}</code> | the versions this group may take of cargo or npm packages, by a glob of package names: a range as Cargo or npm writes one, such as typescript = "<7". |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automerge">automerge</a></code> | <code>boolean</code> | turn on auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase, or on GitLab as the project is set up; |
-| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, when the group has automerge; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.automergeBreaking">automergeBreaking</a></code> | <code>boolean</code> | also turn on auto-merge for pull requests with an update its provider calls breaking, when the group has automerge; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.breaking">breaking</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking">MiseTomlSchemaUpgradePrsGroupsBreaking</a></code> | "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bump">bump</a></code> | <code>boolean</code> | upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bumpWhen">bumpWhen</a></code> | <code>string</code> | an expr-lang condition that bump and pin wait for, such as `semver(rust_version, ">1.97")`: while it is false, the group updates only within the configured ranges. It sees `rust_version`, the rust-version of the Cargo.toml in the group's directory, and `semver(version, range)` compares a version with a range as Cargo writes one. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.commitMessage">commitMessage</a></code> | <code>string</code> | the first line of this group's commit message and its pull request's title; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.dir">dir</a></code> | <code>string</code> | the directory, relative to the project of the config that declares [upgrade_prs], whose config and dependencies this group upgrades; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.enabled">enabled</a></code> | <code>boolean</code> | false leaves the group out, such as one a shared file declares; |
@@ -10424,6 +10507,8 @@ const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludeTools">excludeTools</a></code> | <code>string[]</code> | globs of tools this group leaves to a later group. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.pin">pin</a></code> | <code>boolean</code> | write the exact version each tool resolves to, as `mise upgrade --bump --pin` does; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.schedule">schedule</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule">MiseTomlSchemaUpgradePrsGroupsSchedule</a>[]</code> | the days, in UTC, on which `mise upgrade --pr` runs this group's regular updates: "daily", a day such as "monday", or a list of days; |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.security">security</a></code> | <code>boolean</code> | whether the group takes security fixes on the days its schedule leaves out; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.sourceUrls">sourceUrls</a></code> | <code>string[]</code> | globs of the source repository URLs this group's packages come from, such as "https://github.com/jdx/*"; a package must match one as well as its provider's globs. Only cargo packages have one, read from each crate's `repository` with `cargo metadata`. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.tools">tools</a></code> | <code>string[]</code> | globs of the tools this group upgrades, as named in [tools]; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.verify">verify</a></code> | <code>string</code> | a task to run after upgrading; |
@@ -10466,7 +10551,7 @@ public readonly automerge: boolean;
 
 turn on auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase, or on GitLab as the project is set up;
 
-a breaking update that breaking = "separate" splits off waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
+a pull request with an update its provider calls breaking waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
 
 ---
 
@@ -10478,7 +10563,7 @@ public readonly automergeBreaking: boolean;
 
 - *Type:* boolean
 
-also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, when the group has automerge;
+also turn on auto-merge for pull requests with an update its provider calls breaking, when the group has automerge;
 
 overrides upgrade_prs.automerge_breaking
 
@@ -10494,7 +10579,7 @@ public readonly breaking: MiseTomlSchemaUpgradePrsGroupsBreaking;
 
 "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking;
 
-tools are never split
+"grouped" opens one for all of them, on the <group branch>--breaking branch; tools are never split
 
 ---
 
@@ -10507,6 +10592,18 @@ public readonly bump: boolean;
 - *Type:* boolean
 
 upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do.
+
+---
+
+##### `bumpWhen`<sup>Optional</sup> <a name="bumpWhen" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.bumpWhen"></a>
+
+```typescript
+public readonly bumpWhen: string;
+```
+
+- *Type:* string
+
+an expr-lang condition that bump and pin wait for, such as `semver(rust_version, ">1.97")`: while it is false, the group updates only within the configured ranges. It sees `rust_version`, the rust-version of the Cargo.toml in the group's directory, and `semver(version, range)` compares a version with a range as Cargo writes one.
 
 ---
 
@@ -10615,6 +10712,34 @@ public readonly pin: boolean;
 write the exact version each tool resolves to, as `mise upgrade --bump --pin` does;
 
 implies bump for tools
+
+---
+
+##### `schedule`<sup>Optional</sup> <a name="schedule" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.schedule"></a>
+
+```typescript
+public readonly schedule: MiseTomlSchemaUpgradePrsGroupsSchedule[];
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule">MiseTomlSchemaUpgradePrsGroupsSchedule</a>[]
+
+the days, in UTC, on which `mise upgrade --pr` runs this group's regular updates: "daily", a day such as "monday", or a list of days;
+
+overrides upgrade_prs.schedule
+
+---
+
+##### `security`<sup>Optional</sup> <a name="security" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.security"></a>
+
+```typescript
+public readonly security: boolean;
+```
+
+- *Type:* boolean
+
+whether the group takes security fixes on the days its schedule leaves out;
+
+overrides upgrade_prs.security
 
 ---
 
@@ -14756,7 +14881,7 @@ const settingsNix: SettingsNix = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.SettingsNix.property.localBuilds">localBuilds</a></code> | <code>boolean</code> | Build Nix flake outputs and dev shell inputs that the signed cache lacks. |
 | <code><a href="#mise-projen.SettingsNix.property.prefer">prefer</a></code> | <code>boolean</code> | Prefer the experimental Nix backend for registry tools that offer it on this platform. |
-| <code><a href="#mise-projen.SettingsNix.property.systemStore">systemStore</a></code> | <code>boolean</code> | Use a /nix/store set up for you with `mise nix store setup` for flake commands, with no relocation. |
+| <code><a href="#mise-projen.SettingsNix.property.systemStore">systemStore</a></code> | <code>boolean</code> | Use a /nix/store set up for you with `mise nix store setup` for `mise nix dev` and, on Linux, `mise nix run --sandbox`, with no relocation. |
 
 ---
 
@@ -14792,7 +14917,7 @@ public readonly systemStore: boolean;
 
 - *Type:* boolean
 
-Use a /nix/store set up for you with `mise nix store setup` for flake commands, with no relocation.
+Use a /nix/store set up for you with `mise nix store setup` for `mise nix dev` and, on Linux, `mise nix run --sandbox`, with no relocation.
 
 ---
 
@@ -19718,7 +19843,7 @@ symlink.
 
 "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking;
 
-tools are never split
+"grouped" opens one for all of them, on the <group branch>--breaking branch; tools are never split
 
 #### Members <a name="Members" id="Members"></a>
 
@@ -19726,6 +19851,7 @@ tools are never split
 | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.TOGETHER">TOGETHER</a></code> | breaking updates stay in the group's pull request (together). |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.SEPARATE">SEPARATE</a></code> | each breaking update gets a pull request of its own (separate). |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.GROUPED">GROUPED</a></code> | the group's breaking updates share one pull request, apart from its other updates (grouped). |
 
 ---
 
@@ -19739,6 +19865,163 @@ breaking updates stay in the group's pull request (together).
 ##### `SEPARATE` <a name="SEPARATE" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.SEPARATE"></a>
 
 each breaking update gets a pull request of its own (separate).
+
+---
+
+
+##### `GROUPED` <a name="GROUPED" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsBreaking.GROUPED"></a>
+
+the group's breaking updates share one pull request, apart from its other updates (grouped).
+
+---
+
+
+### MiseTomlSchemaUpgradePrsGroupsSchedule <a name="MiseTomlSchemaUpgradePrsGroupsSchedule" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule"></a>
+
+a day of the week in UTC, or "daily" for all of them.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.DAILY">DAILY</a></code> | daily. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.MONDAY">MONDAY</a></code> | monday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.TUESDAY">TUESDAY</a></code> | tuesday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.WEDNESDAY">WEDNESDAY</a></code> | wednesday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.THURSDAY">THURSDAY</a></code> | thursday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.FRIDAY">FRIDAY</a></code> | friday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.SATURDAY">SATURDAY</a></code> | saturday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.SUNDAY">SUNDAY</a></code> | sunday. |
+
+---
+
+##### `DAILY` <a name="DAILY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.DAILY"></a>
+
+daily.
+
+---
+
+
+##### `MONDAY` <a name="MONDAY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.MONDAY"></a>
+
+monday.
+
+---
+
+
+##### `TUESDAY` <a name="TUESDAY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.TUESDAY"></a>
+
+tuesday.
+
+---
+
+
+##### `WEDNESDAY` <a name="WEDNESDAY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.WEDNESDAY"></a>
+
+wednesday.
+
+---
+
+
+##### `THURSDAY` <a name="THURSDAY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.THURSDAY"></a>
+
+thursday.
+
+---
+
+
+##### `FRIDAY` <a name="FRIDAY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.FRIDAY"></a>
+
+friday.
+
+---
+
+
+##### `SATURDAY` <a name="SATURDAY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.SATURDAY"></a>
+
+saturday.
+
+---
+
+
+##### `SUNDAY` <a name="SUNDAY" id="mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule.SUNDAY"></a>
+
+sunday.
+
+---
+
+
+### MiseTomlSchemaUpgradePrsSchedule <a name="MiseTomlSchemaUpgradePrsSchedule" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule"></a>
+
+a day of the week in UTC, or "daily" for all of them.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.DAILY">DAILY</a></code> | daily. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.MONDAY">MONDAY</a></code> | monday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.TUESDAY">TUESDAY</a></code> | tuesday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.WEDNESDAY">WEDNESDAY</a></code> | wednesday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.THURSDAY">THURSDAY</a></code> | thursday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.FRIDAY">FRIDAY</a></code> | friday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.SATURDAY">SATURDAY</a></code> | saturday. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsSchedule.SUNDAY">SUNDAY</a></code> | sunday. |
+
+---
+
+##### `DAILY` <a name="DAILY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.DAILY"></a>
+
+daily.
+
+---
+
+
+##### `MONDAY` <a name="MONDAY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.MONDAY"></a>
+
+monday.
+
+---
+
+
+##### `TUESDAY` <a name="TUESDAY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.TUESDAY"></a>
+
+tuesday.
+
+---
+
+
+##### `WEDNESDAY` <a name="WEDNESDAY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.WEDNESDAY"></a>
+
+wednesday.
+
+---
+
+
+##### `THURSDAY` <a name="THURSDAY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.THURSDAY"></a>
+
+thursday.
+
+---
+
+
+##### `FRIDAY` <a name="FRIDAY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.FRIDAY"></a>
+
+friday.
+
+---
+
+
+##### `SATURDAY` <a name="SATURDAY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.SATURDAY"></a>
+
+saturday.
+
+---
+
+
+##### `SUNDAY` <a name="SUNDAY" id="mise-projen.MiseTomlSchemaUpgradePrsSchedule.SUNDAY"></a>
+
+sunday.
 
 ---
 

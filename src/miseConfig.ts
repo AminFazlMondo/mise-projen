@@ -488,6 +488,13 @@ export interface MiseTomlSchemaDeps {
   readonly disable?: string[];
 
   /**
+   * Providers `mise deps upgrade` runs when it names none, such as "npm" or "github-actions", instead of the detected ones
+   *
+   * @schema MiseTomlSchemaDeps#upgrade_providers
+   */
+  readonly upgradeProviders?: string[];
+
+  /**
    * @schema MiseTomlSchemaDeps#npm
    */
   readonly npm?: DepsProvider;
@@ -622,6 +629,7 @@ export function toJson_MiseTomlSchemaDeps(obj: MiseTomlSchemaDeps | undefined): 
   if (obj === undefined) { return undefined; }
   const result = {
     'disable': obj.disable?.map(y => y),
+    'upgrade_providers': obj.upgradeProviders?.map(y => y),
     'npm': toJson_DepsProvider(obj.npm),
     'yarn': toJson_DepsProvider(obj.yarn),
     'pnpm': toJson_DepsProvider(obj.pnpm),
@@ -2970,6 +2978,20 @@ export interface MiseTomlSchemaUpgradePrs {
   readonly minimumReleaseAge?: string;
 
   /**
+   * the days, in UTC, on which `mise upgrade --pr` runs the regular updates of every group that does not set its own schedule: "daily", a day such as "monday", or a list of days. On the other days a group takes only security fixes. An empty list leaves only those. A group that --group names runs on any day
+   *
+   * @schema MiseTomlSchemaUpgradePrs#schedule
+   */
+  readonly schedule?: MiseTomlSchemaUpgradePrsSchedule[];
+
+  /**
+   * on the days a group's schedule leaves out, open a pull request with only the updates that fix a known vulnerability; set to false to do nothing on those days
+   *
+   * @schema MiseTomlSchemaUpgradePrs#security
+   */
+  readonly security?: boolean;
+
+  /**
    * what each group's branch name starts with; the group's name follows it
    *
    * @schema MiseTomlSchemaUpgradePrs#branch_prefix
@@ -2998,7 +3020,7 @@ export interface MiseTomlSchemaUpgradePrs {
   readonly automerge?: boolean;
 
   /**
-   * also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, in every group that has automerge and does not set its own automerge_breaking; without it those wait for review
+   * also turn on auto-merge for pull requests with an update its provider calls breaking, in every group that has automerge and does not set its own automerge_breaking; without it those wait for review
    *
    * @schema MiseTomlSchemaUpgradePrs#automerge_breaking
    */
@@ -3036,6 +3058,8 @@ export function toJson_MiseTomlSchemaUpgradePrs(obj: MiseTomlSchemaUpgradePrs | 
   const result = {
     'extends': obj.extends,
     'minimum_release_age': obj.minimumReleaseAge,
+    'schedule': obj.schedule?.map(y => y),
+    'security': obj.security,
     'branch_prefix': obj.branchPrefix,
     'commit_message': obj.commitMessage,
     'fixup_authors': obj.fixupAuthors?.map(y => y),
@@ -4551,7 +4575,7 @@ export interface SettingsNix {
   readonly prefer?: boolean;
 
   /**
-   * Use a /nix/store set up for you with `mise nix store setup` for flake commands, with no relocation.
+   * Use a /nix/store set up for you with `mise nix store setup` for `mise nix dev` and, on Linux, `mise nix run --sandbox`, with no relocation.
    *
    * @schema SettingsNix#system_store
    */
@@ -6443,7 +6467,7 @@ export interface MiseTomlSchemaBootstrapFiles {
    *
    * @schema MiseTomlSchemaBootstrapFiles#on_change
    */
-  readonly onChange?: string[];
+  readonly onChange?: any;
 
   /**
    * OS or OS/arch selectors; entries on other platforms are skipped
@@ -6482,7 +6506,7 @@ export function toJson_MiseTomlSchemaBootstrapFiles(obj: MiseTomlSchemaBootstrap
     'state': obj.state,
     'replace': obj.replace,
     'notify': obj.notify?.map(y => y),
-    'on_change': obj.onChange?.map(y => y),
+    'on_change': obj.onChange,
     'os': obj.os?.map(y => y),
     'permissions': obj.permissions,
   };
@@ -6563,7 +6587,7 @@ export interface MiseTomlSchemaBootstrapDirectories {
    *
    * @schema MiseTomlSchemaBootstrapDirectories#on_change
    */
-  readonly onChange?: string[];
+  readonly onChange?: any;
 
   /**
    * OS or OS/arch selectors; entries on other platforms are skipped
@@ -6597,7 +6621,7 @@ export function toJson_MiseTomlSchemaBootstrapDirectories(obj: MiseTomlSchemaBoo
     'recursive': obj.recursive,
     'replace': obj.replace,
     'notify': obj.notify?.map(y => y),
-    'on_change': obj.onChange?.map(y => y),
+    'on_change': obj.onChange,
     'os': obj.os?.map(y => y),
     'permissions': obj.permissions,
   };
@@ -6618,6 +6642,13 @@ export interface MiseTomlSchemaBootstrapRemote {
    * @schema MiseTomlSchemaBootstrapRemote#source
    */
   readonly source?: string;
+
+  /**
+   * OpenSSH client config file passed with `-F`, read instead of `~/.ssh/config` and the system-wide file
+   *
+   * @schema MiseTomlSchemaBootstrapRemote#ssh_config
+   */
+  readonly sshConfig?: string;
 
   /**
    * default ordered config environments loaded by remote bootstrap
@@ -6701,6 +6732,7 @@ export function toJson_MiseTomlSchemaBootstrapRemote(obj: MiseTomlSchemaBootstra
   if (obj === undefined) { return undefined; }
   const result = {
     'source': obj.source,
+    'ssh_config': obj.sshConfig,
     'mise_env': obj.miseEnv?.map(y => y),
     'install_mise': obj.installMise?.value,
     'copy_links': obj.copyLinks,
@@ -6886,6 +6918,14 @@ export interface MiseTomlSchemaBootstrapCompose {
   readonly envFiles?: string[];
 
   /**
+   * names of [bootstrap.secrets] inputs that mise sets in the environment of this project's
+   * Compose commands, each in the variable its `env` names
+   *
+   * @schema MiseTomlSchemaBootstrapCompose#secrets
+   */
+  readonly secrets?: string[];
+
+  /**
    * optional Compose project name
    *
    * @schema MiseTomlSchemaBootstrapCompose#project_name
@@ -7031,6 +7071,7 @@ export function toJson_MiseTomlSchemaBootstrapCompose(obj: MiseTomlSchemaBootstr
     'project_dir': obj.projectDir,
     'files': obj.files?.map(y => y),
     'env_files': obj.envFiles?.map(y => y),
+    'secrets': obj.secrets?.map(y => y),
     'project_name': obj.projectName,
     'profiles': obj.profiles?.map(y => y),
     'services': obj.services?.map(y => y),
@@ -8167,6 +8208,30 @@ export function toJson_TaskConfigCache(obj: TaskConfigCache | undefined): Record
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * a day of the week in UTC, or "daily" for all of them
+ *
+ * @schema MiseTomlSchemaUpgradePrsSchedule
+ */
+export enum MiseTomlSchemaUpgradePrsSchedule {
+  /** daily */
+  DAILY = "daily",
+  /** monday */
+  MONDAY = "monday",
+  /** tuesday */
+  TUESDAY = "tuesday",
+  /** wednesday */
+  WEDNESDAY = "wednesday",
+  /** thursday */
+  THURSDAY = "thursday",
+  /** friday */
+  FRIDAY = "friday",
+  /** saturday */
+  SATURDAY = "saturday",
+  /** sunday */
+  SUNDAY = "sunday",
+}
+
+/**
  * one pull request: the tools and the dependency provider packages it takes, and how it upgrades them; any other key names a dependency provider (cargo, npm, bundler, go, poetry, uv, composer, nuget, maven, gradle, github-actions, docker, kubernetes, helm, git-submodule, nix, terraform, pip, or a [deps.<name>.upgrade] provider) and lists globs of the package names it takes
  *
  * @schema MiseTomlSchemaUpgradePrsGroups
@@ -8194,11 +8259,32 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly excludeTools?: string[];
 
   /**
+   * the days, in UTC, on which `mise upgrade --pr` runs this group's regular updates: "daily", a day such as "monday", or a list of days; overrides upgrade_prs.schedule
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#schedule
+   */
+  readonly schedule?: MiseTomlSchemaUpgradePrsGroupsSchedule[];
+
+  /**
+   * whether the group takes security fixes on the days its schedule leaves out; overrides upgrade_prs.security
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#security
+   */
+  readonly security?: boolean;
+
+  /**
    * upgrade past the configured ranges and write the new versions, as `mise upgrade --bump` and `mise deps upgrade --bump` do
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#bump
    */
   readonly bump?: boolean;
+
+  /**
+   * an expr-lang condition that bump and pin wait for, such as `semver(rust_version, ">1.97")`: while it is false, the group updates only within the configured ranges. It sees `rust_version`, the rust-version of the Cargo.toml in the group's directory, and `semver(version, range)` compares a version with a range as Cargo writes one
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#bump_when
+   */
+  readonly bumpWhen?: string;
 
   /**
    * write the exact version each tool resolves to, as `mise upgrade --bump --pin` does; implies bump for tools
@@ -8208,7 +8294,7 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly pin?: boolean;
 
   /**
-   * "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; tools are never split
+   * "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; "grouped" opens one for all of them, on the <group branch>--breaking branch; tools are never split
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#breaking
    */
@@ -8278,14 +8364,14 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly commitMessage?: string;
 
   /**
-   * turn on auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase, or on GitLab as the project is set up; a breaking update that breaking = "separate" splits off waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
+   * turn on auto-merge for the group's pull request, so it merges once its required checks pass, by squash if the repository allows it, else a merge commit, else rebase, or on GitLab as the project is set up; a pull request with an update its provider calls breaking waits for review unless automerge_breaking is set; overrides upgrade_prs.automerge
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#automerge
    */
   readonly automerge?: boolean;
 
   /**
-   * also turn on auto-merge for the pull request of each breaking update that breaking = "separate" splits off, when the group has automerge; overrides upgrade_prs.automerge_breaking
+   * also turn on auto-merge for pull requests with an update its provider calls breaking, when the group has automerge; overrides upgrade_prs.automerge_breaking
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#automerge_breaking
    */
@@ -8303,7 +8389,10 @@ export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgrade
     'enabled': obj.enabled,
     'tools': obj.tools?.map(y => y),
     'exclude_tools': obj.excludeTools?.map(y => y),
+    'schedule': obj.schedule?.map(y => y),
+    'security': obj.security,
     'bump': obj.bump,
+    'bump_when': obj.bumpWhen,
     'pin': obj.pin,
     'breaking': obj.breaking,
     'dir': obj.dir,
@@ -8933,6 +9022,13 @@ export interface MiseTomlSchemaBootstrapRemoteHosts {
   readonly identityFile?: string;
 
   /**
+   * OpenSSH client config file for this host, replacing `[bootstrap.remote] ssh_config`
+   *
+   * @schema MiseTomlSchemaBootstrapRemoteHosts#ssh_config
+   */
+  readonly sshConfig?: string;
+
+  /**
    * host-specific local project directory to send
    *
    * @schema MiseTomlSchemaBootstrapRemoteHosts#source
@@ -9037,6 +9133,7 @@ export function toJson_MiseTomlSchemaBootstrapRemoteHosts(obj: MiseTomlSchemaBoo
     'user': obj.user,
     'port': obj.port,
     'identity_file': obj.identityFile,
+    'ssh_config': obj.sshConfig,
     'source': obj.source,
     'mise_env': obj.miseEnv?.map(y => y),
     'copy_links': obj.copyLinks,
@@ -10533,7 +10630,31 @@ export function toJson_MiseTomlSchemaBootstrapSettingsHost(obj: MiseTomlSchemaBo
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; tools are never split
+ * a day of the week in UTC, or "daily" for all of them
+ *
+ * @schema MiseTomlSchemaUpgradePrsGroupsSchedule
+ */
+export enum MiseTomlSchemaUpgradePrsGroupsSchedule {
+  /** daily */
+  DAILY = "daily",
+  /** monday */
+  MONDAY = "monday",
+  /** tuesday */
+  TUESDAY = "tuesday",
+  /** wednesday */
+  WEDNESDAY = "wednesday",
+  /** thursday */
+  THURSDAY = "thursday",
+  /** friday */
+  FRIDAY = "friday",
+  /** saturday */
+  SATURDAY = "saturday",
+  /** sunday */
+  SUNDAY = "sunday",
+}
+
+/**
+ * "separate" opens a pull request of its own, on the <group branch>--<provider>/<package> branch, for each package update its provider calls breaking; "grouped" opens one for all of them, on the <group branch>--breaking branch; tools are never split
  *
  * @schema MiseTomlSchemaUpgradePrsGroupsBreaking
  */
@@ -10542,6 +10663,8 @@ export enum MiseTomlSchemaUpgradePrsGroupsBreaking {
   TOGETHER = "together",
   /** each breaking update gets a pull request of its own (separate) */
   SEPARATE = "separate",
+  /** the group's breaking updates share one pull request, apart from its other updates (grouped) */
+  GROUPED = "grouped",
 }
 
 /**
