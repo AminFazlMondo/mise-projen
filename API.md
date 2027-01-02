@@ -1407,6 +1407,7 @@ const doctorChecks: DoctorChecks = { ... }
 | <code><a href="#mise-projen.DoctorChecks.property.hint">hint</a></code> | <code>string</code> | Remediation guidance displayed on failure; |
 | <code><a href="#mise-projen.DoctorChecks.property.os">os</a></code> | <code>string[]</code> | OS or OS/arch selectors; |
 | <code><a href="#mise-projen.DoctorChecks.property.shell">shell</a></code> | <code>string</code> | Shell command, including the command flag, as in tasks. |
+| <code><a href="#mise-projen.DoctorChecks.property.showOutput">showOutput</a></code> | <code>boolean</code> | Show what run wrote to stdout and stderr when the check fails or errors. |
 | <code><a href="#mise-projen.DoctorChecks.property.skipIf">skipIf</a></code> | <code>string</code> | Shell command that decides whether the check applies: if it exits 0, the check is reported as skipped and run does not run; |
 | <code><a href="#mise-projen.DoctorChecks.property.timeout">timeout</a></code> | <code>string</code> | Positive timeout for run, and separately for skip_if, such as 5s. |
 
@@ -1503,6 +1504,20 @@ public readonly shell: string;
 - *Type:* string
 
 Shell command, including the command flag, as in tasks.
+
+---
+
+##### `showOutput`<sup>Optional</sup> <a name="showOutput" id="mise-projen.DoctorChecks.property.showOutput"></a>
+
+```typescript
+public readonly showOutput: boolean;
+```
+
+- *Type:* boolean
+
+Show what run wrote to stdout and stderr when the check fails or errors.
+
+Off by default, because the output can contain credentials: mise hides only the values and URL credentials that it redacts elsewhere.
 
 ---
 
@@ -2609,7 +2624,7 @@ const miseTomlSchemaBootstrap: MiseTomlSchemaBootstrap = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.dnf">dnf</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDnf">MiseTomlSchemaBootstrapDnf</a></code> | dnf-specific bootstrap package config. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.dotfileGroups">dotfileGroups</a></code> | <code>string[]</code> | the dotfile groups this machine applies; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.files">files</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapFiles">MiseTomlSchemaBootstrapFiles</a>}</code> | Managed system files keyed by absolute target path. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapGroups">MiseTomlSchemaBootstrapGroups</a>}</code> | Linux groups that bootstrap creates or removes, keyed by group name. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.groups">groups</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapGroups">MiseTomlSchemaBootstrapGroups</a>}</code> | local groups that bootstrap creates or removes, keyed by group name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.hooks">hooks</a></code> | <code><a href="#mise-projen.BootstrapHooks">BootstrapHooks</a></code> | *No description.* |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.linux">linux</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapLinux">MiseTomlSchemaBootstrapLinux</a></code> | Linux-specific bootstrap config. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.macos">macos</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapMacos">MiseTomlSchemaBootstrapMacos</a></code> | macOS-specific bootstrap config. |
@@ -2625,7 +2640,8 @@ const miseTomlSchemaBootstrap: MiseTomlSchemaBootstrap = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.ssh">ssh</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSsh">MiseTomlSchemaBootstrapSsh</a></code> | SSH trust: the keys that may log in as each user, and the current user's client Host entries. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.tools">tools</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapTools">MiseTomlSchemaBootstrapTools</a>}</code> | tools that mise bootstrap installs as another account, keyed by account name. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.user">user</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUser">MiseTomlSchemaBootstrapUser</a></code> | current-user bootstrap settings. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.users">users</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapUsers">MiseTomlSchemaBootstrapUsers</a>}</code> | Linux users that bootstrap creates or removes, keyed by user name. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.users">users</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapUsers">MiseTomlSchemaBootstrapUsers</a>}</code> | local users that bootstrap creates or removes, keyed by user name. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrap.property.windows">windows</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindows">MiseTomlSchemaBootstrapWindows</a></code> | Windows-specific machine bootstrap config. |
 
 ---
 
@@ -2737,7 +2753,7 @@ public readonly groups: {[ key: string ]: MiseTomlSchemaBootstrapGroups};
 
 - *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapGroups">MiseTomlSchemaBootstrapGroups</a>}
 
-Linux groups that bootstrap creates or removes, keyed by group name.
+local groups that bootstrap creates or removes, keyed by group name.
 
 ---
 
@@ -2929,7 +2945,19 @@ public readonly users: {[ key: string ]: MiseTomlSchemaBootstrapUsers};
 
 - *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapUsers">MiseTomlSchemaBootstrapUsers</a>}
 
-Linux users that bootstrap creates or removes, keyed by user name.
+local users that bootstrap creates or removes, keyed by user name.
+
+---
+
+##### `windows`<sup>Optional</sup> <a name="windows" id="mise-projen.MiseTomlSchemaBootstrap.property.windows"></a>
+
+```typescript
+public readonly windows: MiseTomlSchemaBootstrapWindows;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindows">MiseTomlSchemaBootstrapWindows</a>
+
+Windows-specific machine bootstrap config.
 
 ---
 
@@ -3372,6 +3400,7 @@ const miseTomlSchemaBootstrapDirectories: MiseTomlSchemaBootstrapDirectories = {
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.acl">acl</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl">MiseTomlSchemaBootstrapDirectoriesAcl</a>}</code> | Windows only: every account that may access the directory and what is inside it, by name or SID, with "read", "modify", or "full"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.group">group</a></code> | <code>string</code> | group that should own the directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.mode">mode</a></code> | <code>string</code> | octal permissions such as "0755"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectories.property.notify">notify</a></code> | <code>string[]</code> | system services declared in [bootstrap.services] to reload or restart when mise changes this directory. |
@@ -3387,6 +3416,20 @@ const miseTomlSchemaBootstrapDirectories: MiseTomlSchemaBootstrapDirectories = {
 
 ---
 
+##### `acl`<sup>Optional</sup> <a name="acl" id="mise-projen.MiseTomlSchemaBootstrapDirectories.property.acl"></a>
+
+```typescript
+public readonly acl: {[ key: string ]: MiseTomlSchemaBootstrapDirectoriesAcl};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl">MiseTomlSchemaBootstrapDirectoriesAcl</a>}
+
+Windows only: every account that may access the directory and what is inside it, by name or SID, with "read", "modify", or "full";
+
+no other account gets access and nothing is inherited from the parent directory. Left as it is when unset, and a new directory inherits its access
+
+---
+
 ##### `group`<sup>Optional</sup> <a name="group" id="mise-projen.MiseTomlSchemaBootstrapDirectories.property.group"></a>
 
 ```typescript
@@ -3397,7 +3440,7 @@ public readonly group: string;
 
 group that should own the directory;
 
-left as it is when unset, and parents mise creates get the system defaults
+left as it is when unset, and parents mise creates get the system defaults. Not for Windows: use acl
 
 ---
 
@@ -3411,7 +3454,7 @@ public readonly mode: string;
 
 octal permissions such as "0755";
 
-defaults to "0755"
+defaults to "0755". Not for Windows: use acl
 
 ---
 
@@ -3589,6 +3632,7 @@ const miseTomlSchemaBootstrapFiles: MiseTomlSchemaBootstrapFiles = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.acl">acl</a></code> | <code>{[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapFilesAcl">MiseTomlSchemaBootstrapFilesAcl</a>}</code> | Windows only: every account that may access the file, by name or SID, with "read", "modify", or "full"; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.block">block</a></code> | <code>string</code> | block content kept between marker comments named by id, in a file mise does not own; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.content">content</a></code> | <code>string</code> | inline file content; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.group">group</a></code> | <code>string</code> | group that should own the file; |
@@ -3606,6 +3650,20 @@ const miseTomlSchemaBootstrapFiles: MiseTomlSchemaBootstrapFiles = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.source">source</a></code> | <code>string</code> | file to copy the content from; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFilesState">MiseTomlSchemaBootstrapFilesState</a></code> | present creates or updates the file; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapFiles.property.template">template</a></code> | <code>boolean</code> | render source or content with mise's template engine; |
+
+---
+
+##### `acl`<sup>Optional</sup> <a name="acl" id="mise-projen.MiseTomlSchemaBootstrapFiles.property.acl"></a>
+
+```typescript
+public readonly acl: {[ key: string ]: MiseTomlSchemaBootstrapFilesAcl};
+```
+
+- *Type:* {[ key: string ]: <a href="#mise-projen.MiseTomlSchemaBootstrapFilesAcl">MiseTomlSchemaBootstrapFilesAcl</a>}
+
+Windows only: every account that may access the file, by name or SID, with "read", "modify", or "full";
+
+no other account gets access and nothing is inherited from the parent directory. Left as it is when unset, and a new file inherits its access
 
 ---
 
@@ -3647,7 +3705,7 @@ public readonly group: string;
 
 group that should own the file;
 
-left as it is when unset
+left as it is when unset. Not for Windows: use acl
 
 ---
 
@@ -3675,7 +3733,7 @@ public readonly mode: string;
 
 octal permissions such as "0640";
 
-defaults to "0644" for a file with source or content, or one a block creates, otherwise left as it is
+defaults to "0644" for a file with source or content, or one a block creates, otherwise left as it is. Not for Windows: use acl
 
 ---
 
@@ -3841,7 +3899,7 @@ without it, template syntax is written unchanged
 
 ### MiseTomlSchemaBootstrapGroups <a name="MiseTomlSchemaBootstrapGroups" id="mise-projen.MiseTomlSchemaBootstrapGroups"></a>
 
-local Linux or macOS group that bootstrap creates, updates, or removes.
+local group that bootstrap creates, updates, or removes.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapGroups.Initializer"></a>
 
@@ -3857,7 +3915,7 @@ const miseTomlSchemaBootstrapGroups: MiseTomlSchemaBootstrapGroups = { ... }
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.gid">gid</a></code> | <code>number</code> | numeric group ID; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroupsState">MiseTomlSchemaBootstrapGroupsState</a></code> | whether the group should exist. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.system">system</a></code> | <code>boolean</code> | create a system group. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapGroups.property.system">system</a></code> | <code>boolean</code> | create a system group; |
 
 ---
 
@@ -3871,7 +3929,7 @@ public readonly gid: number;
 
 numeric group ID;
 
-required to create a group on macOS
+required to create a group on macOS, not on Windows
 
 ---
 
@@ -3895,7 +3953,9 @@ public readonly system: boolean;
 
 - *Type:* boolean
 
-create a system group.
+create a system group;
+
+Linux only
 
 ---
 
@@ -7398,7 +7458,7 @@ git repository URL.
 
 ### MiseTomlSchemaBootstrapServices <a name="MiseTomlSchemaBootstrapServices" id="mise-projen.MiseTomlSchemaBootstrapServices"></a>
 
-Linux systemd unit that mise starts, stops, enables, or masks (a system unit, or with scope user an existing user unit), or a user service mise defines from command or builtin.
+existing Linux systemd unit or Windows service that mise starts, stops, enables, or masks (with scope user, an existing systemd user unit), or a user service mise defines from command or builtin.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapServices.Initializer"></a>
 
@@ -7417,8 +7477,8 @@ const miseTomlSchemaBootstrapServices: MiseTomlSchemaBootstrapServices = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.description">description</a></code> | <code>string</code> | text the service manager shows for the service; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.enabled">enabled</a></code> | <code>boolean</code> | start the service at boot (system scope) or at login (user scope). |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | environment variables for the process; |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.masked">masked</a></code> | <code>boolean</code> | System scope only. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.onChange">onChange</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesOnChange">MiseTomlSchemaBootstrapServicesOnChange</a></code> | System scope only. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.masked">masked</a></code> | <code>boolean</code> | keep the service from starting at all: a masked unit on Linux, the startup type Disabled on Windows; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.onChange">onChange</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesOnChange">MiseTomlSchemaBootstrapServicesOnChange</a></code> | what a running service does when a managed file that notifies it changes; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.requiresTools">requiresTools</a></code> | <code>boolean</code> | start the service only after `mise bootstrap` installs [tools] and plugin packages; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.restart">restart</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestart">MiseTomlSchemaBootstrapServicesRestart</a></code> | when to restart the process after it exits: on-failure, always, or never; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServices.property.restartWhen">restartWhen</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapServicesRestartWhen">MiseTomlSchemaBootstrapServicesRestartWhen</a></code> | hold a restart or stop of the running service until a check passes. |
@@ -7503,7 +7563,9 @@ public readonly masked: boolean;
 
 - *Type:* boolean
 
-System scope only.
+keep the service from starting at all: a masked unit on Linux, the startup type Disabled on Windows;
+
+system scope only
 
 ---
 
@@ -7515,7 +7577,9 @@ public readonly onChange: MiseTomlSchemaBootstrapServicesOnChange;
 
 - *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapServicesOnChange">MiseTomlSchemaBootstrapServicesOnChange</a>
 
-System scope only.
+what a running service does when a managed file that notifies it changes;
+
+system scope only
 
 ---
 
@@ -7596,7 +7660,7 @@ public readonly state: MiseTomlSchemaBootstrapServicesState;
 
 running or stopped;
 
-absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the unit (system services and existing user units only)
+absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the service (system services and existing user units only)
 
 ---
 
@@ -7706,7 +7770,7 @@ const miseTomlSchemaBootstrapSettings: MiseTomlSchemaBootstrapSettings = { ... }
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.git">git</a></code> | <code>{[ key: string ]: {[ key: string ]: {[ key: string ]: any}}}</code> | global Git configuration that `git config --global` writes, by section, such as user.email or url."git@github.com:".insteadOf; `git` is built in, not a plugin. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.host">host</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost">MiseTomlSchemaBootstrapSettingsHost</a></code> | the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.host">host</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost">MiseTomlSchemaBootstrapSettingsHost</a></code> | the machine's hostname and timezone, which mise sets at the start of `mise bootstrap`, with sudo on Linux and macOS and in an administrator terminal on Windows; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettings.property.macos">macos</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsMacos">MiseTomlSchemaBootstrapSettingsMacos</a></code> | macOS preferences, written the way `defaults write` writes them; |
 
 ---
@@ -7731,7 +7795,7 @@ public readonly host: MiseTomlSchemaBootstrapSettingsHost;
 
 - *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost">MiseTomlSchemaBootstrapSettingsHost</a>
 
-the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`;
+the machine's hostname and timezone, which mise sets at the start of `mise bootstrap`, with sudo on Linux and macOS and in an administrator terminal on Windows;
 
 `host` is built in, not a plugin
 
@@ -7753,7 +7817,7 @@ macOS preferences, written the way `defaults write` writes them;
 
 ### MiseTomlSchemaBootstrapSettingsHost <a name="MiseTomlSchemaBootstrapSettingsHost" id="mise-projen.MiseTomlSchemaBootstrapSettingsHost"></a>
 
-the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`;
+the machine's hostname and timezone, which mise sets at the start of `mise bootstrap`, with sudo on Linux and macOS and in an administrator terminal on Windows;
 
 `host` is built in, not a plugin
 
@@ -7769,8 +7833,8 @@ const miseTomlSchemaBootstrapSettingsHost: MiseTomlSchemaBootstrapSettingsHost =
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.hostname">hostname</a></code> | <code>string</code> | the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone. |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.timezone">timezone</a></code> | <code>string</code> | the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux and systemsetup on macOS; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.hostname">hostname</a></code> | <code>string</code> | the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName, and as the computer name on Windows, from the next restart on; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapSettingsHost.property.timezone">timezone</a></code> | <code>string</code> | the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux, systemsetup on macOS, and as the matching Windows time zone on Windows; |
 
 ---
 
@@ -7782,7 +7846,7 @@ public readonly hostname: string;
 
 - *Type:* string
 
-the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone.
+the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName, and as the computer name on Windows, from the next restart on; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone.
 
 ---
 
@@ -7794,7 +7858,7 @@ public readonly timezone: string;
 
 - *Type:* string
 
-the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux and systemsetup on macOS;
+the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux, systemsetup on macOS, and as the matching Windows time zone on Windows;
 
 a Tera template
 
@@ -8598,7 +8662,7 @@ const miseTomlSchemaBootstrapUser: MiseTomlSchemaBootstrapUser = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUser.property.loginShell">loginShell</a></code> | <code>string</code> | current user's desired login shell, applied with `chsh -s`; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUser.property.loginShell">loginShell</a></code> | <code>string</code> | current user's desired login shell, applied with `chsh -s`, or in Termux by linking `~/.termux/shell` to it; an absolute path or a bare shell name resolved after packages are installed; may be a template. |
 
 ---
 
@@ -8610,15 +8674,13 @@ public readonly loginShell: string;
 
 - *Type:* string
 
-current user's desired login shell, applied with `chsh -s`;
-
-an absolute path or a bare shell name resolved after packages are installed; may be a template
+current user's desired login shell, applied with `chsh -s`, or in Termux by linking `~/.termux/shell` to it; an absolute path or a bare shell name resolved after packages are installed; may be a template.
 
 ---
 
 ### MiseTomlSchemaBootstrapUsers <a name="MiseTomlSchemaBootstrapUsers" id="mise-projen.MiseTomlSchemaBootstrapUsers"></a>
 
-local Linux or macOS user that bootstrap creates, updates, or removes.
+local user that bootstrap creates, updates, or removes.
 
 #### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapUsers.Initializer"></a>
 
@@ -8632,11 +8694,11 @@ const miseTomlSchemaBootstrapUsers: MiseTomlSchemaBootstrapUsers = { ... }
 
 | **Name** | **Type** | **Description** |
 | --- | --- | --- |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.comment">comment</a></code> | <code>string</code> | comment (GECOS) field, or RealName on macOS, without ':', CR or LF. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.comment">comment</a></code> | <code>string</code> | comment (GECOS) field, RealName on macOS, or full name on Windows, without ':', CR or LF. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.createHome">createHome</a></code> | <code>boolean</code> | create the home directory. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.exclusiveGroups">exclusiveGroups</a></code> | <code>boolean</code> | remove the user from supplementary groups not listed in groups. |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.group">group</a></code> | <code>string</code> | primary group; |
-| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.groups">groups</a></code> | <code>string[]</code> | supplementary groups. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.groups">groups</a></code> | <code>string[]</code> | supplementary groups; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.hidden">hidden</a></code> | <code>boolean</code> | hide the user from the macOS login window and user lists (IsHidden); |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.home">home</a></code> | <code>string</code> | home directory; |
 | <code><a href="#mise-projen.MiseTomlSchemaBootstrapUsers.property.linger">linger</a></code> | <code>boolean</code> | keep the user's systemd user manager running from boot, without a login session; |
@@ -8659,7 +8721,7 @@ public readonly comment: string;
 
 - *Type:* string
 
-comment (GECOS) field, or RealName on macOS, without ':', CR or LF.
+comment (GECOS) field, RealName on macOS, or full name on Windows, without ':', CR or LF.
 
 ---
 
@@ -8697,7 +8759,7 @@ public readonly group: string;
 
 primary group;
 
-required for a present user
+required for a present user on Linux and macOS, not on Windows
 
 ---
 
@@ -8709,7 +8771,9 @@ public readonly groups: string[];
 
 - *Type:* string[]
 
-supplementary groups.
+supplementary groups;
+
+on Windows the local groups, by name or SID
 
 ---
 
@@ -8855,7 +8919,7 @@ public readonly uid: number;
 
 numeric user ID;
 
-required to create a user on macOS
+required to create a user on macOS, not on Windows
 
 ---
 
@@ -8950,6 +9014,242 @@ public readonly start: number;
 - *Type:* number
 
 first ID of the range.
+
+---
+
+### MiseTomlSchemaBootstrapWindows <a name="MiseTomlSchemaBootstrapWindows" id="mise-projen.MiseTomlSchemaBootstrapWindows"></a>
+
+Windows-specific machine bootstrap config.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapWindows.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapWindows } from 'mise-projen'
+
+const miseTomlSchemaBootstrapWindows: MiseTomlSchemaBootstrapWindows = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindows.property.firewall">firewall</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewall">MiseTomlSchemaBootstrapWindowsFirewall</a></code> | Windows firewall rules managed with `mise bootstrap firewall`. |
+
+---
+
+##### `firewall`<sup>Optional</sup> <a name="firewall" id="mise-projen.MiseTomlSchemaBootstrapWindows.property.firewall"></a>
+
+```typescript
+public readonly firewall: MiseTomlSchemaBootstrapWindowsFirewall;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewall">MiseTomlSchemaBootstrapWindowsFirewall</a>
+
+Windows firewall rules managed with `mise bootstrap firewall`.
+
+---
+
+### MiseTomlSchemaBootstrapWindowsFirewall <a name="MiseTomlSchemaBootstrapWindowsFirewall" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewall"></a>
+
+Windows firewall rules managed with `mise bootstrap firewall`.
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewall.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapWindowsFirewall } from 'mise-projen'
+
+const miseTomlSchemaBootstrapWindowsFirewall: MiseTomlSchemaBootstrapWindowsFirewall = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewall.property.allowLockout">allowLockout</a></code> | <code>boolean</code> | apply rule changes that can cut off the SSH session that mise runs in. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewall.property.rules">rules</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules">MiseTomlSchemaBootstrapWindowsFirewallRules</a>[]</code> | named firewall rules reconciled without deleting undeclared managed rules. |
+
+---
+
+##### `allowLockout`<sup>Optional</sup> <a name="allowLockout" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewall.property.allowLockout"></a>
+
+```typescript
+public readonly allowLockout: boolean;
+```
+
+- *Type:* boolean
+
+apply rule changes that can cut off the SSH session that mise runs in.
+
+---
+
+##### `rules`<sup>Optional</sup> <a name="rules" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewall.property.rules"></a>
+
+```typescript
+public readonly rules: MiseTomlSchemaBootstrapWindowsFirewallRules[];
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules">MiseTomlSchemaBootstrapWindowsFirewallRules</a>[]
+
+named firewall rules reconciled without deleting undeclared managed rules.
+
+---
+
+### MiseTomlSchemaBootstrapWindowsFirewallRules <a name="MiseTomlSchemaBootstrapWindowsFirewallRules" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules"></a>
+
+#### Initializer <a name="Initializer" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.Initializer"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapWindowsFirewallRules } from 'mise-projen'
+
+const miseTomlSchemaBootstrapWindowsFirewallRules: MiseTomlSchemaBootstrapWindowsFirewallRules = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.name">name</a></code> | <code>string</code> | stable managed rule identifier. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.action">action</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesAction">MiseTomlSchemaBootstrapWindowsFirewallRulesAction</a></code> | what to do with matching traffic; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.destination">destination</a></code> | <code>string</code> | destination IPv4 or IPv6 CIDR network. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.direction">direction</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesDirection">MiseTomlSchemaBootstrapWindowsFirewallRulesDirection</a></code> | traffic direction the rule matches. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.port">port</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort">MiseTomlSchemaBootstrapWindowsFirewallRulesPort</a></code> | single port number or inclusive range at the destination of the traffic; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.profiles">profiles</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles">MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles</a>[]</code> | network profiles that the rule is for; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.program">program</a></code> | <code>string</code> | absolute path of the program that receives or sends the traffic; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.protocol">protocol</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol">MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol</a></code> | protocol to match; |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.source">source</a></code> | <code>string</code> | source IPv4 or IPv6 CIDR network. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.state">state</a></code> | <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesState">MiseTomlSchemaBootstrapWindowsFirewallRulesState</a></code> | present adds the rule; |
+
+---
+
+##### `name`<sup>Required</sup> <a name="name" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.name"></a>
+
+```typescript
+public readonly name: string;
+```
+
+- *Type:* string
+
+stable managed rule identifier.
+
+---
+
+##### `action`<sup>Optional</sup> <a name="action" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.action"></a>
+
+```typescript
+public readonly action: MiseTomlSchemaBootstrapWindowsFirewallRulesAction;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesAction">MiseTomlSchemaBootstrapWindowsFirewallRulesAction</a>
+
+what to do with matching traffic;
+
+deny wins over every allow rule
+
+---
+
+##### `destination`<sup>Optional</sup> <a name="destination" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.destination"></a>
+
+```typescript
+public readonly destination: string;
+```
+
+- *Type:* string
+
+destination IPv4 or IPv6 CIDR network.
+
+---
+
+##### `direction`<sup>Optional</sup> <a name="direction" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.direction"></a>
+
+```typescript
+public readonly direction: MiseTomlSchemaBootstrapWindowsFirewallRulesDirection;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesDirection">MiseTomlSchemaBootstrapWindowsFirewallRulesDirection</a>
+
+traffic direction the rule matches.
+
+---
+
+##### `port`<sup>Optional</sup> <a name="port" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.port"></a>
+
+```typescript
+public readonly port: MiseTomlSchemaBootstrapWindowsFirewallRulesPort;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort">MiseTomlSchemaBootstrapWindowsFirewallRulesPort</a>
+
+single port number or inclusive range at the destination of the traffic;
+
+needs protocol
+
+---
+
+##### `profiles`<sup>Optional</sup> <a name="profiles" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.profiles"></a>
+
+```typescript
+public readonly profiles: MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles[];
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles">MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles</a>[]
+
+network profiles that the rule is for;
+
+all when unset
+
+---
+
+##### `program`<sup>Optional</sup> <a name="program" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.program"></a>
+
+```typescript
+public readonly program: string;
+```
+
+- *Type:* string
+
+absolute path of the program that receives or sends the traffic;
+
+any when unset
+
+---
+
+##### `protocol`<sup>Optional</sup> <a name="protocol" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.protocol"></a>
+
+```typescript
+public readonly protocol: MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol">MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol</a>
+
+protocol to match;
+
+any when unset
+
+---
+
+##### `source`<sup>Optional</sup> <a name="source" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.source"></a>
+
+```typescript
+public readonly source: string;
+```
+
+- *Type:* string
+
+source IPv4 or IPv6 CIDR network.
+
+---
+
+##### `state`<sup>Optional</sup> <a name="state" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRules.property.state"></a>
+
+```typescript
+public readonly state: MiseTomlSchemaBootstrapWindowsFirewallRulesState;
+```
+
+- *Type:* <a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesState">MiseTomlSchemaBootstrapWindowsFirewallRulesState</a>
+
+present adds the rule;
+
+absent removes a rule mise added earlier
 
 ---
 
@@ -10505,6 +10805,7 @@ const miseTomlSchemaUpgradePrsGroups: MiseTomlSchemaUpgradePrsGroups = { ... }
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePackages">excludePackages</a></code> | <code>string[]</code> | packages this group leaves as they are: globs of cargo, npm, go, bundler, composer, nuget, maven, gradle, poetry, uv, pip and `plan` provider packages, or the exact name of an action, reusable workflow, image, image:tag, chart, submodule, flake input, or Terraform provider or module; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludePaths">excludePaths</a></code> | <code>string[]</code> | project-relative files or directories the nuget, maven, gradle, docker, kubernetes, helm, terraform and pip providers skip. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.excludeTools">excludeTools</a></code> | <code>string[]</code> | globs of tools this group leaves to a later group. |
+| <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.includeTaskTools">includeTaskTools</a></code> | <code>boolean</code> | also take the tools that tasks declare in their own `tools`, by the same `tools` and `exclude_tools`, as `mise upgrade --include-task-tools` does. |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.minimumReleaseAge">minimumReleaseAge</a></code> | <code>string</code> | only upgrade to releases older than this duration (7d) or published before this date; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.pin">pin</a></code> | <code>boolean</code> | write the exact version each tool resolves to, as `mise upgrade --bump --pin` does; |
 | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroups.property.schedule">schedule</a></code> | <code><a href="#mise-projen.MiseTomlSchemaUpgradePrsGroupsSchedule">MiseTomlSchemaUpgradePrsGroupsSchedule</a>[]</code> | the days, in UTC, on which `mise upgrade --pr` runs this group's regular updates: "daily", a day such as "monday", or a list of days; |
@@ -10684,6 +10985,20 @@ public readonly excludeTools: string[];
 - *Type:* string[]
 
 globs of tools this group leaves to a later group.
+
+---
+
+##### `includeTaskTools`<sup>Optional</sup> <a name="includeTaskTools" id="mise-projen.MiseTomlSchemaUpgradePrsGroups.property.includeTaskTools"></a>
+
+```typescript
+public readonly includeTaskTools: boolean;
+```
+
+- *Type:* boolean
+
+also take the tools that tasks declare in their own `tools`, by the same `tools` and `exclude_tools`, as `mise upgrade --include-task-tools` does.
+
+A task's tool is upgraded by itself, and with bump or pin its new version is written where the task declares it, except that a version from a template expression or a remote task file stays as it is, with a warning
 
 ---
 
@@ -18167,6 +18482,69 @@ public readonly value: boolean | number;
 ---
 
 
+### MiseTomlSchemaBootstrapWindowsFirewallRulesPort <a name="MiseTomlSchemaBootstrapWindowsFirewallRulesPort" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort"></a>
+
+single port number or inclusive range at the destination of the traffic;
+
+needs protocol
+
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromNumber">fromNumber</a></code> | *No description.* |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromString">fromString</a></code> | *No description.* |
+
+---
+
+##### `fromNumber` <a name="fromNumber" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromNumber"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapWindowsFirewallRulesPort } from 'mise-projen'
+
+MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromNumber(value: number)
+```
+
+###### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromNumber.parameter.value"></a>
+
+- *Type:* number
+
+---
+
+##### `fromString` <a name="fromString" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromString"></a>
+
+```typescript
+import { MiseTomlSchemaBootstrapWindowsFirewallRulesPort } from 'mise-projen'
+
+MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromString(value: string)
+```
+
+###### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.fromString.parameter.value"></a>
+
+- *Type:* string
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.property.value">value</a></code> | <code>number \| string</code> | *No description.* |
+
+---
+
+##### `value`<sup>Required</sup> <a name="value" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesPort.property.value"></a>
+
+```typescript
+public readonly value: number | string;
+```
+
+- *Type:* number | string
+
+---
+
+
 ### SettingsPythonUvVenvAuto <a name="SettingsPythonUvVenvAuto" id="mise-projen.SettingsPythonUvVenvAuto"></a>
 
 Activate, and optionally create, the virtualenv of the uv project around the current directory.
@@ -18656,6 +19034,41 @@ absent.
 ---
 
 
+### MiseTomlSchemaBootstrapDirectoriesAcl <a name="MiseTomlSchemaBootstrapDirectoriesAcl" id="mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl"></a>
+
+what an account may do: read (and execute), modify (also write and delete), or full (also change the owner and the access list).
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl.READ">READ</a></code> | read. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl.MODIFY">MODIFY</a></code> | modify. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl.FULL">FULL</a></code> | full. |
+
+---
+
+##### `READ` <a name="READ" id="mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl.READ"></a>
+
+read.
+
+---
+
+
+##### `MODIFY` <a name="MODIFY" id="mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl.MODIFY"></a>
+
+modify.
+
+---
+
+
+##### `FULL` <a name="FULL" id="mise-projen.MiseTomlSchemaBootstrapDirectoriesAcl.FULL"></a>
+
+full.
+
+---
+
+
 ### MiseTomlSchemaBootstrapDirectoriesState <a name="MiseTomlSchemaBootstrapDirectoriesState" id="mise-projen.MiseTomlSchemaBootstrapDirectoriesState"></a>
 
 present creates the directory with any missing parents;
@@ -18681,6 +19094,41 @@ present.
 ##### `ABSENT` <a name="ABSENT" id="mise-projen.MiseTomlSchemaBootstrapDirectoriesState.ABSENT"></a>
 
 absent.
+
+---
+
+
+### MiseTomlSchemaBootstrapFilesAcl <a name="MiseTomlSchemaBootstrapFilesAcl" id="mise-projen.MiseTomlSchemaBootstrapFilesAcl"></a>
+
+what an account may do: read (and execute), modify (also write and delete), or full (also change the owner and the access list).
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFilesAcl.READ">READ</a></code> | read. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFilesAcl.MODIFY">MODIFY</a></code> | modify. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapFilesAcl.FULL">FULL</a></code> | full. |
+
+---
+
+##### `READ` <a name="READ" id="mise-projen.MiseTomlSchemaBootstrapFilesAcl.READ"></a>
+
+read.
+
+---
+
+
+##### `MODIFY` <a name="MODIFY" id="mise-projen.MiseTomlSchemaBootstrapFilesAcl.MODIFY"></a>
+
+modify.
+
+---
+
+
+##### `FULL` <a name="FULL" id="mise-projen.MiseTomlSchemaBootstrapFilesAcl.FULL"></a>
+
+full.
 
 ---
 
@@ -19455,7 +19903,9 @@ tool-update.
 
 ### MiseTomlSchemaBootstrapServicesOnChange <a name="MiseTomlSchemaBootstrapServicesOnChange" id="mise-projen.MiseTomlSchemaBootstrapServicesOnChange"></a>
 
-System scope only.
+what a running service does when a managed file that notifies it changes;
+
+system scope only
 
 #### Members <a name="Members" id="Members"></a>
 
@@ -19593,7 +20043,7 @@ user.
 
 running or stopped;
 
-absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the unit (system services and existing user units only)
+absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the service (system services and existing user units only)
 
 #### Members <a name="Members" id="Members"></a>
 
@@ -19744,6 +20194,153 @@ present.
 
 
 ##### `ABSENT` <a name="ABSENT" id="mise-projen.MiseTomlSchemaBootstrapUsersState.ABSENT"></a>
+
+absent.
+
+---
+
+
+### MiseTomlSchemaBootstrapWindowsFirewallRulesAction <a name="MiseTomlSchemaBootstrapWindowsFirewallRulesAction" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesAction"></a>
+
+what to do with matching traffic;
+
+deny wins over every allow rule
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesAction.ALLOW">ALLOW</a></code> | let matching traffic through (allow). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesAction.DENY">DENY</a></code> | block matching traffic, also when another rule allows it (deny). |
+
+---
+
+##### `ALLOW` <a name="ALLOW" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesAction.ALLOW"></a>
+
+let matching traffic through (allow).
+
+---
+
+
+##### `DENY` <a name="DENY" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesAction.DENY"></a>
+
+block matching traffic, also when another rule allows it (deny).
+
+---
+
+
+### MiseTomlSchemaBootstrapWindowsFirewallRulesDirection <a name="MiseTomlSchemaBootstrapWindowsFirewallRulesDirection" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesDirection"></a>
+
+traffic direction the rule matches.
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesDirection.INCOMING">INCOMING</a></code> | incoming. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesDirection.OUTGOING">OUTGOING</a></code> | outgoing. |
+
+---
+
+##### `INCOMING` <a name="INCOMING" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesDirection.INCOMING"></a>
+
+incoming.
+
+---
+
+
+##### `OUTGOING` <a name="OUTGOING" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesDirection.OUTGOING"></a>
+
+outgoing.
+
+---
+
+
+### MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles <a name="MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles"></a>
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles.DOMAIN">DOMAIN</a></code> | networks where the computer reaches its domain (domain). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles.PRIVATE">PRIVATE</a></code> | networks marked as private (private). |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles.PUBLIC">PUBLIC</a></code> | all other networks (public). |
+
+---
+
+##### `DOMAIN` <a name="DOMAIN" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles.DOMAIN"></a>
+
+networks where the computer reaches its domain (domain).
+
+---
+
+
+##### `PRIVATE` <a name="PRIVATE" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles.PRIVATE"></a>
+
+networks marked as private (private).
+
+---
+
+
+##### `PUBLIC` <a name="PUBLIC" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles.PUBLIC"></a>
+
+all other networks (public).
+
+---
+
+
+### MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol <a name="MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol"></a>
+
+protocol to match;
+
+any when unset
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol.TCP">TCP</a></code> | tcp. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol.UDP">UDP</a></code> | udp. |
+
+---
+
+##### `TCP` <a name="TCP" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol.TCP"></a>
+
+tcp.
+
+---
+
+
+##### `UDP` <a name="UDP" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol.UDP"></a>
+
+udp.
+
+---
+
+
+### MiseTomlSchemaBootstrapWindowsFirewallRulesState <a name="MiseTomlSchemaBootstrapWindowsFirewallRulesState" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesState"></a>
+
+present adds the rule;
+
+absent removes a rule mise added earlier
+
+#### Members <a name="Members" id="Members"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesState.PRESENT">PRESENT</a></code> | present. |
+| <code><a href="#mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesState.ABSENT">ABSENT</a></code> | absent. |
+
+---
+
+##### `PRESENT` <a name="PRESENT" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesState.PRESENT"></a>
+
+present.
+
+---
+
+
+##### `ABSENT` <a name="ABSENT" id="mise-projen.MiseTomlSchemaBootstrapWindowsFirewallRulesState.ABSENT"></a>
 
 absent.
 
