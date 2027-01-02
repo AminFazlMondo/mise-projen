@@ -2423,6 +2423,13 @@ export interface MiseTomlSchemaBootstrap {
   readonly linux?: MiseTomlSchemaBootstrapLinux;
 
   /**
+   * Windows-specific machine bootstrap config
+   *
+   * @schema MiseTomlSchemaBootstrap#windows
+   */
+  readonly windows?: MiseTomlSchemaBootstrapWindows;
+
+  /**
    * current-user bootstrap settings
    *
    * @schema MiseTomlSchemaBootstrap#user
@@ -2468,14 +2475,14 @@ export interface MiseTomlSchemaBootstrap {
   readonly secrets?: { [key: string]: any };
 
   /**
-   * Linux groups that bootstrap creates or removes, keyed by group name
+   * local groups that bootstrap creates or removes, keyed by group name
    *
    * @schema MiseTomlSchemaBootstrap#groups
    */
   readonly groups?: { [key: string]: MiseTomlSchemaBootstrapGroups };
 
   /**
-   * Linux users that bootstrap creates or removes, keyed by user name
+   * local users that bootstrap creates or removes, keyed by user name
    *
    * @schema MiseTomlSchemaBootstrap#users
    */
@@ -2524,6 +2531,7 @@ export function toJson_MiseTomlSchemaBootstrap(obj: MiseTomlSchemaBootstrap | un
     'repos': ((obj.repos) === undefined) ? undefined : (Object.entries(obj.repos).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: toJson_MiseTomlSchemaBootstrapRepos(i[1]) }), {})),
     'macos': toJson_MiseTomlSchemaBootstrapMacos(obj.macos),
     'linux': toJson_MiseTomlSchemaBootstrapLinux(obj.linux),
+    'windows': toJson_MiseTomlSchemaBootstrapWindows(obj.windows),
     'user': toJson_MiseTomlSchemaBootstrapUser(obj.user),
     'apt': toJson_MiseTomlSchemaBootstrapApt(obj.apt),
     'dnf': toJson_MiseTomlSchemaBootstrapDnf(obj.dnf),
@@ -6414,18 +6422,25 @@ export interface MiseTomlSchemaBootstrapFiles {
   readonly owner?: string;
 
   /**
-   * group that should own the file; left as it is when unset
+   * group that should own the file; left as it is when unset. Not for Windows: use acl
    *
    * @schema MiseTomlSchemaBootstrapFiles#group
    */
   readonly group?: string;
 
   /**
-   * octal permissions such as "0640"; defaults to "0644" for a file with source or content, or one a block creates, otherwise left as it is
+   * octal permissions such as "0640"; defaults to "0644" for a file with source or content, or one a block creates, otherwise left as it is. Not for Windows: use acl
    *
    * @schema MiseTomlSchemaBootstrapFiles#mode
    */
   readonly mode?: string;
+
+  /**
+   * Windows only: every account that may access the file, by name or SID, with "read", "modify", or "full"; no other account gets access and nothing is inherited from the parent directory. Left as it is when unset, and a new file inherits its access
+   *
+   * @schema MiseTomlSchemaBootstrapFiles#acl
+   */
+  readonly acl?: { [key: string]: MiseTomlSchemaBootstrapFilesAcl };
 
   /**
    * render source or content with mise's template engine; without it, template syntax is written unchanged
@@ -6501,6 +6516,7 @@ export function toJson_MiseTomlSchemaBootstrapFiles(obj: MiseTomlSchemaBootstrap
     'owner': obj.owner,
     'group': obj.group,
     'mode': obj.mode,
+    'acl': ((obj.acl) === undefined) ? undefined : (Object.entries(obj.acl).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'template': obj.template,
     'remove_empty': obj.removeEmpty,
     'state': obj.state,
@@ -6541,18 +6557,25 @@ export interface MiseTomlSchemaBootstrapDirectories {
   readonly owner?: string;
 
   /**
-   * group that should own the directory; left as it is when unset, and parents mise creates get the system defaults
+   * group that should own the directory; left as it is when unset, and parents mise creates get the system defaults. Not for Windows: use acl
    *
    * @schema MiseTomlSchemaBootstrapDirectories#group
    */
   readonly group?: string;
 
   /**
-   * octal permissions such as "0755"; defaults to "0755"
+   * octal permissions such as "0755"; defaults to "0755". Not for Windows: use acl
    *
    * @schema MiseTomlSchemaBootstrapDirectories#mode
    */
   readonly mode?: string;
+
+  /**
+   * Windows only: every account that may access the directory and what is inside it, by name or SID, with "read", "modify", or "full"; no other account gets access and nothing is inherited from the parent directory. Left as it is when unset, and a new directory inherits its access
+   *
+   * @schema MiseTomlSchemaBootstrapDirectories#acl
+   */
+  readonly acl?: { [key: string]: MiseTomlSchemaBootstrapDirectoriesAcl };
 
   /**
    * present creates the directory with any missing parents; absent removes it, which must then be empty unless recursive is set
@@ -6617,6 +6640,7 @@ export function toJson_MiseTomlSchemaBootstrapDirectories(obj: MiseTomlSchemaBoo
     'owner': obj.owner,
     'group': obj.group,
     'mode': obj.mode,
+    'acl': ((obj.acl) === undefined) ? undefined : (Object.entries(obj.acl).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {})),
     'state': obj.state,
     'recursive': obj.recursive,
     'replace': obj.replace,
@@ -6750,7 +6774,7 @@ export function toJson_MiseTomlSchemaBootstrapRemote(obj: MiseTomlSchemaBootstra
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * Linux systemd unit that mise starts, stops, enables, or masks (a system unit, or with scope user an existing user unit), or a user service mise defines from command or builtin
+ * existing Linux systemd unit or Windows service that mise starts, stops, enables, or masks (with scope user, an existing systemd user unit), or a user service mise defines from command or builtin
  *
  * @schema MiseTomlSchemaBootstrapServices
  */
@@ -6763,7 +6787,7 @@ export interface MiseTomlSchemaBootstrapServices {
   readonly skip?: boolean;
 
   /**
-   * running or stopped; absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the unit (system services and existing user units only)
+   * running or stopped; absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the service (system services and existing user units only)
    *
    * @schema MiseTomlSchemaBootstrapServices#state
    */
@@ -6777,14 +6801,14 @@ export interface MiseTomlSchemaBootstrapServices {
   readonly enabled?: boolean;
 
   /**
-   * System scope only
+   * keep the service from starting at all: a masked unit on Linux, the startup type Disabled on Windows; system scope only
    *
    * @schema MiseTomlSchemaBootstrapServices#masked
    */
   readonly masked?: boolean;
 
   /**
-   * System scope only
+   * what a running service does when a managed file that notifies it changes; system scope only
    *
    * @schema MiseTomlSchemaBootstrapServices#on_change
    */
@@ -7428,13 +7452,42 @@ export function toJson_MiseTomlSchemaBootstrapLinux(obj: MiseTomlSchemaBootstrap
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * Windows-specific machine bootstrap config
+ *
+ * @schema MiseTomlSchemaBootstrapWindows
+ */
+export interface MiseTomlSchemaBootstrapWindows {
+  /**
+   * Windows firewall rules managed with `mise bootstrap firewall`
+   *
+   * @schema MiseTomlSchemaBootstrapWindows#firewall
+   */
+  readonly firewall?: MiseTomlSchemaBootstrapWindowsFirewall;
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapWindows' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapWindows(obj: MiseTomlSchemaBootstrapWindows | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'firewall': toJson_MiseTomlSchemaBootstrapWindowsFirewall(obj.firewall),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * current-user bootstrap settings
  *
  * @schema MiseTomlSchemaBootstrapUser
  */
 export interface MiseTomlSchemaBootstrapUser {
   /**
-   * current user's desired login shell, applied with `chsh -s`; an absolute path or a bare shell name resolved after packages are installed; may be a template
+   * current user's desired login shell, applied with `chsh -s`, or in Termux by linking `~/.termux/shell` to it; an absolute path or a bare shell name resolved after packages are installed; may be a template
    *
    * @schema MiseTomlSchemaBootstrapUser#login_shell
    */
@@ -7752,7 +7805,7 @@ export function toJson_BootstrapMiseShellActivate(obj: BootstrapMiseShellActivat
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * local Linux or macOS group that bootstrap creates, updates, or removes
+ * local group that bootstrap creates, updates, or removes
  *
  * @schema MiseTomlSchemaBootstrapGroups
  */
@@ -7765,14 +7818,14 @@ export interface MiseTomlSchemaBootstrapGroups {
   readonly state?: MiseTomlSchemaBootstrapGroupsState;
 
   /**
-   * numeric group ID; required to create a group on macOS
+   * numeric group ID; required to create a group on macOS, not on Windows
    *
    * @schema MiseTomlSchemaBootstrapGroups#gid
    */
   readonly gid?: number;
 
   /**
-   * create a system group
+   * create a system group; Linux only
    *
    * @schema MiseTomlSchemaBootstrapGroups#system
    */
@@ -7797,7 +7850,7 @@ export function toJson_MiseTomlSchemaBootstrapGroups(obj: MiseTomlSchemaBootstra
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * local Linux or macOS user that bootstrap creates, updates, or removes
+ * local user that bootstrap creates, updates, or removes
  *
  * @schema MiseTomlSchemaBootstrapUsers
  */
@@ -7810,21 +7863,21 @@ export interface MiseTomlSchemaBootstrapUsers {
   readonly state?: MiseTomlSchemaBootstrapUsersState;
 
   /**
-   * numeric user ID; required to create a user on macOS
+   * numeric user ID; required to create a user on macOS, not on Windows
    *
    * @schema MiseTomlSchemaBootstrapUsers#uid
    */
   readonly uid?: number;
 
   /**
-   * primary group; required for a present user
+   * primary group; required for a present user on Linux and macOS, not on Windows
    *
    * @schema MiseTomlSchemaBootstrapUsers#group
    */
   readonly group?: string;
 
   /**
-   * supplementary groups
+   * supplementary groups; on Windows the local groups, by name or SID
    *
    * @schema MiseTomlSchemaBootstrapUsers#groups
    */
@@ -7852,7 +7905,7 @@ export interface MiseTomlSchemaBootstrapUsers {
   readonly shell?: string;
 
   /**
-   * comment (GECOS) field, or RealName on macOS, without ':', CR or LF
+   * comment (GECOS) field, RealName on macOS, or full name on Windows, without ':', CR or LF
    *
    * @schema MiseTomlSchemaBootstrapUsers#comment
    */
@@ -8049,7 +8102,7 @@ export interface MiseTomlSchemaBootstrapSettings {
   readonly macos?: MiseTomlSchemaBootstrapSettingsMacos;
 
   /**
-   * the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`; `host` is built in, not a plugin
+   * the machine's hostname and timezone, which mise sets at the start of `mise bootstrap`, with sudo on Linux and macOS and in an administrator terminal on Windows; `host` is built in, not a plugin
    *
    * @schema MiseTomlSchemaBootstrapSettings#host
    */
@@ -8259,6 +8312,13 @@ export interface MiseTomlSchemaUpgradePrsGroups {
   readonly excludeTools?: string[];
 
   /**
+   * also take the tools that tasks declare in their own `tools`, by the same `tools` and `exclude_tools`, as `mise upgrade --include-task-tools` does. A task's tool is upgraded by itself, and with bump or pin its new version is written where the task declares it, except that a version from a template expression or a remote task file stays as it is, with a warning
+   *
+   * @schema MiseTomlSchemaUpgradePrsGroups#include_task_tools
+   */
+  readonly includeTaskTools?: boolean;
+
+  /**
    * the days, in UTC, on which `mise upgrade --pr` runs this group's regular updates: "daily", a day such as "monday", or a list of days; overrides upgrade_prs.schedule
    *
    * @schema MiseTomlSchemaUpgradePrsGroups#schedule
@@ -8389,6 +8449,7 @@ export function toJson_MiseTomlSchemaUpgradePrsGroups(obj: MiseTomlSchemaUpgrade
     'enabled': obj.enabled,
     'tools': obj.tools?.map(y => y),
     'exclude_tools': obj.excludeTools?.map(y => y),
+    'include_task_tools': obj.includeTaskTools,
     'schedule': obj.schedule?.map(y => y),
     'security': obj.security,
     'bump': obj.bump,
@@ -8447,6 +8508,13 @@ export interface DoctorChecks {
   readonly hint?: string;
 
   /**
+   * Show what run wrote to stdout and stderr when the check fails or errors. Off by default, because the output can contain credentials: mise hides only the values and URL credentials that it redacts elsewhere.
+   *
+   * @schema DoctorChecks#show_output
+   */
+  readonly showOutput?: boolean;
+
+  /**
    * Positive timeout for run, and separately for skip_if, such as 5s. Defaults to 10s.
    *
    * @default 10s.
@@ -8495,6 +8563,7 @@ export function toJson_DoctorChecks(obj: DoctorChecks | undefined): Record<strin
     'skip_if': obj.skipIf,
     'description': obj.description,
     'hint': obj.hint,
+    'show_output': obj.showOutput,
     'timeout': obj.timeout,
     'dir': obj.dir,
     'shell': obj.shell,
@@ -8947,6 +9016,20 @@ export enum BootstrapFilePhase {
 }
 
 /**
+ * what an account may do: read (and execute), modify (also write and delete), or full (also change the owner and the access list)
+ *
+ * @schema MiseTomlSchemaBootstrapFilesAcl
+ */
+export enum MiseTomlSchemaBootstrapFilesAcl {
+  /** read */
+  READ = "read",
+  /** modify */
+  MODIFY = "modify",
+  /** full */
+  FULL = "full",
+}
+
+/**
  * present creates or updates the file; absent removes it whatever its content
  *
  * @schema MiseTomlSchemaBootstrapFilesState
@@ -8956,6 +9039,20 @@ export enum MiseTomlSchemaBootstrapFilesState {
   PRESENT = "present",
   /** absent */
   ABSENT = "absent",
+}
+
+/**
+ * what an account may do: read (and execute), modify (also write and delete), or full (also change the owner and the access list)
+ *
+ * @schema MiseTomlSchemaBootstrapDirectoriesAcl
+ */
+export enum MiseTomlSchemaBootstrapDirectoriesAcl {
+  /** read */
+  READ = "read",
+  /** modify */
+  MODIFY = "modify",
+  /** full */
+  FULL = "full",
 }
 
 /**
@@ -9247,7 +9344,7 @@ export function toJson_MiseTomlSchemaBootstrapRemoteRollout(obj: MiseTomlSchemaB
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * running or stopped; absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the unit (system services and existing user units only)
+ * running or stopped; absent removes a user service's definition (user scope only); unchanged sets enabled without starting or stopping the service (system services and existing user units only)
  *
  * @schema MiseTomlSchemaBootstrapServicesState
  */
@@ -9263,7 +9360,7 @@ export enum MiseTomlSchemaBootstrapServicesState {
 }
 
 /**
- * System scope only
+ * what a running service does when a managed file that notifies it changes; system scope only
  *
  * @schema MiseTomlSchemaBootstrapServicesOnChange
  */
@@ -10105,6 +10202,43 @@ export function toJson_MiseTomlSchemaBootstrapLinuxSystemd(obj: MiseTomlSchemaBo
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * Windows firewall rules managed with `mise bootstrap firewall`
+ *
+ * @schema MiseTomlSchemaBootstrapWindowsFirewall
+ */
+export interface MiseTomlSchemaBootstrapWindowsFirewall {
+  /**
+   * apply rule changes that can cut off the SSH session that mise runs in
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewall#allow_lockout
+   */
+  readonly allowLockout?: boolean;
+
+  /**
+   * named firewall rules reconciled without deleting undeclared managed rules
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewall#rules
+   */
+  readonly rules?: MiseTomlSchemaBootstrapWindowsFirewallRules[];
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapWindowsFirewall' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapWindowsFirewall(obj: MiseTomlSchemaBootstrapWindowsFirewall | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'allow_lockout': obj.allowLockout,
+    'rules': obj.rules?.map(y => toJson_MiseTomlSchemaBootstrapWindowsFirewallRules(y)),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * apt source: a Launchpad PPA, or repository URIs with the key that signs them
  *
  * @schema BootstrapAptSources
@@ -10593,20 +10727,20 @@ export function toJson_MiseTomlSchemaBootstrapSettingsMacos(obj: MiseTomlSchemaB
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
- * the machine's hostname and timezone, which mise sets with sudo at the start of `mise bootstrap`; `host` is built in, not a plugin
+ * the machine's hostname and timezone, which mise sets at the start of `mise bootstrap`, with sudo on Linux and macOS and in an administrator terminal on Windows; `host` is built in, not a plugin
  *
  * @schema MiseTomlSchemaBootstrapSettingsHost
  */
 export interface MiseTomlSchemaBootstrapSettingsHost {
   /**
-   * the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone
+   * the hostname, such as "elm" or "elm.example.com": set with hostnamectl on Linux, which also keeps the 127.0.1.1 line of /etc/hosts naming it, and as HostName and ComputerName with scutil on macOS, with its first label, such as "elm", as LocalHostName, and as the computer name on Windows, from the next restart on; a Tera template, so "{{ bootstrap.host.name }}" names a remote host after its inventory entry and leaves a local machine's hostname alone
    *
    * @schema MiseTomlSchemaBootstrapSettingsHost#hostname
    */
   readonly hostname?: string;
 
   /**
-   * the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux and systemsetup on macOS; a Tera template
+   * the timezone, an IANA name such as "UTC" or "Europe/Berlin": set with timedatectl on Linux, systemsetup on macOS, and as the matching Windows time zone on Windows; a Tera template
    *
    * @schema MiseTomlSchemaBootstrapSettingsHost#timezone
    */
@@ -11922,6 +12056,105 @@ export function toJson_MiseTomlSchemaBootstrapLinuxSystemdUnits(obj: MiseTomlSch
 /* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
 
 /**
+ * @schema MiseTomlSchemaBootstrapWindowsFirewallRules
+ */
+export interface MiseTomlSchemaBootstrapWindowsFirewallRules {
+  /**
+   * stable managed rule identifier
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#name
+   */
+  readonly name: string;
+
+  /**
+   * present adds the rule; absent removes a rule mise added earlier
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#state
+   */
+  readonly state?: MiseTomlSchemaBootstrapWindowsFirewallRulesState;
+
+  /**
+   * traffic direction the rule matches
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#direction
+   */
+  readonly direction?: MiseTomlSchemaBootstrapWindowsFirewallRulesDirection;
+
+  /**
+   * what to do with matching traffic; deny wins over every allow rule
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#action
+   */
+  readonly action?: MiseTomlSchemaBootstrapWindowsFirewallRulesAction;
+
+  /**
+   * single port number or inclusive range at the destination of the traffic; needs protocol
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#port
+   */
+  readonly port?: MiseTomlSchemaBootstrapWindowsFirewallRulesPort;
+
+  /**
+   * protocol to match; any when unset
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#protocol
+   */
+  readonly protocol?: MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol;
+
+  /**
+   * source IPv4 or IPv6 CIDR network
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#source
+   */
+  readonly source?: string;
+
+  /**
+   * destination IPv4 or IPv6 CIDR network
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#destination
+   */
+  readonly destination?: string;
+
+  /**
+   * absolute path of the program that receives or sends the traffic; any when unset
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#program
+   */
+  readonly program?: string;
+
+  /**
+   * network profiles that the rule is for; all when unset
+   *
+   * @schema MiseTomlSchemaBootstrapWindowsFirewallRules#profiles
+   */
+  readonly profiles?: MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles[];
+}
+
+/**
+ * Converts an object of type 'MiseTomlSchemaBootstrapWindowsFirewallRules' to JSON representation.
+ * @internal
+ */
+/* eslint-disable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+export function toJson_MiseTomlSchemaBootstrapWindowsFirewallRules(obj: MiseTomlSchemaBootstrapWindowsFirewallRules | undefined): Record<string, any> | undefined {
+  if (obj === undefined) { return undefined; }
+  const result = {
+    'name': obj.name,
+    'state': obj.state,
+    'direction': obj.direction,
+    'action': obj.action,
+    'port': obj.port?.value,
+    'protocol': obj.protocol,
+    'source': obj.source,
+    'destination': obj.destination,
+    'program': obj.program,
+    'profiles': obj.profiles?.map(y => y),
+  };
+  // filter undefined values
+  return Object.entries(result).reduce((r, i) => (i[1] === undefined) ? r : ({ ...r, [i[0]]: i[1] }), {});
+}
+/* eslint-enable max-len, @stylistic/max-len, quote-props, @stylistic/quote-props */
+
+/**
  * present (the default) or absent; absent removes the source file mise wrote for this entry, and a deleted entry leaves it in place
  *
  * @schema BootstrapAptSourcesState
@@ -12596,6 +12829,85 @@ export enum MiseTomlSchemaBootstrapLinuxSystemdUnitsState {
   PRESENT = "present",
   /** absent */
   ABSENT = "absent",
+}
+
+/**
+ * present adds the rule; absent removes a rule mise added earlier
+ *
+ * @schema MiseTomlSchemaBootstrapWindowsFirewallRulesState
+ */
+export enum MiseTomlSchemaBootstrapWindowsFirewallRulesState {
+  /** present */
+  PRESENT = "present",
+  /** absent */
+  ABSENT = "absent",
+}
+
+/**
+ * traffic direction the rule matches
+ *
+ * @schema MiseTomlSchemaBootstrapWindowsFirewallRulesDirection
+ */
+export enum MiseTomlSchemaBootstrapWindowsFirewallRulesDirection {
+  /** incoming */
+  INCOMING = "incoming",
+  /** outgoing */
+  OUTGOING = "outgoing",
+}
+
+/**
+ * what to do with matching traffic; deny wins over every allow rule
+ *
+ * @schema MiseTomlSchemaBootstrapWindowsFirewallRulesAction
+ */
+export enum MiseTomlSchemaBootstrapWindowsFirewallRulesAction {
+  /** let matching traffic through (allow) */
+  ALLOW = "allow",
+  /** block matching traffic, also when another rule allows it (deny) */
+  DENY = "deny",
+}
+
+/**
+ * single port number or inclusive range at the destination of the traffic; needs protocol
+ *
+ * @schema MiseTomlSchemaBootstrapWindowsFirewallRulesPort
+ */
+export class MiseTomlSchemaBootstrapWindowsFirewallRulesPort {
+  public static fromNumber(value: number): MiseTomlSchemaBootstrapWindowsFirewallRulesPort {
+    return new MiseTomlSchemaBootstrapWindowsFirewallRulesPort(value);
+  }
+  public static fromString(value: string): MiseTomlSchemaBootstrapWindowsFirewallRulesPort {
+    return new MiseTomlSchemaBootstrapWindowsFirewallRulesPort(value);
+  }
+  public readonly value: number | string;
+
+  private constructor(value: number | string) {
+    this.value = value;
+  }
+}
+
+/**
+ * protocol to match; any when unset
+ *
+ * @schema MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol
+ */
+export enum MiseTomlSchemaBootstrapWindowsFirewallRulesProtocol {
+  /** tcp */
+  TCP = "tcp",
+  /** udp */
+  UDP = "udp",
+}
+
+/**
+ * @schema MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles
+ */
+export enum MiseTomlSchemaBootstrapWindowsFirewallRulesProfiles {
+  /** networks where the computer reaches its domain (domain) */
+  DOMAIN = "domain",
+  /** networks marked as private (private) */
+  PRIVATE = "private",
+  /** all other networks (public) */
+  PUBLIC = "public",
 }
 
 /**
